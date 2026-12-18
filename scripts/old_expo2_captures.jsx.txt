@@ -1,0 +1,46 @@
+// EXPO2 · the site's own animated scenes, captured frame-exact from the running site (scripts/capture/shoot.mjs,
+// 30 fps, 2x pixels), framed with the site's headers. 0.4 s lead-in, then the scene plays at its own timing.
+#include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/ck.jsx"
+app.beginUndoGroup("EXPO2 captures");
+var LEAD = 0.4;
+function framed(name, item, x, y, sc, extra) { var c = clip(name, LEAD + item.duration); var L = place(c, item, "site scene", x, y, sc, LEAD); inUp(L, LEAD, 0); return c; }
+
+// 01b · the frontier-models story of WorkFeatures (question, turned down, context added, the model can help)
+var fr1 = seq("SITE · frontier story", "footage/site/frontier"), c1 = framed("EXPO2 · 01b · turned down, then helped", fr1, 930, 92, 58);
+var p1 = pill(c1, "pill", "Frontier models", GX, 330);
+var t1 = lines(c1, "title", ["It can’t tell", "the work is", "meant to help."], GX, 478, 92, PAPER, MONOB, 96, -75);
+var b1 = lines(c1, "body", ["Who’s asking, what the work is for and", "who it protects: the context a short", "prompt leaves out."], GX + 2, 478 + 2 * 96 + 100, 27, SOFTC, SANS, 44);
+inUp(p1, 0.1); inUp(t1, 0.18, 24, 0.06); inUp(b1, 0.32, 18, 0.05);
+
+// 06 · ModelChart: the same five requests, with and without the background
+var mc = seq("SITE · model chart", "footage/site/models"), c6 = framed("EXPO2 · 06 · how context changes the answer", mc, GX, 334, 60);
+inUp(lines(c6, "title", ["How context changes the answer."], GX, 196, 80, PAPER, MONOB, 82, -80), 0.05);
+var b6a = tx(c6, "body 1", "The same five requests go to the same model twice: once on their own, then with", GX + 2, 262, 26, SOFTC, SANS);
+var m6 = mark(c6, "body mark", "the background it was missing", GX + 2, 302, 26);
+var b6b = tx(c6, "body 2", ". This shows the idea, not test results.", GX + 2 + m6[1].sourceRectAtTime(0, false).width + 8, 302, 26, SOFTC, SANS);
+inUp([b6a].concat(m6, [b6b]), 0.15, 12);
+
+// 07 · Compare: a typical report against ours (two dithered fields)
+var cp = seq("SITE · compare", "footage/site/compare"), c7 = framed("EXPO2 · 07 · a report your team can use", cp, (W - 1613) / 2, 350, 60);
+inUp(tx(c7, "title", "A report your team can use.", W / 2, 196, 80, PAPER, MONOB, -80, "c"), 0.05);
+var b7 = [tx(c7, "body 1", "The same review can arrive as noise or as a plan.", W / 2, 262, 26, SOFTC, SANS, 0, "c")];
+// line 2 ends in the site's green mark: lay it out left-aligned, centred as a whole
+var b7b = tx(c7, "body 2", "We write ours so your engineers can start on it", 0, 302, 26, SOFTC, SANS), w7 = b7b.sourceRectAtTime(0, false).width;
+var m7 = mark(c7, "body mark", "the same day", 0, 302, 26), wm = m7[1].sourceRectAtTime(0, false).width + 6, x7 = W / 2 - (w7 + 8 + wm) / 2;
+T(b7b, "Position").setValue([x7, 302]); T(m7[1], "Position").setValue([x7 + w7 + 8 + 3, 302]); T(m7[0], "Position").setValue([x7 + w7 + 8 + wm / 2, 302 - 26 * 0.86 + 26 * 0.56]);
+inUp(b7.concat([b7b], m7), 0.15, 12, 0.05);
+// the site's .handles frame: dashed #484848 border with a green square on each corner
+var hx0 = (W - 1613) / 2, hy0 = 350, hw = 1613, hh = cp.height * 0.6;
+var hb = bx(c7, "handles border", hx0, hy0, hw, hh, null, STEEL, 1.5, 6); var hs = [hb];
+var cs = [[hx0, hy0], [hx0 + hw, hy0], [hx0, hy0 + hh], [hx0 + hw, hy0 + hh]];
+for (var i = 0; i < 4; i++) hs.push(sq(c7, "handle " + (i + 1), cs[i][0] - 7, cs[i][1] - 7, 14, GREEN));
+inUp(hs, LEAD, 0);
+
+// 09 · ReportView: what the public reads and what the company's team reads (a sample company, from the site)
+var rv = seq("SITE · report view", "footage/site/disclosure"), c9 = framed("EXPO2 · 09 · what we publish", rv, GX, 334, 60);
+inUp(lines(c9, "title", ["What we publish."], GX, 196, 80, PAPER, MONOB, 82, -80), 0.05);
+var b9a = tx(c9, "body 1", "We found a flaw in a sample company’s updater and wrote it up. The public and the company", GX + 2, 262, 26, SOFTC, SANS);
+var b9b = tx(c9, "body 2", "read the same report, but ", GX + 2, 302, 26, SOFTC, SANS);
+var b9c = tx(c9, "body 3", "not the same details.", GX + 2 + b9b.sourceRectAtTime(0, false).width + 7, 302, 26, PAPER, SANSB);
+inUp([b9a, b9b, b9c], 0.15, 12);
+app.endUndoGroup(); writeLn("EXPO2 captures built");

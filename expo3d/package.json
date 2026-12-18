@@ -1,0 +1,16 @@
+{
+  "name": "cheatingkit-expo3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5190 --strictPort",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "delaunator": "^5.1.0",
+    "three": "latest"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+# large media and generated output stay out of git
+footage/
+reference/
+stills/
+EffectCraft Auto-Save/
+*.ecproj
+node_modules/
+dist/
+expo3d/public/site/
+expo3d/public/news/*.mp4
+expo3d/public/news/*.webm
+*.mp4
+*.webm
+*.mov
+.env
+.env.*

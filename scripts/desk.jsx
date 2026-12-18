@@ -1,0 +1,22 @@
+// Matt's Mac desktop with app windows on it, shared by every calm shot. Set K = 2, DX = DY = 0 first. Include after lib.jsx.
+var TL = [[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]], DOCK = ["finder", "facetime", "mail", "discord", "zoom", "claude"];
+function deskBase(c, clock, menus, skip) {
+  rect(c, "wallpaper", 960, 540, 1920, 1080, [0.36, 0.17, 0.62]);
+  path(c, "wallpaper wave 1", [[[-1100, -700], [1100, -700], [1100, -120], [300, 60], [-420, -220], [-1100, 180]]], 960, 540, [0.86, 0.42, 0.66], null, 0, true); path(c, "wallpaper wave 2", [[[-1100, 700], [1100, 700], [1100, 120], [420, 330], [-260, 110], [-1100, 420]]], 960, 540, [0.2, 0.11, 0.43], null, 0, true);
+  var b = adj(c, "wallpaper blur", 3840, 2160).property("Effects").addProperty("ADBE Gaussian Blur 2"); try { b.property("Blurriness").setValue(150); b.property("Repeat Edge Pixels").setValue(1); } catch (e) {}
+  T(rect(c, "menu bar", 960, 14, 1920, 28, [0.12, 0.07, 0.2]), "Opacity").setValue(55); icon(c, "logos/apple_white.svg", "apple", 26, 14, 17);
+  for (var i = 0, mx = 50; i < menus.length; i++) { text(c, "menu " + menus[i], menus[i], mx, 20, 15, WHITE, i ? FONT : FONTB); mx += menus[i].length * 8.2 + 24; } text(c, "clock", clock, 1890, 20, 15, WHITE, FONT, "r");
+  var fo = ["launch video", "cheatingkit", "log", "invoices"]; for (i = 0; i < 4; i++) { rect(c, "folder tab " + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(c, "folder " + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(c, "folder name " + i, fo[i], 1862, 298 + i * 112, 14, WHITE, FONTB, "c"); }
+  T(rect(c, "dock", 960, 1026, 520, 84, [0.75, 0.68, 0.85], WHITE, 22, 1), "Opacity").setValue(38); for (i = 0; i < 6; i++) if (DOCK[i] !== skip) logo(c, DOCK[i], "app " + DOCK[i], 750 + i * 84, 1026, 62); }
+function shadow(c, n, x, y, w, h) { var s = rect(c, n + " shadow", x, y + 16, w + 26, h + 26, [0.05, 0.02, 0.08], null, 28); T(s, "Opacity").setValue(72); s.property("Effects").addProperty("ADBE Gaussian Blur 2").property("Blurriness").setValue(75); return s; }
+// a comp shown through a rounded window. (cx, cy) = the point of the comp, in its own pixels, that sits in the middle. s = desktop px per comp px
+function pane(c, src, n, x, y, w, h, cx, cy, s, r) { var L = c.layers.add(src); L.name = n; try { L.collapseTransformation = true; } catch (e) {} T(L, "Anchor Point").setValue([cx, cy]); T(L, "Position").setValue(P2(x, y)); T(L, "Scale").setValue([s * K * 100, s * K * 100]);
+  var m = rect(c, n + " shape", x, y, w, h, WHITE, null, r); m.moveBefore(L); L.setTrackMatte ? L.setTrackMatte(m, TrackMatteType.ALPHA) : L.trackMatteType = TrackMatteType.ALPHA; m.enabled = false; return L; }
+function chrome(c, n, x, y, w, h, title, url) { var t = y - h / 2, l = x - w / 2; shadow(c, n, x, y, w, h); rect(c, n, x, y, w, h, [0.125, 0.165, 0.165], [0.3, 0.33, 0.33], 14, 1); for (var i = 0; i < 3; i++) dot(c, n + " light " + i, l + 24 + i * 21, t + 22, 13, TL[i]);
+  rect(c, n + " tab", l + 220, t + 26, 240, 36, [0.235, 0.28, 0.275], null, 10); text(c, n + " tab text", title, l + 120, t + 29, 15, WHITE); rect(c, n + " bar", x, t + 64, w - 2, 44, [0.235, 0.28, 0.275]); rect(c, n + " address", x, t + 64, w - 240, 32, [0.125, 0.165, 0.165], null, 16); text(c, n + " url", url, l + 142, t + 69.5, 15.5, WHITE); }
+// the whole Discord app as a window on the desktop
+function discordDesk(n, app3840, dur, clock) { K = 2; DX = DY = 0; var c = comp(n, 3840, 2160, dur); deskBase(c, clock, ["Discord", "File", "Edit", "View", "Window", "Help"]); shadow(c, "discord", 960, 508, 1560, 877); pane(c, app3840, "discord", 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14); rect(c, "discord edge", 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1); return c; }
+// film a 3840 desktop in a 1920 master. shots: [start, end, [x, y, width], [x, y, width]] in desktop px
+function film(L, shots) { try { L.collapseTransformation = true; } catch (e) {} T(L, "Position").setValue([960, 540]); var A = T(L, "Anchor Point"), Z = T(L, "Scale");
+  for (var i = 0; i < shots.length; i++) for (var s = shots[i], f = Math.round(s[0] * F); f < Math.round(s[1] * F); f++) { var u = smooth((f / F - s[0]) / (s[1] - s[0])), w = s[2][2] + (s[3][2] - s[2][2]) * u, h = w * 9 / 16, x = s[2][0] + (s[3][0] - s[2][0]) * u, y = s[2][1] + (s[3][1] - s[2][1]) * u;
+    x = Math.max(w / 2, Math.min(1920 - w / 2, x)); y = Math.max(h / 2, Math.min(1080 - h / 2, y)); A.setValueAtTime(f / F, [x * 2, y * 2]); Z.setValueAtTime(f / F, [96000 / w, 96000 / w]); } hold(A); hold(Z); }
