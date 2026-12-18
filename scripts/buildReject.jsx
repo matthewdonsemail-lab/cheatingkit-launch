@@ -28,7 +28,7 @@ var S = comp("shared screen · rejection", 3840, 2160, DUR + 0.5); deskBase(S, "
 shadow(S, "chrome", WX, WY, 1920 * WS, 1052 * WS); pane(S, R, "chrome", WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14);
 pointer(S, [[0, 1180, 700], [DUR, 1180, 700]], 1.25);
 // --- the call, both cameras, Matt's screen shared
-var aMatt = avatar("Matt", "footage/matt_laptop.jpg", 0.519, 0.36, 2.0), aMan = avatar("Mandeep", "footage/mandeep_laptop.jpg", 0.487, 0.3, 2.3), WIDE = [tkCam("Matt · rejection call", 1920, 1080, DUR + 0.5, FIT_M, [tm("14_46_00"), 20], []), tkCam("Mandeep · rejection call", 1920, 1080, DUR + 0.5, FIT_D, [td("17_23_46_05"), 30], [])];
+var aMatt = avatar("Matt", "footage/matt_laptop.jpg", 0.519, 0.36, 2.0), aMan = avatar("Mandeep", "footage/mandeep_laptop.jpg", 0.487, 0.3, 2.3), WIDE = [tkCam("Matt · rejection call", 1920, 1080, DUR + 0.5, FIT_M, [tm("14_46_00"), 46, 56], []), tkCam("Mandeep · rejection call", 1920, 1080, DUR + 0.5, FIT_D, [td("17_23_46_05"), 16, 30], [])];
 K = 2; DX = 0; DY = -218; var C = comp("discord share · ui", 3840, 2160, DUR + 0.5); C.bgColor = DC.base; discord(C, 1080, true, aMatt, aMan, WIDE, S);
 for (i = 0; i < 3; i++) dot(C, "light " + i, 24 + i * 25, 129, 15, [[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]][i]);
 K = 1; DX = DY = 0; var CD = discordDesk("mac · discord share", C, DUR + 0.5, "Mon 21 Dec  9:59 AM"); K = 1; DX = DY = 0;
@@ -36,7 +36,7 @@ K = 1; DX = DY = 0; var CD = discordDesk("mac · discord share", C, DUR + 0.5, "
 var SX = 960 + (1195 * 2 - 1920) * 0.40625, SY = 488, SW = 1190 * 2 * 0.40625;   // SY measured on the render
 // --- our faces, lit by the email, with it reflected on them
 // the faces: the rejection takes (takes.jsx), reading the email in silence; Matt's line lands just after the drop
-var SAY = DROP + 0.5, REJ = { Matt: tkCam("Matt · rejection", 1920, 1080, DUR + 0.5, CLOSE_M, [tm("14_46_00"), 30 - F1], [[SAY, "mFuck"]]), Mandeep: tkCam("Mandeep · rejection", 1920, 1080, DUR + 0.5, CLOSE_D, [td("17_23_46_05"), 40 - F2], []) };
+var SAY = DROP + 0.5, REJ = { Matt: tkCam("Matt · rejection", 1920, 1080, DUR + 0.5, CLOSE_M, [tm("14_46_00"), 56, 80], [[SAY, "mFuck"]]), Mandeep: tkCam("Mandeep · rejection", 1920, 1080, DUR + 0.5, CLOSE_D, [td("17_23_46_05"), 16, 60], []) };
 function look(n, ev) { var c = comp("looking · " + n + " · rejection", 1920, 1080, DUR + 0.5), f = c.layers.add(REJ[n]); f.name = "face"; T(f, "Scale").expression = "var s=106+1.2*time;[s,s]";
   var e = f.property("Effects").addProperty("ec.color.exposure"), q = null; for (var y = 1; y <= e.numProperties && !q; y++) { var z = e.property(y); if (z.name === "Exposure") q = z; else if (z.property && z.property("Exposure")) q = z.property("Exposure"); } q.setValue(ev);
   try { f.property("Effects").addProperty("ADBE HUE SATURATION").property("Master Saturation").setValue(-30); } catch (e2) {}

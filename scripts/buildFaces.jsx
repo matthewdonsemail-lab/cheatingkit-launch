@@ -23,9 +23,9 @@ function face(n, bg, skin) { var c = comp("FACE · " + n, 1920, 1080, DUR); rect
 function close(n, rel, fx, fy, s) { var c = comp("FACE · " + n + " close", 1920, 1080, 20), L = c.layers.add(foot(rel)); L.name = rel.split("/").pop(); T(L, "Anchor Point").setValue([fx * L.source.width, fy * L.source.height]); T(L, "Position").setValue([960, 480]); T(L, "Scale").setValue([s, s]); return c; }
 function wide(n, rel) { var c = comp("FACE · " + n + " call", 1920, 1080, 20); cover(c, rel, 1920, 1080, 0.5, 0.5, 1); return c; }
 // the cameras: Matt and Mandeep's meltdown takes. Matt's close-ups run in shot time (master - CUT); Mandeep's are shot 2 s on (shot(..., 2.0))
-var FACES = [tkCam("Matt · meltdown close", 1920, 1080, SHOT + 3, CLOSE_M, [tm("14_38_44"), 131.05], [[SEG[0][0], "mJust"], [SEG[2][0], "mPaid"], [SEG[8][0], "mClaude"]]),
-  tkCam("Mandeep · meltdown close", 1920, 1080, SHOT + 3, CLOSE_D, [td("17_23_38_43"), 61.85 - 2.0 - SEG[1][0]], [[2.0 + SEG[1][0], "mdShout"], [2.0 + SEG[8][0], "mdClaude"]])];
-var WIDE = [tkCam("Matt · meltdown call", 1920, 1080, CUT + 0.5, FIT_M, [tm("14_38_44"), 128], []), tkCam("Mandeep · meltdown call", 1920, 1080, CUT + 0.5, FIT_D, [td("17_23_38_43"), 129.6], [[0, "mdPlease"]])];
+var FACES = [tkCam("Matt · meltdown close", 1920, 1080, SHOT + 3, CLOSE_M, [tm("14_38_44"), 124, 131], [[SEG[0][0], "mJust"], [SEG[2][0], "mPaid"], [SEG[8][0], "mClaude"]]),
+  tkCam("Mandeep · meltdown close", 1920, 1080, SHOT + 3, CLOSE_D, [td("17_23_38_43"), 40, 60], [[2.0 + SEG[1][0], "mdShout"], [2.0 + SEG[8][0], "mdClaude"]])];
+var WIDE = [tkCam("Matt · meltdown call", 1920, 1080, CUT + 0.5, FIT_M, [tm("14_38_44"), 40, 52], []), tkCam("Mandeep · meltdown call", 1920, 1080, CUT + 0.5, FIT_D, [td("17_23_38_43"), 100, 112], [[0, "mdPlease"]])];
 var UI = find("claude code · ui"), CY = find("error · cyber"), LL = find("reply · llm"), UN = find("error · unable");
 
 // ---------- the Discord call ----------

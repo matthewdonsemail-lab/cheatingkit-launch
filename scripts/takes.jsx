@@ -25,10 +25,11 @@ function tkClip(c, file, at, a, b, fit, audio) {
   var hw = c.width / 2 / s, hh = c.height / 2 / s, x = Math.max(hw, Math.min(sw - hw, (z.fx || 0.5) * sw)), y = Math.max(hh, Math.min(sh - hh, (z.fy || 0.45) * sh));
   T(L, "Anchor Point").setValue([x, y]); T(L, "Position").setValue([c.width / 2, c.height / 2]); T(L, "Scale").setValue([s * 100, s * 100]);
   L.startTime = at - a; L.inPoint = Math.max(0, at); L.outPoint = at + (b - a); try { L.audioEnabled = !!audio; } catch (e) {} return L; }
-// CAM: fill = [file, source time at comp 0]; lines = [[at, key]]: the line's padded start lands at `at` (comp time)
+// CAM: fill = [file, source time at comp 0] (runs on), or [file, a, b]: a calm, in-character stretch looped under the whole comp; lines = [[at, key]]: the line's padded start lands at `at` (comp time)
 function tkCam(name, w, h, dur, fit, fill, lines) {
   var c = comp("CAM · " + name, w, h, dur); c.bgColor = [0, 0, 0];
-  if (fill) { var fl = tkClip(c, fill[0], 0, fill[1], fill[1] + dur, fit, false); fl.name = "fill (listening)"; }
+  if (fill && fill.length > 2) for (var s = 0, n = 0; s < dur; s += fill[2] - fill[1], n++) { var fq = tkClip(c, fill[0], s, fill[1], fill[2], fit, false); fq.name = "fill " + (n + 1) + " (listening)"; }
+  else if (fill) { var fl = tkClip(c, fill[0], 0, fill[1], fill[1] + dur, fit, false); fl.name = "fill (listening)"; }
   for (var i = 0; i < (lines || []).length; i++) { var e = TK[lines[i][1]], L = tkClip(c, e[0], lines[i][0], e[1] - TK_PRE, e[2] + TK_POST, fit, false); L.name = lines[i][1]; L.moveToBeginning(); }
   return c; }
 // VOX: [[at, key]] in master time. Added to the master as one layer with its picture switched off.

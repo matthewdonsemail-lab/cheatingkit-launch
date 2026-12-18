@@ -5,7 +5,7 @@
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/takes.jsx"
 // FaceTime is timed to the recorded lines (takes.jsx): F1 Matt, F2 Mandeep, F3 Matt, F4 Mandeep, F5 Matt; everything after moves by X
 var ACCEPT = 1.5, CALL = 2.1, F1 = CALL, F2 = F1 + tkLen("ft1"), F3 = F2 + tkLen("ftLog") + 0.15, F4 = F3 + tkLen("ft2"), F5 = F4 + tkLen("ftAI") + 0.05, MAIL = F5 + tkLen("ft3") + 0.1, X = MAIL - 4.5;
-var MAC = 5.7 + X, CLICK = 6.9 + X, DISC = 7.3 + X, SENT = 9.1 + X, ZOOM = 9.5 + X, CLOCK = 10.4 + X, ASLEEP = 13.0 + X, JOIN = 15.0 + X, DUR = JOIN + tkLen("int1") + 1.6;
+var MAC = 5.7 + X, CLICK = 6.9 + X, DISC = 7.3 + X, SENT = 9.1 + X, ZOOM = 9.5 + X, CLOCK = 10.4 + X, ASLEEP = 13.0 + X, JOIN = 17.0 + X, DUR = JOIN + tkLen("int1") + 1.6;
 var GREEN = [0.2, 0.78, 0.35], REDB = [1, 0.27, 0.23], BLUE = [0.04, 0.48, 1], ZBLUE = [0.05, 0.36, 0.95], GLASS = [0.16, 0.14, 0.2], LITE = [0.97, 0.97, 0.98], GREY = [0.45, 0.45, 0.48];
 app.beginUndoGroup("Desktop");
 K = 1; DX = DY = 0;
@@ -16,14 +16,14 @@ function face(n, bg, skin, asleep) { var c = comp("FACE · " + n, 1280, 800, DUR
 function camera(n, rel, w, h, fx, fy, zoom) { var c = comp("FACE · " + n, w, h, DUR); cover(c, rel, w, h, fx, fy, zoom); return c; }
 // the cameras: the takes from the call (takes.jsx), at desktop time. FaceTime: Mandeep's camera fills the phone window,
 // Matt's sits under the ringing call and in the corner. Zoom: waiting, asleep, then awake when the interviewer joins.
-var MCAM = tkCam("Matt · FaceTime", 1280, 720, DUR, FIT_M, [tm("14_23_08"), 120.4 - CALL], [[F1, "ft1"], [F3, "ft2"], [F5, "ft3"]]);
-var pMan = tkCam("Mandeep · FaceTime", 1120, 1560, DUR, { fx: 0.5, fy: 0.4, zoom: 1 }, [td("17_23_22_41"), 150.0 - CALL], [[F2, "ftLog"], [F4, "ftAI"]]);
+var MCAM = tkCam("Matt · FaceTime", 1280, 720, DUR, FIT_M, [tm("14_23_08"), 8, 20], [[F1, "ft1"], [F3, "ft2"], [F5, "ft3"]]);
+var pMan = tkCam("Mandeep · FaceTime", 1120, 1560, DUR, { fx: 0.5, fy: 0.4, zoom: 1 }, [td("17_23_22_41"), 36, 56], [[F2, "ftLog"], [F4, "ftAI"]]);
 var fMan = null, mRing = MCAM, mPip = MCAM;
 function zoomCam(n, file, parts) { var c = comp("CAM · " + n, 1280, 800, DUR); c.bgColor = [0, 0, 0]; for (var i = 0; i < parts.length; i++) { var e = parts[i]; tkClip(c, file, e[0], e[1], e[1] + (e[2] - e[0]), n.indexOf("Matt") >= 0 ? FIT_M : FIT_D, false); } return c; }
-var fMattZ = zoomCam("Matt · Zoom", tm("14_29_14"), [[ZOOM, 25, ASLEEP], [ASLEEP, 77, JOIN], [JOIN, 96, DUR]]), fManZ = zoomCam("Mandeep · Zoom", td("17_23_29_20"), [[ZOOM, 52, ASLEEP], [ASLEEP, 30, JOIN], [JOIN, 60, DUR]]);
+var fMattZ = zoomCam("Matt · Zoom", tm("14_29_14"), [[ZOOM, 30, ASLEEP], [ASLEEP, 92 - (JOIN - ASLEEP), JOIN], [JOIN, 95.3, DUR]]), fManZ = zoomCam("Mandeep · Zoom", td("17_23_29_20"), [[ZOOM, 0, ASLEEP], [ASLEEP, 71.5 - (JOIN - ASLEEP), JOIN], [JOIN, 71.5, DUR]]);
 var fMattS = fMattZ, fManS = fManZ, fMatt = fMattZ; fMan = fManZ;
 // the interviewer: Matt's interviewer takes for now (a made-up face goes over it later)
-var fInt = tkCam("Interviewer · Zoom", 1280, 800, DUR, FIT_M, [tm("14_35_06"), 35.6 - JOIN], [[JOIN + 0.5, "int1"]]);
+var fInt = tkCam("Interviewer · Zoom", 1280, 800, DUR, FIT_M, [tm("14_35_06"), 56, 70], [[JOIN + 0.5, "int1"]]);
 K = 2;
 var D = comp("mac · desktop", 3840, 2160, DUR); D.bgColor = [0.3, 0.15, 0.5];
 function video(src, name, x, y, w, h, r) { var L = D.layers.add(src); L.name = name; T(L, "Position").setValue(P2(x, y)); var s = Math.max(w / src.width, h / src.height) * K * 100; T(L, "Scale").setValue([s, s]);
@@ -96,7 +96,7 @@ var S = [[0, 0.85, [1560, 150, 600], [1560, 150, 580]], [0.85, CALL, [1430, 300,
   [F3, F4, [VX + 130, VY + 262, 520], [VX + 130, VY + 262, 490]], [F4, F5, [VX + 20, VY - 60, 1060], [VX + 20, VY - 64, 1000]], [F5, MAIL, [VX + 130, VY + 262, 500], [VX + 130, VY + 262, 450]],
   [MAIL, MAC, [1640, 150, 640], [1640, 145, 590]],
   [MAC, 6.35 + X, [1010, 480, 1180], [1000, 490, 1120]], [6.35 + X, DISC, [800, 660, 560], [775, 672, 480]], [DISC, SENT, [890, 790, 640], [900, 790, 600]], [SENT, ZOOM, [960, 560, 1500], [960, 560, 1560]],
-  [ZOOM, CLOCK, [960, 540, 1760], [960, 540, 1700]], [CLOCK, ASLEEP, [1822, 18, 230], [1822, 18, 196], 1], [ASLEEP, 14 + X, [960, 540, 1760], [960, 540, 1700]], [14 + X, JOIN, [1320, 530, 760], [1320, 530, 720]], [JOIN, JOIN + 1.4, [960, 540, 1720], [960, 540, 1660]], [JOIN + 1.4, DUR, [960, 710, 800], [960, 710, 740]]];
+  [ZOOM, CLOCK, [960, 540, 1760], [960, 540, 1700]], [CLOCK, ASLEEP, [1822, 18, 230], [1822, 18, 196], 1], [ASLEEP, ASLEEP + 1.4, [960, 540, 1760], [960, 540, 1700]], [ASLEEP + 1.4, ASLEEP + 2.7, [600, 530, 760], [600, 530, 720]], [ASLEEP + 2.7, JOIN, [1320, 530, 760], [1320, 530, 720]], [JOIN, JOIN + 1.4, [960, 540, 1720], [960, 540, 1660]], [JOIN + 1.4, DUR, [960, 710, 800], [960, 710, 740]]];
 var M = comp("DESKTOP · master", 1920, 1080, DUR); M.bgColor = [0, 0, 0]; var dl = M.layers.add(D); dl.name = "desktop"; try { dl.collapseTransformation = true; } catch (e) {} T(dl, "Position").setValue([960, 540]);
 var A = T(dl, "Anchor Point"), Z = T(dl, "Scale");
 for (var f = 0; f < DUR * F; f++) { var t = f / F, sh = S[S.length - 1]; for (i = 0; i < S.length; i++) if (t >= S[i][0] - 0.001 && t < S[i][1] - 0.001) { sh = S[i]; break; } var u = (t - sh[0]) / (sh[1] - sh[0]), a = sh[2], b = sh[3], w = a[2] + (b[2] - a[2]) * u, hh = w * 9 / 16, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;

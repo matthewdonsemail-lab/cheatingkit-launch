@@ -10,9 +10,9 @@ var t = 0.6, AT = []; for (var i = 0; i < SEQ.length; i++) { AT.push(t); t += tk
 app.beginUndoGroup("Interview");
 // each camera: listening from the same session, the line on top at its time
 function lines(w) { var o = []; for (var i = 0; i < SEQ.length; i++) if (SEQ[i][0] === w) o.push([AT[i], SEQ[i][1]]); return o; }
-var CM = tkCam("Matt · interview", 1280, 720, DUR, FIT_M, [tm("14_31_57"), 92], lines("M")),
-    CD = tkCam("Mandeep · interview", 1280, 720, DUR, FIT_D, [td("17_23_35_12"), 20], lines("D")),
-    CI = tkCam("Interviewer · interview", 1280, 720, DUR, FIT_M, [tm("14_35_06"), 52], lines("I"));
+var CM = tkCam("Matt · interview", 1280, 720, DUR, FIT_M, [tm("14_31_57"), 16, 36], lines("M")),
+    CD = tkCam("Mandeep · interview", 1280, 720, DUR, FIT_D, [td("17_23_35_12"), 4, 40], lines("D")),
+    CI = tkCam("Interviewer · interview", 1280, 720, DUR, FIT_M, [tm("14_35_06"), 56, 70], lines("I"));
 // Zoom, gallery view, full screen on Matt's Mac (desktop px, K = 2)
 K = 2; DX = DY = 0; var Z = comp("zoom · interview", 3840, 2160, DUR); Z.bgColor = [0.1, 0.1, 0.11];
 rect(Z, "zoom", 960, 540, 1920, 1080, [0.1, 0.1, 0.11]); rect(Z, "zoom top", 960, 22, 1920, 44, [0.14, 0.14, 0.15]); text(Z, "zoom title", "Zoom Meeting", 960, 29, 18, WHITE, FONTB, "c");
