@@ -77,9 +77,11 @@ export function build() {
   tkVox(M, 'part 2', vox)
   // the transitions' sounds, as the reel fires them (src/sfx.js, rendered by synth.js): a riser into a wipe, then an impact and
   // the wipe's own sound; the reveal; the side wipe; a soft impact and whoosh on the cut from a talking head
-  for (const x of TRANS) { if (x.kind === 'wipe') { synthSfx(M, 'riser:0.8', x.at - 0.8, 0.8); synthSfx(M, 'impact', x.at, 1); synthSfx(M, 'wipe:' + x.wipe, x.at, 0.9) }
-    else if (x.kind === 'reveal') synthSfx(M, 'reveal', x.at, 0.9); else if (x.kind === 'side') synthSfx(M, 'sidewipe', x.at, 0.9)
-    else { synthSfx(M, 'impact', x.at, 0.7); synthSfx(M, 'whoosh:0.4', x.at, 0.8) } }
+  // levels (measured, 0.4 s RMS against the voice's median of about -25.5 dB): the impacts sit at about the voice, the risers,
+  // wipes and whooshes 4-6 dB under it, as Part 2 had them, effects under where the voice sits
+  for (const x of TRANS) { if (x.kind === 'wipe') { synthSfx(M, 'riser:0.8', x.at - 0.8, 0.35); synthSfx(M, 'impact', x.at, 0.45); synthSfx(M, 'wipe:' + x.wipe, x.at, 0.6) }
+    else if (x.kind === 'reveal') synthSfx(M, 'reveal', x.at, 0.7); else if (x.kind === 'side') synthSfx(M, 'sidewipe', x.at, 0.7)
+    else { synthSfx(M, 'impact', x.at, 0.35); synthSfx(M, 'whoosh:0.4', x.at, 0.5) } }
   // each speaker's first time on camera: their lower third and profiler (Part 2's own, lt.html ui=one: the lower third once
   // the picture has landed, the profiler 0.7 s after it)
   for (const who of ['Matt', 'Mandeep']) { const s = STEPS.find((x) => x.kind === 'cam' && x.who === who); if (!s) continue

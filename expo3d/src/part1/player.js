@@ -70,8 +70,9 @@ function glow(g, fx) { g.setTransform(1, 0, 0, 1, 0, 0)
   if (fx.expo > 0.01) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, fx.expo * 0.25); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, 1080); g.restore() } }
 // the shots' own sounds (Part 2 fires them from the shot on screen, window.__sfx, src/sfx.js), played into our effects bus from
 // the same recipes rendered by synth.js; only while playing
+const LIVE_FX = 0.45   // the shots' own pops and ticks, under the voice (they fire while it talks)
 const liveSfx = (() => { const play = (name, gain = 1, pan = 0) => { if (!playing || !unlocked) return; buf('synth:' + name).then((b) => { if (!b || !playing) return
-    const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(); src.buffer = b; g.gain.value = gain; pn.pan.value = Math.max(-1, Math.min(1, pan || 0)); src.connect(g).connect(pn).connect(fxBus()); src.start() }) }
+    const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(); src.buffer = b; g.gain.value = gain * LIVE_FX; pn.pan.value = Math.max(-1, Math.min(1, pan || 0)); src.connect(g).connect(pn).connect(fxBus()); src.start() }) }
   const r2 = (x) => (Math.round(x * 20) / 20).toFixed(2)
   return { pop: (l = 1, pan = 0) => play('pop', l, pan), land: (k = 'neutral', pan = 0) => play('land:' + k, 1, pan), tick: (l = 1) => play('tick', l), whoosh: (d = 0.35, f = 0, to = 0, l = 1) => play('whoosh:' + r2(d), l, (f + to) / 2),
     riser: (d = 0.8) => play('riser:' + r2(d)), impact: (l = 1) => play('impact', l), glitch: (d = 0.2, l = 1) => play('glitch:' + r2(d), l), wipe: (k) => play('wipe:' + k), reveal: () => play('reveal'), sideWipe: () => play('sidewipe'),
@@ -154,7 +155,7 @@ const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSI
 function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
   for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
 // Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 330 s: footage/music/part2): in from the title in shot 17, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
-const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.42, M2_DOWN = 0.13, M2_IN = 2.5, M2_OUT = 2.5
+const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.34, M2_DOWN = 0.06,   /* under a line about 15 dB below the voice (measured), in the gaps about level with it */ M2_IN = 2.5, M2_OUT = 2.5
 // it starts in shot 17, on "introducing CheatingKit" (the finale's title marker), as the Beethoven goes under
 const m2Start = () => { const f = PIECES.find((p) => p.comp === 'FINALE · master'), F = f && P.scenes.find((c) => c.name === 'FINALE · master'), mk = F && F.markers && F.markers.find((m) => /introducing/.test(m[1]))
   return f && mk ? f.at + (mk[0] - f.from) * 100 / (f.stretch || 100) : (PIECES.find((p) => p.comp === 'PART 2 · master') || {}).at }
