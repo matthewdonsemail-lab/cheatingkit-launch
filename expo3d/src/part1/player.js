@@ -1,6 +1,6 @@
 // The app's browser pane drops plain rectangle fills (fillRect, rect + fill) on this page; round rects draw. Part 2's
 // drawing code (the lower thirds, the profilers) fills with fillRect, so here it fills as a round rect of radius ~0.
-{ const P = CanvasRenderingContext2D.prototype; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) } }
+{ const P = CanvasRenderingContext2D.prototype, rr = P.roundRect; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) }; P.rect = function (x, y, w, h) { rr.call(this, x, y, w, h, 0.01) } }
 // Part 1, played straight through in story order, like Part 2's ?script view. The label top left says which shot you're on.
 //   ?shot=N  start at shot N (1-based)      ← →  previous / next shot      r  back to the start      click or any key: sound on
 //   window.__seek(t) renders exactly master time t (for capture)
@@ -27,7 +27,9 @@ const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('s
 // the clock: the audio clock once sound is on, the page clock before
 import * as part2 from './scenes/part2.js'
 import { FlatShot } from '../flat.js'
-import { drawReveal, drawWipe, setPic, RDUR, WDUR } from '../reveal.js'
+import { RDUR, WDUR } from '../reveal.js'
+import { p2Pic, p2Side, p2Reveal } from './p2title.js'
+import { PROFILES } from '../profiler.js'
 const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
 let unlocked = false, GEN = 0   // GEN: which start() the scheduled sounds belong to
 const q = new URLSearchParams(location.search), shotAt = (x) => Math.max(0, PIECES.findLastIndex((p) => x >= p.at - 1e-6))
@@ -65,20 +67,22 @@ const liveSfx = (() => { const play = (name, gain = 1, pan = 0) => { if (!playin
 const shotCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 })   // the shot on screen, its last frame (from its page's __grab)
 // the steps' transitions (scenes/part2.js TRANS), on a canvas over the picture and under the subtitles, with Part 2's own
 // drawing: the wipes (flat.js), the talking-head reveal and the side wipe (reveal.js). A is the frame before the cut, held;
-// B is the incoming picture: live for a wipe, its first frame for a reveal or side wipe (the live picture is under it, and
-// the overlay fades off it as the reveal lands)
-const trCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }); trCv.style.cssText = 'position:fixed;z-index:6;pointer-events:none;display:none'; document.body.appendChild(trCv)
+// B is the incoming picture, live (for the reveal and side wipe, the take under the overlay, re-read every frame)
+const trCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }); trCv.style.cssText = 'position:fixed;z-index:6;pointer-events:none;display:none;inset:auto;margin:0;max-width:none;max-height:none;aspect-ratio:auto'   /* not the page's canvas rule (centred, inset 0): it sits exactly on the picture */; document.body.appendChild(trCv)
 const prevCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), snapA = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), snapB = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), small = document.createElement('canvas')
-let trOn = null
+let trOn = null, picA = null, picB = null
 const p2At = (x) => { const p = PIECES.find((q) => q.comp === 'PART 2 · master' && x >= q.at - 1e-6 && x < q.at + q.len); return p ? p.at - p.from : null }   // master time of PART 2's 0
 function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.assign(trCv.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
-  const z = p2At(t), x = z == null ? null : part2.TRANS.find((q) => q.kind !== 'cut' && t >= z + q.at && t < z + q.at + q.len + (q.kind === 'wipe' ? 0 : 0.45))
+  const z = p2At(t), x = z == null ? null : part2.TRANS.find((q) => q.kind !== 'cut' && t >= z + q.at && t < z + q.at + q.len)
   if (!x) { trCv.style.display = 'none'; trOn = null } else { const e = t - z - x.at, g = trCv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0)
-    if (trOn !== x) { trOn = x; snapA.getContext('2d').drawImage(prevCv, 0, 0); if (x.kind !== 'wipe') { snapB.getContext('2d').drawImage(cv, 0, 0); setPic('p2from', snapA); setPic(x.who.toLowerCase(), snapB) } }
+    if (trOn !== x) { trOn = x; snapA.getContext('2d').drawImage(prevCv, 0, 0); if (x.kind !== 'wipe') picA = p2Pic(snapA, null) }
+    // the incoming talking head is the live take, read again every frame: the tiles resolve into the moving picture itself, so
+    // when the reveal lands there is nothing to fade (it was a held first frame, faded off)
+    if (x.kind !== 'wipe') { snapB.getContext('2d').drawImage(cv, 0, 0); picB = p2Pic(snapB, picB) }
     trCv.style.display = 'block'
     if (x.kind === 'wipe') FlatShot.prototype[x.wipe].call({ g, small }, snapA, showingShot ? shotCv : cv, Math.min(1, e / x.len))
-    else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR; g.globalAlpha = 1; if (x.kind === 'side') drawWipe(g, 'p2from', w, Math.min(e, D)); else drawReveal(g, w, Math.min(e, D), 'p2from')
-      if (e > D) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fillStyle = `rgba(0,0,0,${Math.max(0, 1 - (e - D) / 0.45)})`; g.fillRect(0, 0, 1920, 1080); g.globalCompositeOperation = 'source-over' } } }
+    else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR; g.globalAlpha = 1; if (x.kind === 'side') p2Side(g, picA, picB, Math.min(e, D), D); else p2Reveal(g, picA, picB, Math.min(e, D), PROFILES[w].face, D)
+    } }
   // the picture on screen now, for the next cut's A
   prevCv.getContext('2d').drawImage(showingShot ? shotCv : cv, 0, 0) }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).

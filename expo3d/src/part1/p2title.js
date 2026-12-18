@@ -402,3 +402,24 @@ export function titleSounds() { const L = [], add = (t, r, g = 1, pan = 0) => L.
   add(T.WIPE, 'upwipe', 1); add(T.WIPE + 0.35, 'reveal', 0.9)   // the wipe up into Part 2: the speaker wipe and the talking-head reveal
   return L }
 export function initTitle(comp, Stage) { if (!stage) { buildStage(comp, Stage); loadMatt() } }
+
+// ---- Part 2's talking-head transitions for the merged timeline (player.js), drawn with the fast tiles above: one small
+// readback a frame (p2Pic), tiles down to 15 px, details batched. A is the held frame before the cut, B the live take.
+export const p2Pic = (c, prev) => fastPic(c, prev)
+// reveal.js drawWipe(): a band of tiles sweeps left to right; ahead of it A coarsens, behind it B resolves back to sharp
+export function p2Side(g, A, B, t, D = 1.5) { const band = 620, front = -band + (W + band * 2) * ease(seg(t, 0, D)), rag = (x, y) => (hash(Math.floor(x / 60), Math.floor(y / 60)) - 0.5) * 1.4
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#060606'; fr(g, 0, 0, W, H)
+  g.save(); g.beginPath(); g.roundRect(0, 0, Math.max(0.01, front), H, 0.01); g.clip(); tiles(g, B, (x, y) => (front - x) / band * 9 + rag(x, y) - 0.5, (1 - seg(t, 0.5 * D, D)) * 0.8, t, 1); g.restore()
+  g.save(); g.beginPath(); g.roundRect(Math.max(0, front), 0, W, H, 0.01); g.clip(); tiles(g, A, (x, y) => (x - front) / band * 9 + rag(x, y) - 0.5, 0.8, t, 1); g.restore()
+  const clear = ease(seg(t, 0.72 * D, D)); if (clear > 0) { g.globalAlpha = clear; g.drawImage(B.img, 0, 0, W, H); g.globalAlpha = 1 }
+  if (front > 0 && front < W) { g.fillStyle = 'rgba(250,250,250,0.9)'; fr(g, front - 1, 0, 2, H) } }
+// reveal.js drawReveal(): A breaks up into tiles (edges first), all cells at MID, then B resolves face first, the camera
+// punching in towards the middle and easing out onto the face
+export function p2Reveal(g, A, B, t, face, D = 1.9) { const MID = 0.8, fx = face[0] * W, fy = face[1] * H, R = Math.hypot(W, H) * 0.62, rag = (x, y) => (hash(Math.floor(x / 60), Math.floor(y / 60)) - 0.5) * 0.9
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#060606'; fr(g, 0, 0, W, H)
+  const z = 1 + 0.35 * Math.sin(Math.PI * seg(t, 0.15, 1.55)), k = ease(seg(t, MID - 0.2, MID + 0.2)), ox = W / 2 + (fx - W / 2) * k, oy = H / 2 + (fy - H / 2) * k
+  g.setTransform(z, 0, 0, z, ox - ox * z, oy - oy * z); const lines = Math.max(0, 1 - Math.abs(t - MID) / 0.45)
+  if (t < MID) { const u = ease(seg(t, 0.05, MID)); tiles(g, A, (x, y) => (1 - u) * 9 + 0.6 - Math.hypot(x - W / 2, (y - H / 2) * 1.15) / R * 3.5 * u + rag(x, y), lines, t, z) }
+  else { const u = seg(t, MID, MID + 0.8); tiles(g, B, (x, y) => u * 10.5 - Math.hypot(x - fx, (y - fy) * 1.15) / R * 7 + rag(x, y), lines, t, z)
+    const clear = ease(seg(t, MID + 0.75, D)); if (clear > 0) { g.globalAlpha = clear; g.drawImage(B.img, 0, 0, W, H); g.globalAlpha = 1 } }
+  g.setTransform(1, 0, 0, 1, 0, 0) }

@@ -10,7 +10,7 @@
     canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: auto; position: absolute; inset: 0; }
   </style>
   <!-- the app's browser pane drops plain rectangle fills (fillRect); round rects of radius ~0 draw the same everywhere -->
-  <script>{ const P = CanvasRenderingContext2D.prototype; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) } }</script>
+  <script>{ const P = CanvasRenderingContext2D.prototype, rr = P.roundRect; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) }; P.rect = function (x, y, w, h) { rr.call(this, x, y, w, h, 0.01) } }</script>
 </head>
 <body>
   <script type="module" src="/src/main.js"></script>
