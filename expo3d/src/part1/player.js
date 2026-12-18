@@ -70,7 +70,7 @@ function glow(g, fx) { g.setTransform(1, 0, 0, 1, 0, 0)
   if (fx.expo > 0.01) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, fx.expo * 0.25); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, 1080); g.restore() } }
 // the shots' own sounds (Part 2 fires them from the shot on screen, window.__sfx, src/sfx.js), played into our effects bus from
 // the same recipes rendered by synth.js; only while playing
-const LIVE_FX = 0.45   // the shots' own pops and ticks, under the voice (they fire while it talks)
+const LIVE_FX = 0.2   // the shots' own pops, ticks and landings: on-screen foley, 12-16 dB under the voice (they fire while it talks)
 const liveSfx = (() => { const play = (name, gain = 1, pan = 0) => { if (!playing || !unlocked) return; buf('synth:' + name).then((b) => { if (!b || !playing) return
     const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(); src.buffer = b; g.gain.value = gain * LIVE_FX; pn.pan.value = Math.max(-1, Math.min(1, pan || 0)); src.connect(g).connect(pn).connect(fxBus()); src.start() }) }
   const r2 = (x) => (Math.round(x * 20) / 20).toFixed(2)
