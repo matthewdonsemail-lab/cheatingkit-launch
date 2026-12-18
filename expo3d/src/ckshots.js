@@ -12,6 +12,7 @@
 // illustrative.
 import * as THREE from 'three/webgpu'
 import { Act1Shot } from './act1.js'
+import { texture as tTex, uv as tUv, vec2 as tV2, vec3 as tV3, float as tF, floor as tFloor, fract as tFract, step as tStep, mix as tMix } from 'three/tsl'
 import { hash, clamp01 } from './look.js'
 
 const GREEN = '#54d483', PAPER = '#fafafa', INK = '#0c0c0c', MUTED = '#8c8c8c', F = '"Helvetica Neue", Helvetica, Arial, sans-serif', W = 1920, H = 1080
@@ -24,7 +25,15 @@ const SHOT = {
   forget: { dur: 10.5, hero: 'solid_gate', SEC: [['gate', 0], ['lost', 3.6], ['refused', 7.0]], panels: [['models', 'CHEATINGKIT · PROMPT ALONE', -1250, 120, -500, 0.32, 0.6]],
     CAP: { gate: 'Three days ago you told the agent what you were building.', lost: 'New session. The goal and your corrections are gone.', refused: 'So "continue" gets refused.' } },
   capture: { dur: 11, hero: 'solid_stack', SEC: [['history', 0], ['indexed', 3.8], ['meaning', 7.4]], panels: [['frontier', 'CHEATINGKIT · CONTEXT PIPELINE', 1250, 140, -500, -0.32, 0.5]],
-    CAP: { history: 'CheatingKit reads your own local history.', indexed: 'It indexes it on your machine. No GPU, nothing sent anywhere.', meaning: 'Then it finds what matters by meaning: 4,500 characters at most.' } },
+    CAP: { history: 'CheatingKit reads your own local history.', indexed: 'It indexes it on your machine, and SubQ Savant reads the whole history at once.', meaning: 'Then it finds what matters by meaning: 4,500 characters at most.' } },
+  // the papers as Kinahan P01 does the headlines (listeningkit-templates, branch kinahan-true-crime, PRECOMPS.md P01):
+  // real pages, match cuts on the key title words with a highlight bar, a new camera on every shot, drifting, 2-frame word
+  // cuts between long drifting shots, rack focus on the word close-ups, an exposure flash on every cut, motion at 12 fps
+  papers: { dur: 5.6, hero: null, panels: [], SEC: [['paperCuts', 0]], CAP: { paperCuts: '' } },
+  // the research: the four papers on the CheatingKit site, as their real arXiv pages held in 3D, then the close
+  research: { dur: 14, hero: null, panels: [], SEC: [['xstest', 0], ['posix', 2.8], ['overref', 5.6], ['retrieval', 8.4], ['close', 11.2]],
+    CAP: { xstest: 'XSTest: models turn down safe prompts that only look unsafe.', posix: 'POSIX: the wording and format of a prompt change what the model gives back.',
+      overref: 'Beyond Over-Refusal: what you said earlier changes whether a safe request is refused.', retrieval: 'Contextual retrieval: following what you meant across the conversation.', close: '' } },
   restore: { dur: 9.5, hero: 'solid_links', SEC: [['answeris', 0], ['stack', 3.0], ['replied', 6.4]], panels: [['frontier', 'CHEATINGKIT · WHAT WE ADD', 1250, 160, -500, -0.32, 0.4], ['models', 'CHEATINGKIT · PROMPT + CONTEXT', -1250, 120, -500, 0.32, 0.4]],
     CAP: { answeris: 'The answer is the context it lost.', stack: 'The earlier goal and your corrections, with their message ids. Your words unchanged.', replied: 'With the context back, the model can help.' } },
 }
@@ -32,13 +41,13 @@ const SHOT = {
 export class CkShot extends Act1Shot {
   constructor(kind) { super(); const c = SHOT[kind]; this.kind = kind; this.cfg = c; this.dur = c.dur; this.SEC = c.SEC; this.CAP = c.CAP; this.brand = 'cheatingKit'; this.brandSub = 'ck'
     this.ck = new THREE.Group(); this.scene.add(this.ck); this.cvid = {}
-    const names = [c.hero, ...new Set(c.panels.map((p) => p[0]))]
+    const names = [c.hero, ...new Set(c.panels.map((p) => p[0]))].filter(Boolean)
     this.ready = Promise.all([this.ready, ...names.map((n) => new Promise((res) => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = `/site/${n}.mp4`; v.addEventListener('loadeddata', res, { once: true }); v.addEventListener('error', res, { once: true }); this.cvid[n] = v; v.load() }))])
-    this.ground(); this.buildHero(c.hero); this.sitePanels = c.panels.map((p) => this.buildSite(...p)) }
+    this.ground(); if (c.hero) this.buildHero(c.hero); this.sitePanels = c.panels.map((p) => this.buildSite(...p)); if (kind === 'research') this.buildPapers(); if (kind === 'papers') this.buildPaperCuts() }
   // every clip loops from the start of the shot; seek exactly to this frame
   async prepare(t) { await Promise.all(Object.entries(this.cvid).map(([n, v]) => { const d = CLIPS[n][2], lt = (t % (d - 0.1)); if (!v.duration || Math.abs(v.currentTime - lt) < 0.005) return null
     return new Promise((res) => { v.addEventListener('seeked', res, { once: true }); v.currentTime = lt; setTimeout(res, 500) }) })) }
-  drawSec(sec, t) { this.ck.visible = true; this.updHero(t); this.sitePanels.forEach((p) => this.drawSite(p, t)); super.drawSec(sec, t) }
+  drawSec(sec, t) { this.ck.visible = true; if (this.hero) this.updHero(t); this.sitePanels.forEach((p) => this.drawSite(p, t)); super.drawSec(sec, t) }
 
   // the ground: one huge plane with a grid and dots, faded radially to nothing well before its edge
   ground() { const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d')
@@ -110,6 +119,87 @@ export class CkShot extends Act1Shot {
     M.forEach(([s, sc], k) => { const t0 = 0.4 + k * 0.22; if (a < t0) return; const y = 320 + k * 60, u = ex(seg(a, t0, t0 + 0.25)); g.fillStyle = k < 2 ? GREEN : 'rgba(250,250,250,0.92)'; g.fillRect(110, y - 24, 700 * u, 48); if (u > 0.6) { this.text(s, 126, y, 26, INK, 600); this.text(sc.toFixed(2), 830, y, 26, k < 2 ? GREEN : PAPER, 700) } })
     this.bigNum('4,500', 'characters, at most', 1270, 880, 190, a - 1.4)
     const used = Math.round(3912 * ease(seg(a, 1.6, 3.0))); if (a > 1.6) { g.fillStyle = 'rgba(250,250,250,0.15)'; g.fillRect(1270, 960, 520, 10); g.fillStyle = GREEN; g.fillRect(1270, 960, 520 * used / 4500, 10); this.text(`${used.toLocaleString('en-US')} used`, 1270, 996, 22, PAPER, 600) } }
+
+  // ================= papers: match cuts on the key words
+  buildPaperCuts() { this.ck.children[0].visible = false   // no ground grid: just the pages
+    const P = [['xstest', 'Exaggerated', 'Safety'], ['posix', 'Prompt', 'Sensitivity'], ['overrefusal', 'Exaggerated', 'Refusals'], ['retrieval', 'Contextual', 'Retrieval']], K = 1500 / 1700
+    this.pc = {}; this.ready = Promise.all([this.ready, fetch('/papers/words.json').then((r) => r.json()).then((WJ) => Promise.all(P.map(([id, w1, w2], k) => new Promise((res) => {
+      const cv = document.createElement('canvas'); cv.width = 1700; cv.height = 790; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 16
+      // the page is an OLED screen (Kinahan EFFECTS.md): it shows in discrete screen pixels, each drawn as R / G / B bars (the
+      // bar's colour full, the other two at 90/255) with a grey gap row, then lifted (input white 0.62). The grid is on the
+      // page, so it takes the camera's cant and perspective and grows as the camera pushes in
+      const mat = new THREE.MeshBasicNodeMaterial(), NP = tV2(640, 297), cxy = tUv().mul(NP), col = tTex(tx, tFloor(cxy).add(0.5).div(NP)).rgb, fr = tFract(cxy), lo = tF(90 / 255)
+      const iR = tStep(fr.x, tF(1 / 3)), iB = tStep(tF(2 / 3), fr.x), iG = tF(1).sub(iR).sub(iB), bars = tV3(tMix(lo, tF(1), iR), tMix(lo, tF(1), iG), tMix(lo, tF(1), iB))
+      const sub = tMix(bars, tV3(150 / 255, 150 / 255, 150 / 255), tStep(fr.y, tF(1 / 6))); mat.colorNode = col.mul(sub).div(0.62).clamp(0, 1)
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500 * 790 / 1700), mat); m.position.set(k * 4000, 0, 0); this.ck.add(m)
+      // word boxes in page canvas px (css px x 1.5, below the 70 px header) and their centres in plane units
+      const box = (r) => [r[0] * 1.5, r[1] * 1.5 + 70, r[2] * 1.5, r[3] * 1.5], loc = (b) => new THREE.Vector3((b[0] + b[2] / 2 - 850) * K, (395 - (b[1] + b[3] / 2)) * K, 0)
+      const J = WJ[id], b1 = box(J.words[w1]), b2 = box(J.words[w2]), bt = box(J.title)
+      const img = new Image(); img.onload = () => res(); img.onerror = res; img.src = `/papers/${id}_crop.png`
+      this.pc[id] = { m, cv, tx, img, b: [b1, b2], wl: [loc(b1), loc(b2)], ww: [b1[2] * K, b2[2] * K], tl: loc(bt), tw: Math.min(bt[2], 1500) * K, first: null } }))))])
+    // four shots, one per paper: a canted angle pushing in from the title onto the highlighted words (Kinahan P04's canted push)
+    const ids = ['xstest', 'posix', 'overrefusal', 'retrieval'], N = 42
+    this.shots = ids.map((id, i) => ({ id, fr: 'push', f0: i * N, n: N, t0: i * N / 30, t1: (i + 1) * N / 30, roll: (i % 2 ? -1 : 1) * 0.14, yaw: (i % 2 ? 1 : -1) * 0.12, pitch: 0.06 }))
+    Object.values(this.pc).forEach((p) => { p.first = this.shots.find((s) => s.id === Object.keys(this.pc).find((k) => this.pc[k] === p)).t0 }) }
+  paperCuts(t) { const sh = this.shots.find((s) => t < s.t1) || this.shots[this.shots.length - 1], P = this.pc[sh.id]; if (!P) return
+    // redraw the page: its header, the real page, and the green highlight multiplied under both key words, sweeping on
+    const g = P.cv.getContext('2d'); g.fillStyle = PAPER; g.fillRect(0, 0, 1700, 790); g.fillStyle = INK; g.font = `700 40px ${F}`; g.textBaseline = 'middle'; g.fillText('arXiv', 24, 37)
+    if (P.img.complete && P.img.naturalWidth) g.drawImage(P.img, 0, 70, 1700, 720)
+    const u = 1 - Math.pow(1 - seg(t, P.first, P.first + 0.22), 3); g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = GREEN
+    for (const b of P.b) g.fillRect(b[0] - 6, b[1] - 4, (b[2] + 12) * u, b[3] + 8); g.restore(); P.tx.needsUpdate = true
+    // the camera: canted, pushing in on an ease from the title to the two words, no drift
+    const K30 = 2 * Math.tan(15 * Math.PI / 180) * (W / H), u2 = 1 - Math.pow(1 - seg(t, sh.t0, sh.t1), 2.2)
+    const mid = P.wl[0].clone().add(P.wl[1]).multiplyScalar(0.5), span = Math.abs(P.wl[1].x - P.wl[0].x) + (P.ww[0] + P.ww[1]) / 2
+    const two = Math.abs(P.wl[1].y - P.wl[0].y) > 20 ? P.wl[0].clone() : mid, wSpan = Math.abs(P.wl[1].y - P.wl[0].y) > 20 ? P.ww[0] : span
+    const d0 = P.tw / (0.9 * K30), tgt = P.tl.clone().lerp(two, 0.35 * u2).add(P.m.position), d = d0 * (1 - 0.2 * u2)   // a gentle push: 20% closer, a third of the way to the words
+    const off = new THREE.Vector3(0, 0, d).applyEuler(new THREE.Euler(sh.pitch, sh.yaw, 0, 'YXZ')); this.setCam(30, [tgt.x + off.x, tgt.y + off.y, tgt.z + off.z], [tgt.x, tgt.y, tgt.z], d, sh.roll)
+    this.focus = null
+    this.cutT = sh.t0 }
+  update(t) { const fx = super.update(t); if (this.kind === 'papers') { // Kinahan's film-pass ramp: peaks on the cut frame, +1.4 (1 - u)^2 over 0.33 s; a darker base on white pages
+      const since = t - (this.cutT || 0), u = Math.min(1, since / 0.33); fx.expo = -0.3 + 1.4 * Math.pow(1 - u, 2); fx.bloomUp = 0.25; fx.oled = 0; fx.crt = 0.6 } return fx }   // the OLED grid lives on the page itself now
+
+  // ================= research: the papers
+  // each paper's real arXiv page (public/papers/<id>_crop.png) on a plane with a white header bar, the four set back in depth
+  buildPapers() { const P = [['xstest', '2308.01263', 'XSTest'], ['posix', '2410.02185', 'POSIX'], ['overrefusal', '2510.08158', 'Beyond Over-Refusal'], ['retrieval', '2509.19700', 'Contextual Retrieval']]
+    this.papers = P.map(([id, arx, name], k) => { const cv = document.createElement('canvas'); cv.width = 1700; cv.height = 790; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 16
+      const img = new Image(); this.ready = Promise.all([this.ready, new Promise((res) => { img.onload = () => { const g = cv.getContext('2d'); g.fillStyle = PAPER; g.fillRect(0, 0, 1700, 70); g.fillStyle = INK; g.font = `700 40px ${F}`; g.textBaseline = 'middle'; g.fillText(`arXiv ${arx} · ${name}`, 24, 37)
+        g.drawImage(img, 0, 70, 1700, 720); g.strokeStyle = PAPER; g.lineWidth = 6; g.strokeRect(3, 3, 1694, 784); tx.needsUpdate = true; res() }; img.onerror = res; img.src = `/papers/${id}_crop.png` })])
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500 * 790 / 1700), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, side: THREE.DoubleSide }))
+      m.position.set(k % 2 ? 420 : -420, 120, -k * 1700); m.rotation.y = k % 2 ? -0.32 : 0.32; this.ck.add(m); return { m, arx, name } }) }
+  // the space around the subject, as act 1's globe fills it (act1.js world()): a faint dot grid, slow dashed rings round the
+  // subject, a sparse hairline network drifting, and trackers with ids moving through, kept off the subject
+  bgLayer(a, cx, cy, r) { const g = this.g
+    g.fillStyle = '#1c1c1c'; for (let y = 20; y < H; y += 36) for (let x = 20; x < W; x += 36) g.fillRect(x, y, 2, 2)
+    for (let k = 0; k < 3; k++) { g.save(); g.setLineDash([2, 10 + k * 6]); g.lineDashOffset = a * (12 + k * 7) * (k % 2 ? -1 : 1); g.strokeStyle = 'rgba(250,250,250,0.14)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r * (1.08 + k * 0.17), 0, 7); g.stroke(); g.restore() }
+    const net = Array.from({ length: 18 }, (_, k) => [hash(k, 41) * W + Math.sin(a * 0.4 + k) * 40, hash(k, 42) * H + Math.cos(a * 0.33 + k * 2) * 30]).filter(([x, y]) => Math.hypot(x - cx, y - cy) > r * 1.05)
+    g.strokeStyle = 'rgba(84,212,131,0.16)'; g.lineWidth = 1; for (let i = 0; i < net.length; i++) for (let j = i + 1; j < net.length; j++) { const d = Math.hypot(net[i][0] - net[j][0], net[i][1] - net[j][1]); if (d < 240) { g.beginPath(); g.moveTo(...net[i]); g.lineTo(...net[j]); g.stroke() } }
+    net.forEach(([x, y], k) => { g.fillStyle = k % 4 ? 'rgba(250,250,250,0.5)' : GREEN; g.fillRect(x - 1.5, y - 1.5, 3, 3) })
+    for (let k = 0; k < 6; k++) { const x = (hash(k, 61) * W + a * (20 + 30 * hash(k, 62))) % W, y = hash(k, 63) * H, s2 = 14 + 10 * hash(k, 64); if (Math.hypot(x - cx, y - cy) < r * 1.1) continue
+      g.strokeStyle = 'rgba(250,250,250,0.45)'; g.lineWidth = 1; g.strokeRect(x - s2 / 2, y - s2 / 2, s2, s2); g.beginPath(); g.moveTo(x - s2, y); g.lineTo(x - s2 / 2, y); g.moveTo(x + s2 / 2, y); g.lineTo(x + s2, y); g.stroke()
+      this.text(`TRK_${String(k * 13 + 7).padStart(3, '0')}`, x + s2, y - s2 / 2 - 6, 11, MUTED) } }
+  // the camera on paper k: from the side it faces, drifting in; the finding as kinetic slab words; title and arXiv number typed
+  // on a label; a tag tracked on the page; green brackets locked onto its abstract
+  paperBeat(k, t, t0, words, measures) { const a = t - t0, g = this.g, P = this.papers[k], m = P.m, side = k % 2 ? 1 : -1
+    this.papers.forEach((q, i) => { q.m.visible = i === k })   // only this paper in its beat; the camera would sit behind the nearer ones
+    this.setCam(40, [m.position.x - side * 600 + a * 40 * side, 300 - a * 12, m.position.z + 3000 - a * 110], [m.position.x + 520, -160, m.position.z], 1000, side * 0.015)
+    m.updateMatrixWorld(); const W2 = 750, H2 = 750 * 790 / 1700, pt = (fx, fy) => m.localToWorld(new THREE.Vector3(fx * W2, fy * H2, 0))
+    { const [cx, cy] = this.sp(pt(0, 0)), [ex2] = this.sp(pt(1, 0)), [ex1] = this.sp(pt(-1, 0)); this.bgLayer(a + t0, cx, cy, Math.abs(ex2 - ex1) * 0.58) }
+    // brackets on the abstract (its block sits in the page's middle band)
+    const C = [pt(-0.97, 0.42), pt(0.97, 0.42), pt(-0.97, -0.3), pt(0.97, -0.3)].map((v) => this.sp(v)); if (C.every((c) => c[2]) && a > 0.5) { const u = ex(seg(a, 0.5, 0.9)), L = 40 * u; g.strokeStyle = GREEN; g.lineWidth = 3
+      for (const [[x, y], sx, sy] of [[C[0], 1, 1], [C[1], -1, 1], [C[2], 1, -1], [C[3], -1, -1]]) { g.beginPath(); g.moveTo(x + sx * L, y); g.lineTo(x, y); g.lineTo(x, y + sy * L); g.stroke() }
+      if (a > 0.9) { const [ax, ay] = C[1]; this.boxTag(ax, ay, 'ABSTRACT', seg(a, 0.9, 1.2), false) } }
+    const [tx, ty, tv] = this.sp(pt(-1, 1)); if (tv) this.boxTag(tx, ty, measures, seg(a, 0.3, 0.7), true)
+    this.labelBox(`${P.name} · arXiv ${P.arx}`, 110, 150, 36, t0 + 0.15, t, 'left', 700, 34)
+    this.kinetic(words, 960, 880, 104, t0 + 0.4, t0 + 2.8, t) }
+  xstest(t) { this.paperBeat(0, t, 0, [['safe'], ['prompts'], ['refused', true]], 'MEASURES · FALSE REFUSALS') }
+  posix(t) { this.paperBeat(1, t, 2.8, [['wording'], ['changes'], ['answers', true]], 'MEASURES · PROMPT SENSITIVITY') }
+  overref(t) { this.paperBeat(2, t, 5.6, [['earlier'], ['turns'], ['matter', true]], 'MEASURES · MULTI-TURN REFUSALS') }
+  retrieval(t) { this.paperBeat(3, t, 8.4, [['meaning'], ['across'], ['turns', true]], 'STUDIES · CONTEXT ACROSS TURNS') }
+  // the close: the camera pulls back along all four papers; CheatingKit in the slab type, the line on a label
+  close(t) { const a = t - 11.2; this.papers.forEach((q) => { q.m.visible = true }); this.setCam(42, [0, 1500 - a * 60, 3200 - a * 120], [0, -500, -2600], 1000, 0)
+    this.dotted('CHEATINGKIT', 120 - a * 60, 250, 220, a, 0.25)
+    this.kinetic([['Cheating'], ['Kit', true]], 960, 380, 170, 11.2 + 0.2, 14.2, t)
+    if (a > 0.9) this.labelBox('stop your subscriptions from saying no', 960, 540, 46, 11.2 + 0.9, t, 'center', 700, 30) }
 
   // ================= 03 restore
   // the white set (original trailer 0:58): THE ANSWER IS... then the chip on its leader line

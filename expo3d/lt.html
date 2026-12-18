@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>lower thirds</title>
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block;width:100vw;height:auto}body.bg{background:#111 center/cover no-repeat}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+// The lower third is drawn flat (act 1's kinetic type, src/lowerthird.js), then bent through the same lens as the 3D shots'
+// post chain (src/post.js "torn"): the steady spherize bulge (sphAmt 0.06, sphRad 1.4, centred) with the prism split of
+// red and blue towards the edges (prism 0.012). Alpha is kept, so the capture stays transparent.
+import { drawLowerThird, makeLowerThird, DUR as LDUR } from '/src/lowerthird.js'
+import { drawProfiler, loadProfile, PDUR } from '/src/profiler.js'
+import { drawReveal, loadReveal, RDUR, revealFx, drawWipe, wipeFx, WDUR } from '/src/reveal.js'
+const q = new URLSearchParams(location.search), who = q.get('who') || 'matt', intro = q.get('ui') === 'intro', prof = q.get('ui') === 'prof', rev = q.get('ui') === 'reveal' || intro
+// ui=intro: the transition reveal, then once the picture has settled the lower third, then the profiler (each on its own
+// canvas, stacked: picture, profiler, lower third on top)
+// the intro runs Matt then Mandeep: reveal into Matt from the previous shot, his lower third and profiler, a wipe to
+// Mandeep, his lower third and profiler
+const LT0 = RDUR, PF0 = RDUR + 0.7, SEG = PF0 + PDUR, DUR = intro ? SEG + WDUR + 0.7 + PDUR : rev ? RDUR : prof ? PDUR : LDUR
+const layer = () => { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; return c }, cP = layer(), cL = layer(), oL = intro ? makeLowerThird(cL.getContext('2d')) : null
+const flat = document.createElement('canvas'); flat.width = 1920; flat.height = 1080; const o = makeLowerThird(flat.getContext('2d'))
+const cv = document.getElementById('c'), gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true })
+const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s }
+const prog = gl.createProgram()
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 p; out vec2 uv; void main() { uv = p * 0.5 + 0.5; uv.y = 1.0 - uv.y; gl_Position = vec4(p, 0.0, 1.0); }`))
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D tex; uniform float amt, rad, prism, bloom, tint, expo;
+vec4 at(vec2 p) { return (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) ? vec4(0.0) : texture(tex, p); }
+void main() { vec2 asp = vec2(1.78, 1.0), q0 = (uv - 0.5) * asp; float rr = length(q0) / rad;
+  float k = (1.0 - smoothstep(0.0, 1.0, rr)) * amt * (1.0 - rr * rr), edge = length((uv - 0.5) * asp) / 1.02;
+  float rim = smoothstep(0.55, 1.0, rr) * (1.0 - smoothstep(0.9, 1.25, rr)), disp = edge * edge * prism + rim * prism * 0.8;
+  vec2 pr = q0 * (1.0 - k * (0.9 + disp)) / asp + 0.5, pg = q0 * (1.0 - k * 0.9) / asp + 0.5, pb = q0 * (1.0 - k * (0.9 - disp)) / asp + 0.5;
+  vec4 r = at(pr), g = at(pg), b = at(pb); vec3 c = vec3(r.r, g.g, b.b); float a = max(max(r.a, g.a), b.a);
+  // glow: bright parts spread in two rings of taps, added on top (the shots' bloom)
+  if (bloom > 0.001) { vec3 gl = vec3(0.0); for (int i = 0; i < 16; i++) { float an = float(i) * 0.3927; for (int j = 1; j <= 2; j++) { vec2 o2 = vec2(cos(an), sin(an)) * float(j) * 0.018 / asp; vec3 s = at(pg + o2).rgb; gl += max(s - 0.45, 0.0); } }
+    c += gl / 32.0 * bloom * 3.0; }
+  // the green tint: the picture graded towards our green #54d483 through its luminance
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(c, vec3(0.33, 0.83, 0.51) * l * 1.35, tint);
+  // exposure flash
+  c = c * (1.0 + expo) + expo * 0.18; o = vec4(clamp(c, 0.0, 1.0), a); }`))
+gl.linkProgram(prog); gl.useProgram(prog)
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+const uB = gl.getUniformLocation(prog, 'bloom'), uT = gl.getUniformLocation(prog, 'tint'), uE = gl.getUniformLocation(prog, 'expo'); gl.uniform1f(gl.getUniformLocation(prog, 'amt'), 0.06); gl.uniform1f(gl.getUniformLocation(prog, 'rad'), 1.4); gl.uniform1f(gl.getUniformLocation(prog, 'prism'), 0.012)
+const from = q.get('from') || (who === 'matt' ? 'mandeep' : 'matt')
+const render = (t) => { if (intro) { const g0 = o.g
+    if (t < SEG) { drawReveal(g0, 'matt', Math.min(t, RDUR), 'prev')   // Matt: in from the previous shot
+      if (t > PF0) { drawProfiler(cP.getContext('2d'), 'matt', t - PF0); g0.drawImage(cP, 0, 0) }
+      if (t > LT0) { drawLowerThird(oL, 'matt', t - LT0); g0.drawImage(cL, 0, 0) } }
+    else { const u = t - SEG; drawWipe(g0, 'matt', 'mandeep', Math.min(u, WDUR))   // the wipe to Mandeep, then his
+      if (u > WDUR + 0.7) { drawProfiler(cP.getContext('2d'), 'mandeep', u - WDUR - 0.7); g0.drawImage(cP, 0, 0) }
+      if (u > WDUR) { drawLowerThird(oL, 'mandeep', u - WDUR); g0.drawImage(cL, 0, 0) } } }
+  else if (rev) drawReveal(o.g, who, t, from); else if (prof) drawProfiler(o.g, who, t); else drawLowerThird(o, who, t); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat)
+  const fx = intro ? (t < SEG ? revealFx(t) : wipeFx(t - SEG)) : rev ? revealFx(t) : { bloom: 0, tint: 0, expo: 0 }; gl.uniform1f(uB, fx.bloom); gl.uniform1f(uT, fx.tint); gl.uniform1f(uE, fx.expo); gl.viewport(0, 0, 1920, 1080); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+if (q.get('bg')) { cv.style.background = `url(/preview/${who}.jpg) center / 100% 100% no-repeat` }   // the still sits exactly under the canvas, so face positions line up
+window.__dur = DUR; window.__seek = render
+await document.fonts.ready; if (prof) await loadProfile(who); if (intro) await Promise.all([loadProfile('matt'), loadProfile('mandeep'), loadReveal('matt', 'prev'), loadReveal('mandeep', 'prev')]); else if (rev) await loadReveal(who, from); window.__ready = true
+if (q.get('play') !== '0') { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % (DUR + 1)); requestAnimationFrame(loop) }; loop() } else render(+(q.get('t') || 2.5))
+</script></body></html>

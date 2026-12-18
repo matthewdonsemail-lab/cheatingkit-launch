@@ -1,6 +1,7 @@
 // Frame-exact capture of the expo shots: seeks each frame (window.__seek renders exactly time t) and saves PNGs,
 // then encodes footage/expo3d/<shot>.mp4. Needs the dev server: npm run dev (port 5190).
-//   node capture.mjs            all shots      node capture.mjs 02,04   some
+//   node capture.mjs            all shots      node capture.mjs 02,04   some      'intro' = the talking-head intro (lt.html?ui=intro)
+// Frames are deleted once each shot is encoded, so a full run needs only one shot's PNGs on disk at a time.
 import { createRequire } from 'module'
 import fs from 'fs'
 import { execFileSync } from 'child_process'
@@ -13,12 +14,14 @@ await page.goto('http://127.0.0.1:5190/?play=0&t=0', { waitUntil: 'networkidle' 
 const all = await page.evaluate(() => window.__shots)
 const want = process.argv[2] ? process.argv[2].split(',') : all
 for (const id of want) {
-  await page.goto(`http://127.0.0.1:5190/?shot=${id}&play=0&t=0`, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready)
-  const dur = await page.evaluate(() => window.__dur), backend = await page.evaluate(() => window.__backend)
+  const url = id === 'intro' ? 'http://127.0.0.1:5190/lt.html?ui=intro&play=0&t=0' : `http://127.0.0.1:5190/?shot=${id}&play=0&t=0`
+  await page.goto(url, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.__ready)
+  const dur = await page.evaluate(() => window.__dur), backend = await page.evaluate(() => window.__backend || '2d')
   const dir = `${OUT}${id}/`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true })
   const canvas = page.locator('canvas')
   for (let f = 0; f < Math.round(dur * FPS); f++) { await page.evaluate((t) => window.__seek(t), f / FPS); await canvas.screenshot({ path: `${dir}f${String(f).padStart(4, '0')}.png` }) }
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', `${dir}f%04d.png`, '-c:v', 'libx264', '-crf', '12', '-preset', 'slow', '-pix_fmt', 'yuv420p', `${OUT}${id}.mp4`])
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', `${dir}f%04d.png`, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', `${OUT}${id}.mp4`])
+  fs.rmSync(dir, { recursive: true, force: true })
   console.log(id, backend, Math.round(dur * FPS), 'frames ->', `${OUT}${id}.mp4`)
 }
 await browser.close()

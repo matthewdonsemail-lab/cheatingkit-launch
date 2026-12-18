@@ -7,7 +7,7 @@ import { lensflare } from 'three/addons/tsl/display/LensflareNode.js'
 import { gaussianBlur as gblur } from 'three/addons/tsl/display/GaussianBlurNode.js'
 
 export function makePost(renderer, scene, camera) {
-  const u = { time: uniform(0), flare: uniform(0), focus: uniform(2000), range: uniform(1e6), bokeh: uniform(0), frame: uniform(0), tear: uniform(0), invert: uniform(0), grain: uniform(0), sphAmt: uniform(0), sphRad: uniform(0.8), sphX: uniform(0), sphY: uniform(0), prism: uniform(0), expo: uniform(0), block: uniform(0), leakAmt: uniform(1), bloomAmt: uniform(1), trType: uniform(0), trP: uniform(0), trSide: uniform(0), trDir: uniform(0) }
+  const u = { time: uniform(0), flare: uniform(0), focus: uniform(2000), range: uniform(1e6), bokeh: uniform(0), frame: uniform(0), tear: uniform(0), invert: uniform(0), grain: uniform(0), sphAmt: uniform(0), sphRad: uniform(0.8), sphX: uniform(0), sphY: uniform(0), prism: uniform(0), expo: uniform(0), block: uniform(0), leakAmt: uniform(1), bloomAmt: uniform(1), trType: uniform(0), trP: uniform(0), trSide: uniform(0), trDir: uniform(0), oled: uniform(0), crt: uniform(0) }
   const scenePass = pass(scene, camera)
   const color = scenePass.getTextureNode('output'), viewZ = scenePass.getViewZNode()
   // depth of field: a blurred copy mixed in by distance from the focal plane (close-ups only; range 1e6 = all sharp)
@@ -112,6 +112,16 @@ export function makePost(renderer, scene, camera) {
     const hide = isT2(2).mul(step(away, th)).add(isT2(4).mul(step(away, floor(uv().y.mul(9)).mul(16).add(floor(uv().x.mul(16))).div(144))))
     finalT = mix(finalC, vec3(0.0037, 0.0037, 0.0037), clamp(hide, 0, 1))
   }
+  // the screen look, per shot (Kinahan EFFECTS.md "OLED screen" and the CRT emulator):
+  //  OLED: a subpixel grid multiplied over the frame, each 6 px cell three 2 px R / G / B bars (the bar's colour at 255,
+  //  the other two at 90) with a grey (150) gap row; then a levels lift (input white 0.62) so the subpixels read lit
+  //  CRT: scanlines every 2 px and a soft vignette, on top of the spherize and prism already in the chain
+  const oPx = uv().mul(vec2(1920, 1080)).floor(), oCell = mod(oPx.x, float(6)), oRow = mod(oPx.y, float(6)), oLo = float(90 / 255)
+  const oR = step(oCell, float(1.5)), oB = step(float(3.5), oCell), oG = float(1).sub(oR).sub(oB)
+  const oBars = vec3(mix(oLo, float(1), oR), mix(oLo, float(1), oG), mix(oLo, float(1), oB)), oGap = step(float(4.5), oRow), oSub = mix(oBars, vec3(150 / 255, 150 / 255, 150 / 255), oGap)
+  const oledC = finalT.mul(mix(vec3(1, 1, 1), oSub, u.oled)).div(mix(float(1), float(0.62), u.oled)).clamp(0, 1)
+  const oScan = float(1).sub(u.crt.mul(0.22).mul(step(float(0.5), mod(oPx.y, float(2))))), oVig = float(1).sub(u.crt.mul(0.45).mul(length(uv().sub(0.5).mul(vec2(1.2, 1))).pow(2.2)))
+  finalT = oledC.mul(oScan).mul(oVig)
   pipeline.outputNode = mode === 'raw' ? color : mode === 'dof' ? focused : mode === 'bloom' ? color.add(bloom(color, 0.75, 0.45, 0.18)) : vec4(finalT, 1)
   return { pipeline, u }
 }

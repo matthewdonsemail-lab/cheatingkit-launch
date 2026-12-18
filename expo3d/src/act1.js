@@ -369,7 +369,7 @@ export class Act1Shot extends FlatShot {
   // on the way out the line shears to an italic and whips left with a directional blur.
   // words: [text, accent?] or { card: [line1, line2] }
   kinetic(words, cx, cy, px, t0, t1, t) { const g = this.g, a = t - t0; if (a < 0) return; const F = (w) => `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`
-    if (a < 0.07) { g.fillStyle = GREEN; g.fillRect(0, 0, W, H) }
+    if (a < 0.07 && !this.noFlash) { g.fillStyle = GREEN; g.fillRect(0, 0, W, H) }
     // measure with the font each item is drawn in: words in the grotesk, labels in mono
     const lp = px * 0.3, items = words.map((w) => { if (w.card) return { card: w.card, w: this.tw(w.card[0], lp, 700) + lp * 0.56 }; g.font = F(700); return { s: w[0], acc: w[1], w: g.measureText(w[0]).width + px * 0.24 } })
     const gap = px * 0.26, total = items.reduce((acc, it) => acc + it.w, 0) + gap * (items.length - 1); let x = cx - total / 2
