@@ -8,7 +8,7 @@ const seeded = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h 
 
 // how long each recipe rings (s)
 export function synthLen(name) { const [, r, a] = name.split(':'), n = parseFloat(a)
-  return { tick: 0.05, pop: 0.1, land: 0.2, whoosh: (n || 0.35) + 0.1, riser: (n || 0.8) + 0.1, impact: 0.2, glitch: (n || 0.2) + 0.05, wipe: 0.45, reveal: 1.35, upwipe: 1.1 }[r] || 0.5 }
+  return { tick: 0.05, pop: 0.1, land: 0.2, whoosh: (n || 0.35) + 0.1, riser: (n || 0.8) + 0.1, impact: 0.2, glitch: (n || 0.2) + 0.05, wipe: 0.45, reveal: 1.35, upwipe: 1.1, sidewipe: 1.1 }[r] || 0.5 }
 
 export function renderSynth(name) {
   const [, recipe, arg] = name.split(':'), len = synthLen(name), ctx = new OfflineAudioContext(2, Math.ceil(SR * len), SR), rnd = seeded(name)
@@ -53,5 +53,6 @@ export function renderSynth(name) {
     whoosh(t, 0.35, -0.5, 0.5, 0.7) }
   else if (recipe === 'reveal') { for (let i = 0; i < 20; i++) grain(t + 0.05 + Math.pow(rnd(), 0.7) * 1.2, 0.01, 1760 * STEP[Math.floor(rnd() * 4)], 0.06, (rnd() - 0.5) * 1.2); whoosh(t, 1.0, 0, 0, 0.4) }
   else if (recipe === 'upwipe') { whoosh(t, 1.0, 0, 0, 0.7); glitch(t + 0.45, 0.15, 0.5) }   // sfx.js sideWipe(), centred: this wipe runs up the frame
+  else if (recipe === 'sidewipe') { whoosh(t, 1.0, -0.9, 0.9, 0.7); glitch(t + 0.45, 0.15, 0.5) }   // sfx.js sideWipe(): across the frame, a glitch riding the band
   return ctx.startRendering()
 }

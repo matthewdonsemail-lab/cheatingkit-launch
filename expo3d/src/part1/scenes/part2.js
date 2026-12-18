@@ -4,7 +4,7 @@
 //   on camera: the take itself, full frame
 //   voice-over: the take's sound under its Part 2 shot (the reel's own page, laid over the picture: player.js shotOverlay)
 // Not recorded: line 11 "That's CheatingKit." (a gap with a card, so the timing is right when it is)
-import { comp, rect, text, tkClip, tkVox } from '../api.js'
+import { comp, rect, text, tkClip, tkVox, synthSfx } from '../api.js'
 import { TK, tkPre, tkLen } from '../takes.js'
 import SB from '../../../public/storyboard.json'
 import { drawLowerThird, makeLowerThird, DUR as LDUR } from '../../lowerthird.js'
@@ -29,6 +29,14 @@ for (const s of STEPS) if (s.kind === 'cam' && s.who === 'Matt' && s.sec.startsW
 // shot time at step time e: through its part(s), then running on past the end
 export function shotTime(s, e) { const p = s.part || (PART[s.shot] && PART[s.shot][s.sec.slice(0, 2)]); if (!p) return e
   const S = Array.isArray(p[0]) ? p : [p]; for (const [x, y] of S) { if (e < y - x) return x + e; e -= y - x } return S[S.length - 1][1] + e }
+// how each step comes in (the reel's rules, main.js goStep / trIn): between two shots a wipe (snake, dither, squares, pixelize in
+// turn, 0.5 s, the outgoing frame held and the incoming live); onto a talking head the reveal (from the frame before), or the
+// side wipe when the other speaker was on camera; the same speaker carrying on, nothing; from a talking head to a shot, a cut
+const WIPES = ['snake', 'dither', 'squares', 'pixelize'], isCam = (s) => s && s.kind === 'cam'
+export const TRANS = STEPS.map((st, i) => { const pv = STEPS[i - 1]; if (!pv) return null
+  if (!isCam(st) && !isCam(pv)) return { at: st.at, kind: 'wipe', wipe: WIPES[i % WIPES.length], len: 0.5 }
+  if (isCam(st)) return pv.who === st.who && isCam(pv) ? null : isCam(pv) ? { at: st.at, kind: 'side', who: st.who, len: 1.5 } : { at: st.at, kind: 'reveal', who: st.who, len: 1.9 }
+  return { at: st.at, kind: 'cut' } }).filter(Boolean)
 export const DURATION = STEPS.reduce((a, s) => Math.max(a, s.at + s.dur), 0) + 0.5
 
 export function build() {
@@ -45,6 +53,11 @@ export function build() {
         const tx = text(M, 'missing ' + x.n + ' text', `not recorded: “${x.text}”`, 960, 540, 40, [0.98, 0.98, 0.98], FONT, 'c'); tx.inPoint = t; tx.outPoint = t + x.len }
       t += x.len + GAP } }
   tkVox(M, 'part 2', vox)
+  // the transitions' sounds, as the reel fires them (src/sfx.js, rendered by synth.js): a riser into a wipe, then an impact and
+  // the wipe's own sound; the reveal; the side wipe; a soft impact and whoosh on the cut from a talking head
+  for (const x of TRANS) { if (x.kind === 'wipe') { synthSfx(M, 'riser:0.8', x.at - 0.8, 0.8); synthSfx(M, 'impact', x.at, 1); synthSfx(M, 'wipe:' + x.wipe, x.at, 0.9) }
+    else if (x.kind === 'reveal') synthSfx(M, 'reveal', x.at, 0.9); else if (x.kind === 'side') synthSfx(M, 'sidewipe', x.at, 0.9)
+    else { synthSfx(M, 'impact', x.at, 0.7); synthSfx(M, 'whoosh:0.4', x.at, 0.8) } }
   // each speaker's first time on camera: their lower third and profiler (Part 2's own, lt.html ui=one: the lower third once
   // the picture has landed, the profiler 0.7 s after it)
   for (const who of ['Matt', 'Mandeep']) { const s = STEPS.find((x) => x.kind === 'cam' && x.who === who); if (!s) continue

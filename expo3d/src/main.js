@@ -91,7 +91,7 @@ let post = makePost(renderer, shot.scene, shot.camera)
 document.title = `expo ${id} · ${renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2'}`
 
 async function frame(t) {
-  window.__sfxLive = !!SCRIPT && capTo === 'B'
+  window.__sfxLive = window.__sfxForce != null ? window.__sfxForce : !!SCRIPT && capTo === 'B'   // __sfxForce: the merged player (part1.html) turns the shot's sounds on while it plays
   // posterize time: the scene animates on held frames (12 fps); grain, tears and the leak still move every frame
   const fps = SHOTS[id].kind === 'scan' || SHOTS[id].kind === 'ctos' || ['flat', 'rects', 'orbit', 'records', 'rings', 'platforms', 'news', 'shapes', 'act1'].includes(SHOTS[id].kind) ? 30 : POSTER, tp = Math.floor(t * fps) / fps,   // the demonstration runs fluid (no posterize)
    fx = (shot.prepare && await shot.prepare(tp), shot.preRender && shot.preRender(tp, renderer), shot.update(tp)), u = post.u
@@ -105,6 +105,7 @@ async function frame(t) {
   u.prism.value = 0.012 + hit * (0.012 + h(5) * 0.016)
   u.sphX.value = hit * (h(3) - 0.5) * 0.12; u.sphY.value = hit * (h(4) - 0.5) * 0.08; u.tear.value = fx.tear; u.invert.value = fx.invert; u.grain.value = SHOTS[id].kind === 'shapes' ? 0.045 : flat ? 0.075 : fx.final ? 0.11 : 0.08 + 0.2 * Math.pow(t / shot.dur, 1.4); u.grain.value += fx.grainUp || 0
   post.pipeline.render()
+  if (window.__grab) window.__grab(renderer.domElement)   // the merged player copies the frame here, in the same task as the render (WebGPU frames are gone after it)
   if (SCRIPT) afterRender()   // the cut between steps reads the canvas here, in the same task as the render
   await new Promise((r) => requestAnimationFrame(r))
 }

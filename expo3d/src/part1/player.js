@@ -26,6 +26,8 @@ import { renderSynth } from './synth.js'   // Part 2's synthesized sound effects
 const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('synth:') ? renderSynth(url).catch(() => null) : fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
 // the clock: the audio clock once sound is on, the page clock before
 import * as part2 from './scenes/part2.js'
+import { FlatShot } from '../flat.js'
+import { drawReveal, drawWipe, setPic, RDUR, WDUR } from '../reveal.js'
 const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
 let unlocked = false, GEN = 0   // GEN: which start() the scheduled sounds belong to
 const q = new URLSearchParams(location.search), shotAt = (x) => Math.max(0, PIECES.findLastIndex((p) => x >= p.at - 1e-6))
@@ -36,22 +38,49 @@ function draw() {
   try { R.drawComp(ctx, M, t); if (playing) { const first = new Map(); for (let ahead = 0.04; ahead <= 1.2; ahead += 0.04) videosAt(M, t + ahead, (l, st) => { if (!first.has(l.id)) first.set(l.id, [l, st]) }); for (const [l, st] of first.values()) media.prime(l, st) } } catch (e) { $('#err').textContent = e.stack } media.sweep()
   const i = shotAt(t), p = PIECES[i], standIn = P.scenes.find((s) => s.name === p.comp)?.standIn
   $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  r restart`
-  caption(); shotOverlay()
+  caption(); transition(shotOverlay())
 }
 // Part 2's shots (its WebGPU reel, index.html?shot=<id>), on the steps that are shots: a page laid exactly over the picture,
 // seeked to the shot's time with each frame. Two pages: the one showing, and the next shot loading behind it.
 const P2 = PIECES.map((p) => ({ p, s: p.comp === 'PART 2 · master' ? part2.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : null })).filter((x) => x.s && x.s.kind === 'shot')
 const frames = [0, 1].map(() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;border:0;z-index:5;display:none;background:#000;pointer-events:none'; document.body.appendChild(f); return { f, id: null, ready: false, busy: false } })
 const load = (fr, id) => { if (fr.id === id) return; fr.id = id; fr.ready = false; fr.f.src = `/index.html?shot=${id}&play=0&t=0`
-  fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
+  fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; w.__sfx = liveSfx; w.__grab = (c) => { if (fr.f.style.display === 'block') shotCv.getContext('2d').drawImage(c, 0, 0, 1920, 1080) }; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
 function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len), r = cv.getBoundingClientRect()
   const next = P2[k >= 0 ? k + 1 : P2.findIndex(({ p }) => p.at > t)]
-  if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); if (next) { const spare = frames.find((x) => x.id === next.s.shot) || frames[0]; load(spare, next.s.shot) } return }
+  if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); if (next) { const spare = frames.find((x) => x.id === next.s.shot) || frames[0]; load(spare, next.s.shot) } return false }
   const { p, s } = P2[k]; let fr = frames.find((x) => x.id === s.shot); if (!fr) { fr = frames.find((x) => !next || x.id !== next.s.shot) || frames[0]; load(fr, s.shot) }
   const other = frames.find((x) => x !== fr); if (next && next.s.shot !== s.shot) load(other, next.s.shot)
   other.f.style.display = 'none'; Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
-  if (!fr.ready) { fr.f.style.display = 'none'; return }
-  fr.f.style.display = 'block'; const w = fr.f.contentWindow; if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100))).finally(() => (fr.busy = false)) } }
+  if (!fr.ready) { fr.f.style.display = 'none'; return false }
+  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100))).finally(() => (fr.busy = false)) } return true }
+// the shots' own sounds (Part 2 fires them from the shot on screen, window.__sfx, src/sfx.js), played into our effects bus from
+// the same recipes rendered by synth.js; only while playing
+const liveSfx = (() => { const play = (name, gain = 1, pan = 0) => { if (!playing || !unlocked) return; buf('synth:' + name).then((b) => { if (!b || !playing) return
+    const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(); src.buffer = b; g.gain.value = gain; pn.pan.value = Math.max(-1, Math.min(1, pan || 0)); src.connect(g).connect(pn).connect(fxBus()); src.start() }) }
+  const r2 = (x) => (Math.round(x * 20) / 20).toFixed(2)
+  return { pop: (l = 1, pan = 0) => play('pop', l, pan), land: (k = 'neutral', pan = 0) => play('land:' + k, 1, pan), tick: (l = 1) => play('tick', l), whoosh: (d = 0.35, f = 0, to = 0, l = 1) => play('whoosh:' + r2(d), l, (f + to) / 2),
+    riser: (d = 0.8) => play('riser:' + r2(d)), impact: (l = 1) => play('impact', l), glitch: (d = 0.2, l = 1) => play('glitch:' + r2(d), l), wipe: (k) => play('wipe:' + k), reveal: () => play('reveal'), sideWipe: () => play('sidewipe'),
+    duck() {}, armAudio() {}, initAudio() {}, audioReady: () => true } })()
+const shotCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 })   // the shot on screen, its last frame (from its page's __grab)
+// the steps' transitions (scenes/part2.js TRANS), on a canvas over the picture and under the subtitles, with Part 2's own
+// drawing: the wipes (flat.js), the talking-head reveal and the side wipe (reveal.js). A is the frame before the cut, held;
+// B is the incoming picture: live for a wipe, its first frame for a reveal or side wipe (the live picture is under it, and
+// the overlay fades off it as the reveal lands)
+const trCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }); trCv.style.cssText = 'position:fixed;z-index:6;pointer-events:none;display:none'; document.body.appendChild(trCv)
+const prevCv = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), snapA = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), snapB = Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), small = document.createElement('canvas')
+let trOn = null
+const p2At = (x) => { const p = PIECES.find((q) => q.comp === 'PART 2 · master' && x >= q.at - 1e-6 && x < q.at + q.len); return p ? p.at - p.from : null }   // master time of PART 2's 0
+function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.assign(trCv.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  const z = p2At(t), x = z == null ? null : part2.TRANS.find((q) => q.kind !== 'cut' && t >= z + q.at && t < z + q.at + q.len + (q.kind === 'wipe' ? 0 : 0.45))
+  if (!x) { trCv.style.display = 'none'; trOn = null } else { const e = t - z - x.at, g = trCv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0)
+    if (trOn !== x) { trOn = x; snapA.getContext('2d').drawImage(prevCv, 0, 0); if (x.kind !== 'wipe') { snapB.getContext('2d').drawImage(cv, 0, 0); setPic('p2from', snapA); setPic(x.who.toLowerCase(), snapB) } }
+    trCv.style.display = 'block'
+    if (x.kind === 'wipe') FlatShot.prototype[x.wipe].call({ g, small }, snapA, showingShot ? shotCv : cv, Math.min(1, e / x.len))
+    else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR; g.globalAlpha = 1; if (x.kind === 'side') drawWipe(g, 'p2from', w, Math.min(e, D)); else drawReveal(g, w, Math.min(e, D), 'p2from')
+      if (e > D) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fillStyle = `rgba(0,0,0,${Math.max(0, 1 - (e - D) / 0.45)})`; g.fillRect(0, 0, 1920, 1080); g.globalCompositeOperation = 'source-over' } } }
+  // the picture on screen now, for the next cut's A
+  prevCv.getContext('2d').drawImage(showingShot ? shotCv : cv, 0, 0) }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }
