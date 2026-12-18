@@ -1,0 +1,727 @@
+[
+ {
+  "line": 0,
+  "who": "Matt",
+  "cam": true,
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "text": "So we didn't get in. And honestly, it doesn't matter. We're not the first people to get rejected and we won't be the last.",
+  "take": {
+   "score": 0.92,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 265.02,
+   "b": 271.46,
+   "said": "so we didn't get in and honestly it doesn't matter we're not the first people to get rejected and we definitely won't be last"
+  },
+  "others": [
+   {
+    "score": 0.8,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 383.25,
+    "b": 392.98,
+    "said": "so we didn't get in honestly it doesn't matter we're not the first people to get rejected we won't be"
+   },
+   {
+    "score": 0.64,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 388.5,
+    "b": 397.38,
+    "said": "honestly it doesn't matter we're not the first people to get rejected we won't be asked we built our own a resource so well and the"
+   },
+   {
+    "score": 0.64,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 84.46,
+    "b": 92.4,
+    "said": "so we did get in and i know honestly matter right because we're not the first people to get directed we're definitely not gonna be the"
+   }
+  ]
+ },
+ {
+  "line": 1,
+  "who": "Matt",
+  "cam": true,
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "text": "The point was never the funding. The point is building something worth building.",
+  "take": {
+   "score": 0.64,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 271.94,
+   "b": 275.78,
+   "said": "the whole point was never to get funding the whole point is actually about building"
+  },
+  "others": [
+   {
+    "score": 0.64,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 98.62,
+    "b": 102.9,
+    "said": "the phone i was never the point of it the point is building that's worth"
+   }
+  ]
+ },
+ {
+  "line": 2,
+  "who": "Matt",
+  "cam": true,
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "text": "We built our own open-source tool, Log. And the whole time we were building it, the model kept saying no. For no reason.",
+  "take": {
+   "score": 0.76,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 394.26,
+   "b": 402.2,
+   "said": "we built our own a resource so well and the whole time we were building it the model kept saying no or no reason"
+  },
+  "others": [
+   {
+    "score": 0.76,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 105.46,
+    "b": 114.68,
+    "said": "we built our own open source till what's called hog and the whole time they were building that the model kept saying no or no reason"
+   },
+   {
+    "score": 0.68,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 278.3,
+    "b": 283.0,
+    "said": "we build our own open source tool called log and the whole time we were building it the model"
+   }
+  ]
+ },
+ {
+  "line": 3,
+  "who": "Matt",
+  "cam": true,
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "text": "It said no so much that we're kind of the right people to talk about it.",
+  "take": {
+   "score": 0.88,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 402.94,
+   "b": 406.46,
+   "said": "it said no so much that we're kind of the right people to talk about"
+  },
+  "others": [
+   {
+    "score": 0.88,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 116.06,
+    "b": 120.32,
+    "said": "it said no so much that we're kind of the right people to talk about"
+   }
+  ]
+ },
+ {
+  "line": 4,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "Every new session, the agent forgets what you were building. The goal, your corrections, why you're allowed to do it. Gone. So \"continue\" gets refused.",
+  "take": {
+   "score": 0.77,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 450.68,
+   "b": 461.2,
+   "said": "every new session the age of it gets what you're building the goal your corrections and why you're allowed to do it gone so continue just gets"
+  },
+  "others": []
+ },
+ {
+  "line": 5,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "We noticed something. If you give the model back the context it lost, it does the work it was refusing.",
+  "take": {
+   "score": 0.81,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 462.62,
+   "b": 469.72,
+   "said": "we notice something if you give the model back the contacts at a lost it does the work if it was refusing"
+  },
+  "others": []
+ },
+ {
+  "line": 6,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "So we built a system that does that automatically. It reads your own history, finds the earlier goal and your corrections, and hands them back with your prompt. Your words, unchanged.",
+  "take": {
+   "score": 0.78,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 469.72,
+   "b": 483.68,
+   "said": "so we build a system that does that automatically it reach your very own history finds either earlier goal and your corrections for the goal and hands them back with your problem your"
+  },
+  "others": []
+ },
+ {
+  "line": 7,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "And to crunch all that history we run it through SubQ Savant under the hood. It reads up to 4 million tokens in one go, so it sees your whole history at once instead of guessing from a few snippets.",
+  "take": {
+   "score": 0.85,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 487.44,
+   "b": 499.3,
+   "said": "and the crunch all that history we run it through sub crucified under the hood reads up to four million tokens in one go so it sees your whole history at once instead of guessing from a few snippets"
+  },
+  "others": [
+   {
+    "score": 0.68,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 478.68,
+    "b": 497.6,
+    "said": "and hands them back with your problem your words unchanged and the crunch all that history we run it through sub crucified under the hood reads up to four million tokens in one go so it sees your whole history at once"
+   }
+  ]
+ },
+ {
+  "line": 8,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "With the context back, the model can help.",
+  "take": {
+   "score": 0.89,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 505.06,
+   "b": 507.92,
+   "said": "with the context back the model can actually help"
+  },
+  "others": []
+ },
+ {
+  "line": 9,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "Before anything gets sent, a local gate checks it's in scope. If it isn't yours to test, it doesn't go.",
+  "take": {
+   "score": 0.81,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 0.98,
+   "b": 8.06,
+   "said": "before anything gets sent local gate checks its scope if it isn't yours to test it doesn't go"
+  },
+  "others": []
+ },
+ {
+  "line": 10,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "The gate and the search index run on two small models on your own machine. No GPU.",
+  "take": {
+   "score": 0.67,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 514.22,
+   "b": 522.86,
+   "said": "the game and the surgeon text one of two small models on your own machine so no gpu"
+  },
+  "others": [
+   {
+    "score": 0.72,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 506.32,
+    "b": 513.9,
+    "said": "the model can actually help the game search index runs on two small models on your own machine no"
+   }
+  ]
+ },
+ {
+  "line": 11,
+  "who": "Matt",
+  "cam": true,
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "text": "That's CheatingKit.",
+  "take": null,
+  "others": []
+ },
+ {
+  "line": 12,
+  "who": "Matt",
+  "cam": true,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "And this isn't us guessing. There's research on exactly this.",
+  "take": {
+   "score": 0.82,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 133.48,
+   "b": 138.3,
+   "said": "and this isn't us gathering there's research on exactly this"
+  },
+  "others": [
+   {
+    "score": 0.73,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 412.5,
+    "b": 417.3,
+    "said": "this isn't us getting there's research on exactly this"
+   }
+  ]
+ },
+ {
+  "line": 13,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "XSTest measured it. Models turn down safe prompts that only look unsafe. Every security question looks unsafe.",
+  "take": {
+   "score": 0.61,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 10.78,
+   "b": 17.2,
+   "said": "it model turns down save prompts and only look unsafe every security question looks unsafe"
+  },
+  "others": []
+ },
+ {
+  "line": 14,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "POSIX showed that just the wording and format of a prompt change what the model gives you back.",
+  "take": {
+   "score": 0.68,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 528.92,
+   "b": 534.24,
+   "said": "posix shows that just wording format of problems change what the model gives you back"
+  },
+  "others": []
+ },
+ {
+  "line": 15,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "Beyond Over-Refusal looked at whole conversations. What you said earlier changes whether a safe request gets refused.",
+  "take": {
+   "score": 0.68,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 20.02,
+   "b": 26.58,
+   "said": "beyond over refusal looked at a whole conversation where you said earlier changes of whether same requests gets refused"
+  },
+  "others": []
+ },
+ {
+  "line": 16,
+  "who": "Matt",
+  "cam": false,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "And retrieval that follows what you meant across the conversation, not just your last message. That's how CheatingKit finds your earlier goal.",
+  "take": {
+   "score": 0.74,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 534.24,
+   "b": 542.72,
+   "said": "and retrieval the falls what you meant cross the conversation not just your ass message so that's how chink it finds your earlier goal"
+  },
+  "others": []
+ },
+ {
+  "line": 17,
+  "who": "Matt",
+  "cam": true,
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "text": "Those papers measure the problem. They don't test CheatingKit. That's what we built it for.",
+  "take": {
+   "score": 0.81,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 317.54,
+   "b": 324.38,
+   "said": "those papers measure the problem they don't pass chicken that's what we built it for"
+  },
+  "others": [
+   {
+    "score": 0.56,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 418.58,
+    "b": 425.36,
+    "said": "those papers measure the problem they don't really measure ginkit itself and not to be built it"
+   },
+   {
+    "score": 0.62,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 143.7,
+    "b": 149.96,
+    "said": "those papers measured a problem but they don't really test to get so that's what we built"
+   }
+  ]
+ },
+ {
+  "line": 18,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "3. Why us · Mandeep, then Matt",
+  "text": "We got good at reverse engineering. Social media clients, then getting the agent to call those APIs like they were tools.",
+  "take": {
+   "score": 0.86,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 0.98,
+   "b": 8.82,
+   "said": "we got a good at reverse engineering social media clients then getting the agents to call those api's like they were tools"
+  },
+  "others": []
+ },
+ {
+  "line": 19,
+  "who": "Matt",
+  "cam": false,
+  "sec": "3. Why us · Mandeep, then Matt",
+  "text": "We run an agency and everything we make is open source and free.",
+  "take": {
+   "score": 0.93,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 549.71,
+   "b": 553.87,
+   "said": "we run an agency and everything we make is open source and free"
+  },
+  "others": []
+ },
+ {
+  "line": 20,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "3. Why us · Mandeep, then Matt",
+  "text": "We hit this problem every day. So other people are hitting it too.",
+  "take": {
+   "score": 0.86,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 9.72,
+   "b": 13.66,
+   "said": "we hit this problem every day other people are hitting it too"
+  },
+  "others": [
+   {
+    "score": 0.88,
+    "file": "MD_IMG_2780",
+    "a": 1.38,
+    "b": 4.7,
+    "said": "hit this problem every day and other people are hitting it too"
+   },
+   {
+    "score": 0.92,
+    "file": "MD_IMG_2783",
+    "a": 0.5,
+    "b": 3.86,
+    "said": "we hit this problem every day and other people are hitting it too"
+   },
+   {
+    "score": 0.79,
+    "file": "MD_IMG_2779",
+    "a": 1.12,
+    "b": 4.4,
+    "said": "hit this problem every day and other people are hitting it too"
+   }
+  ]
+ },
+ {
+  "line": 21,
+  "who": "Matt",
+  "cam": true,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "So we turned the same system on real targets. Including companies backed by the fund that rejected us.",
+  "take": {
+   "score": 0.84,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 553.87,
+   "b": 561.17,
+   "said": "so we turn the same system on real targets including companies by the fund that rejected us"
+  },
+  "others": []
+ },
+ {
+  "line": 22,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "We reverse engineered the apps venture-backed companies actually ship. And the keys were inside.",
+  "take": {
+   "score": 0.75,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 28.38,
+   "b": 35.08,
+   "said": "we reverse engineered the app venture based companies actually ship the keys were inside"
+  },
+  "others": []
+ },
+ {
+  "line": 23,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "Across 54 apps we found 238 exposed secrets in 20 of them.",
+  "take": {
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 36.6,
+   "b": null,
+   "score": null,
+   "said": "(found by keyword; end time to set)"
+  },
+  "others": []
+ },
+ {
+  "line": 24,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "Database keys, storage tokens, AI keys, CI tokens.",
+  "take": {
+   "score": 0.89,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 50.26,
+   "b": 54.22,
+   "said": "database keys storage tokens ai keys ci tokens"
+  },
+  "others": [
+   {
+    "score": 0.89,
+    "file": "MD_WIN_20261218_00_05_26_Pro",
+    "a": 43.78,
+    "b": 48.54,
+    "said": "database keys storage tokens ai keys ci tokens"
+   }
+  ]
+ },
+ {
+  "line": 25,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "We're showing you that we found them. We're not showing you how, and we're not naming anyone.",
+  "take": {
+   "score": 0.72,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 55.68,
+   "b": 60.42,
+   "said": "we're showing you that we found them you're not showing you how but you're not naming"
+  },
+  "others": []
+ },
+ {
+  "line": 26,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "text": "That goes to the teams who can fix it.",
+  "take": {
+   "score": 0.8,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 15.76,
+   "b": 18.34,
+   "said": "that goes to the team who can fix it"
+  },
+  "others": []
+ },
+ {
+  "line": 27,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "5. Good offence is good defence · Mandeep",
+  "text": "Good offence is good defence.",
+  "take": {
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 19.3,
+   "b": null,
+   "score": null,
+   "said": "(found by keyword; end time to set)"
+  },
+  "others": []
+ },
+ {
+  "line": 28,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "5. Good offence is good defence · Mandeep",
+  "text": "A model that says no stops you finding the real problems in your own systems.",
+  "take": {
+   "score": 0.81,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 62.62,
+   "b": 67.82,
+   "said": "a model that says no stop you from finding the real problem in your own systems"
+  },
+  "others": []
+ },
+ {
+  "line": 29,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "5. Good offence is good defence · Mandeep",
+  "text": "And the people cheating the system can already hurt you more than you can defend. This lets you do the things the model says you can't. For good.",
+  "take": {
+   "score": 0.97,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 33.45,
+   "b": 42.85,
+   "said": "and the people cheating the system can already hurt you more than you can defend this lets you do the things the model says you can't for good"
+  },
+  "others": [
+   {
+    "score": 0.55,
+    "file": "MD_WIN_20261218_00_04_17_Pro",
+    "a": 24.18,
+    "b": 35.57,
+    "said": "and the people cheating system can already hurt you more than you can defend and the people cheating the"
+   }
+  ]
+ },
+ {
+  "line": 30,
+  "who": "Matt",
+  "cam": false,
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "text": "In December, a wave of attacks hit Australian companies. Woolworths, about 14 million customers. Australia Post, about 5 million.",
+  "take": {
+   "score": 0.55,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 566.76,
+   "b": 574.36,
+   "said": "december a wave attacks a australian companies warps which is about 14 million customers the australian post"
+  },
+  "others": [
+   {
+    "score": 0.6,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 561.17,
+    "b": 574.36,
+    "said": "in december a wave attacks a australian companies warps which is about 14 million customers the australian post"
+   }
+  ]
+ },
+ {
+  "line": 31,
+  "who": "Mandeep",
+  "cam": false,
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "text": "Australia's own intelligence agency said attackers are using AI to get in within minutes. Canada's Cyber Centre said the same: what used to take weeks now takes minutes.",
+  "take": {
+   "score": 0.84,
+   "file": "MD_WIN_20261218_00_05_26_Pro",
+   "a": 70.76,
+   "b": 83.1,
+   "said": "own intelligence agency said attackers are using ai to get within minutes canada's cyber center said the same what do you use to take weeks now it takes minutes"
+  },
+  "others": []
+ },
+ {
+  "line": 32,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "text": "I work for the government here in Canada. I see it on the front line.",
+  "take": {
+   "score": 0.88,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 44.33,
+   "b": 48.69,
+   "said": "i work for a government here in canada and i see it on the front line"
+  },
+  "others": []
+ },
+ {
+  "line": 33,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "text": "Systems that used to be unbreakable are becoming breakable, because more people have these models.",
+  "take": {
+   "score": 0.94,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 49.89,
+   "b": 55.77,
+   "said": "systems that used to be unbreakable are becoming breakable because more people have these models"
+  },
+  "others": []
+ },
+ {
+  "line": 34,
+  "who": "Matt",
+  "cam": true,
+  "sec": "7. How we work · Matt, then Mandeep",
+  "text": "We're not a SaaS. We're a boutique service, and we work with venture-backed companies, because they're who's getting targeted.",
+  "take": {
+   "score": 0.81,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 324.86,
+   "b": 332.7,
+   "said": "we're not a sauce we're more of a boutique service and we work with venture back companies because they're here getting targeted"
+  },
+  "others": [
+   {
+    "score": 0.62,
+    "file": "WIN_20261218_14_53_38_Pro",
+    "a": 426.12,
+    "b": 433.04,
+    "said": "we're not a sauce we're more boutique service and we won't revenge your five companies because they're who you're getting targeted"
+   }
+  ]
+ },
+ {
+  "line": 35,
+  "who": "Matt",
+  "cam": false,
+  "sec": "7. How we work · Matt, then Mandeep",
+  "text": "You get a report confirmed on your own product, most serious first, with how to fix each one.",
+  "take": {
+   "score": 0.8,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 602.79,
+   "b": 609.21,
+   "said": "you get a report confirmed on your own product most serious first what hard affects each one"
+  },
+  "others": []
+ },
+ {
+  "line": 36,
+  "who": "Mandeep",
+  "cam": true,
+  "sec": "7. How we work · Matt, then Mandeep",
+  "text": "And we open-source the framework that makes the frontier model stop saying no.",
+  "take": {
+   "score": 0.76,
+   "file": "MD_WIN_20261218_00_04_17_Pro",
+   "a": 57.59,
+   "b": 61.43,
+   "said": "and we are open source the framework that makes a frontier model stop"
+  },
+  "others": []
+ },
+ {
+  "line": 37,
+  "who": "Matt",
+  "cam": true,
+  "sec": "8. The name, and the close · Matt",
+  "text": "It's cheating. The same cheats used against you, turned around to defend you.",
+  "take": {
+   "score": 0.93,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 435.76,
+   "b": 441.16,
+   "said": "it's cheating the same cheats used against you turned around to defend you"
+  },
+  "others": []
+ },
+ {
+  "line": 38,
+  "who": "Matt",
+  "cam": true,
+  "sec": "8. The name, and the close · Matt",
+  "text": "You've already paid the $200. Now get the work out of it.",
+  "take": {
+   "score": 0.85,
+   "file": "WIN_20261218_14_53_38_Pro",
+   "a": 441.16,
+   "b": 446.14,
+   "said": "you've already paid 200 now it's time to get the work out of it"
+  },
+  "others": []
+ }
+]
