@@ -9,6 +9,7 @@
 import * as THREE from 'three'
 import { post } from './p2post.js'
 import { TK, tkPre, PROXY } from './takes.js'
+import { camVideo } from './api.js'
 const W = 1920, H = 1080, INK = '#0c0c0c', PAPER = '#fafafa', GREEN = '#54d483', MUTED = '#8c8c8c', BG = '#121212'
 const F = (w, px) => `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`
 const clamp01 = (u) => Math.max(0, Math.min(1, u)), seg = (t, a, b) => clamp01((t - a) / (b - a))
@@ -305,6 +306,10 @@ export function drawTitle(g, t, R) { if (!stage) return; g.setTransform(1, 0, 0,
     const wc2 = S.wC || (S.wC = mk()), f3 = fr30(t); endCard(wc2.getContext('2d'), t)
     // (the sharp parts come straight from it; the coarse tiles' colours from one small readback a frame)
     if (!S.wA || S.wAf !== f3) { S.wA = fastPic(wc2, S.wA); S.wAf = f3 }
+    // Matt, live: Part 2's first take, from the engine's own players at the frame Part 2 is showing (it starts at the wipe)
+    const e0 = TK.p2_0, mv = S.mL || (S.mL = { id: 'p2title · matt live', kind: 'video', src: camVideo(e0[0]) }), v = R && R.media ? R.media.frame(mv, e0[1] - tkPre('p2_0') + (t - T.WIPE)) : null
+    if (v && v.readyState >= 2) { const c = S.mvC || (S.mvC = mk()), x = c.getContext('2d'), w0 = v.videoWidth, h0 = v.videoHeight, k = Math.max(W / w0, H / h0)
+      x.drawImage(v, -Math.max(0, Math.min(w0 * k - W, 0.5 * w0 * k - W / 2)), -Math.max(0, Math.min(h0 * k - H, 0.45 * h0 * k - H / 2)), w0 * k, h0 * k); S.wB = fastPic(c, S.wBl); S.wBl = S.wB }
     const w = t - T.WIPE; o.setTransform(1, 0, 0, 1, 0, 0); if (S.wB) wipeUp(o, S.wA, S.wB, Math.min(w, T.WDUR)); else endCard(o, t)
     const b = Math.max(0, 1 - Math.abs(w - T.WDUR / 2) / 0.7)
     g.drawImage(post(C, { time: t, frame: fr30(t), tear: b * 0.5, inv: 0, grain: 0.07, leak: 1, flare: b, pix: 0 }), 0, 0); return }

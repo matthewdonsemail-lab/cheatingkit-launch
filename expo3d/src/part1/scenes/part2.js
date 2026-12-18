@@ -5,6 +5,7 @@
 //   voice-over: the take's sound under its Part 2 shot (the reel's own page, laid over the picture: player.js shotOverlay)
 // Not recorded: line 11 "That's CheatingKit." (left out)
 import { comp, rect, text, tkClip, tkVox, synthSfx } from '../api.js'
+import { T as TT } from '../p2title.js'
 import { TK, tkPre, tkLen } from '../takes.js'
 import SB from '../../../public/storyboard.json'
 import { drawLowerThird, makeLowerThird, DUR as LDUR } from '../../lowerthird.js'
@@ -38,8 +39,11 @@ const PART = { '18': { '4.': [21, 27.5], '6.': [0, 15.5] }, '10': { '4.': [3.5, 
   '16': { '6.': [[4.2, 12.5], [20.6, 23.0]] } }
 for (const s of STEPS) if (s.kind === 'cam' && s.who === 'Matt' && s.sec.startsWith('4.')) { s.kind = 'shot'; s.shot = '10'; s.part = [13.65, 16.55] }
 // shot time at step time e: through its part(s), then running on past the end
-export function shotTime(s, e) { const p = s.part || (PART[s.shot] && PART[s.shot][s.sec.slice(0, 2)]); if (!p) return e
-  const S = Array.isArray(p[0]) ? p : [p]; for (const [x, y] of S) { if (e < y - x) return x + e; e -= y - x } return S[S.length - 1][1] + e }
+// The part is spread over the whole step: when the line runs longer than the part, the shot plays slower (down to 0.45x) so
+// its content stays up while it is talked about and it is still moving at the cut, never run out and frozen on its last frame
+export function shotTime(s, e, shotDur) { const p = s.part || (PART[s.shot] && PART[s.shot][s.sec.slice(0, 2)])
+  const S = p ? (Array.isArray(p[0]) ? p : [p]) : [[0, shotDur || s.dur]], avail = S.reduce((a, [x, y]) => a + y - x, 0), rate = Math.max(0.45, Math.min(1, avail / s.dur))
+  e *= rate; for (const [x, y] of S) { if (e < y - x) return x + e; e -= y - x } return Math.min(S[S.length - 1][1] + e, (shotDur || 1e9) - 1e-3) }
 // how each step comes in (the reel's rules, main.js goStep / trIn): between two shots a wipe (snake, dither, squares, pixelize in
 // turn, 0.5 s, the outgoing frame held and the incoming live); onto a talking head the reveal (from the frame before), or the
 // side wipe when the other speaker was on camera; the same speaker carrying on, nothing; from a talking head to a shot, a cut
@@ -48,10 +52,13 @@ export const TRANS = STEPS.map((st, i) => { const pv = STEPS[i - 1]; if (!pv) re
   if (!isCam(st) && !isCam(pv)) return { at: st.at, kind: 'wipe', wipe: WIPES[i % WIPES.length], len: 0.5 }
   if (isCam(st)) return pv.who === st.who && isCam(pv) ? null : isCam(pv) ? { at: st.at, kind: 'side', who: st.who, len: 1.5 } : { at: st.at, kind: 'reveal', who: st.who, len: 1.9 }
   return { at: st.at, kind: 'cut' } }).filter(Boolean)
+// Part 2 starts under the end of Part 1: Matt's first line begins as Part 1's wipe up begins (LEAD before Part 1 ends), his
+// picture comes in through that wipe (p2title.js draws his live take into it), and Part 2's own picture starts after it
+export const LEAD = TT.DUR - TT.WIPE
 export const DURATION = STEPS.reduce((a, s) => Math.max(a, s.at + s.dur), 0) + 0.5
 
 export function build() {
-  const M = comp('PART 2 · master', 1920, 1080, DURATION, [0.07, 0.07, 0.07]), vox = []
+  const M = comp('PART 2 · master', 1920, 1080, DURATION), vox = []   // no background: under its start, Part 1's wipe shows through
   for (const s of STEPS) { const end = s.at + s.dur
     // a shot step: Part 2's own shot plays over the picture here (player.js shotOverlay); underneath, black, never a card
     if (s.kind === 'shot') { const bg = rect(M, 'shot ' + s.shot + ' (under the reel)', 960, 540, 1920, 1080, [0, 0, 0]); bg.inPoint = s.at; bg.outPoint = end }
@@ -59,7 +66,7 @@ export function build() {
       const lab = text(M, 'title', 'CheatingKit', 960, 560, 120, [0.98, 0.98, 0.98], FONT, 'c'); lab.inPoint = s.at; lab.outPoint = end }
     for (const x of s.lines) { if (!TK[x.key]) continue
       // on camera: the take in sync with its sound, seen only inside its own step (the sound leads it in, the J-cut)
-      if (s.kind === 'cam') { const e = TK[x.key], a = e[1] - tkPre(x.key), L = tkClip(M, e[0], x.at, a, a + tkLen(x.key) + 1.5); L.name = x.key + ' (on camera)'; L.inPoint = Math.max(x.at, s.at); L.outPoint = end }
+      if (s.kind === 'cam') { const e = TK[x.key], a = e[1] - tkPre(x.key), L = tkClip(M, e[0], x.at, a, a + tkLen(x.key) + 1.5); L.name = x.key + ' (on camera)'; L.inPoint = Math.max(x.at, s.at, LEAD); L.outPoint = end }
       vox.push([x.at, x.key]) } }
   tkVox(M, 'part 2', vox)
   // the transitions' sounds, as the reel fires them (src/sfx.js, rendered by synth.js): a riser into a wipe, then an impact and
@@ -70,7 +77,7 @@ export function build() {
   // each speaker's first time on camera: their lower third and profiler (Part 2's own, lt.html ui=one: the lower third once
   // the picture has landed, the profiler 0.7 s after it)
   for (const who of ['Matt', 'Mandeep']) { const s = STEPS.find((x) => x.kind === 'cam' && x.who === who); if (!s) continue
-    const w = who.toLowerCase(), cv = () => Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), cL = cv(), cP = cv(), o = makeLowerThird(cL.getContext('2d')), L0 = 0.5
+    const w = who.toLowerCase(), cv = () => Object.assign(document.createElement('canvas'), { width: 1920, height: 1080 }), cL = cv(), cP = cv(), o = makeLowerThird(cL.getContext('2d')), L0 = (s.at === 0 ? LEAD : 0) + 0.5
     loadProfile(w); const L = M.add('draw', 'lower third + profiler · ' + who); L.startTime = s.at; L.inPoint = s.at; L.outPoint = s.at + Math.min(s.dur, Math.max(L0 + LDUR, L0 + 0.7 + PDUR))
     L.draw = (g, lt) => { g.setTransform(1, 0, 0, 1, 0, 0); if (lt > L0 + 0.7 && lt < L0 + 0.7 + PDUR) { drawProfiler(cP.getContext('2d'), w, lt - L0 - 0.7); g.drawImage(cP, 0, 0) }
       if (lt > L0 && lt < L0 + LDUR) { drawLowerThird(o, w, lt - L0); g.drawImage(cL, 0, 0) } } }

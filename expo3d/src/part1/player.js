@@ -27,7 +27,7 @@ const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('s
 // the clock: the audio clock once sound is on, the page clock before
 import * as part2 from './scenes/part2.js'
 import { FlatShot } from '../flat.js'
-import { RDUR, WDUR } from '../reveal.js'
+import { RDUR, WDUR, revealFx, wipeFx } from '../reveal.js'
 import { p2Pic, p2Side, p2Reveal } from './p2title.js'
 import { PROFILES } from '../profiler.js'
 const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
@@ -55,7 +55,19 @@ function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t
   const other = frames.find((x) => x !== fr); if (next && next.s.shot !== s.shot) load(other, next.s.shot)
   other.f.style.display = 'none'; Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
   if (!fr.ready) { fr.f.style.display = 'none'; return false }
-  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100))).finally(() => (fr.busy = false)) } return true }
+  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; w.__fxExtra = cutGlow(k, t - p.at, p.len); if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100), w.__dur)).finally(() => (fr.busy = false)) } return true }
+// the reel's glow on its cuts (main.js stepTr): coming into a shot, and going out of one into another shot, the bloom swells,
+// the grain rises and the exposure lifts, through the shot's own post chain
+function cutGlow(k, e, len) { const nx = P2[k + 1], cam = !nx || Math.abs(nx.p.at - (P2[k].p.at + len)) > 0.05, out = cam ? 0 : Math.min(1, Math.max(0, (e - (len - 0.45)) / 0.45)), inn = 1 - Math.min(1, Math.max(0, e / 0.3))
+  const b = Math.max(Math.sin(Math.PI * Math.min(1, out * 1.6)), inn); return b > 0.001 ? { bloomUp: 1.6 * b * b * b, grainUp: 0.3 * b * b, expo: 0.6 * b } : null }
+// the same glow on our overlay's transitions (lt.html's lens pass): the bright parts bloom, the picture is graded towards our
+// green, the exposure flashes; peaking mid-transition (reveal.js revealFx / wipeFx)
+const bloomCv = Object.assign(document.createElement('canvas'), { width: 480, height: 270 })
+function glow(g, fx) { g.setTransform(1, 0, 0, 1, 0, 0)
+  if (fx.tint > 0.01) { g.save(); g.globalCompositeOperation = 'color'; g.globalAlpha = Math.min(1, fx.tint); g.fillStyle = '#54d483'; g.fillRect(0, 0, 1920, 1080); g.restore() }
+  if (fx.bloom > 0.01) { const b = bloomCv.getContext('2d'); b.clearRect(0, 0, 480, 270); b.filter = 'brightness(1.5) contrast(2.2) blur(6px)'; b.drawImage(g.canvas, 0, 0, 480, 270); b.filter = 'none'
+    g.save(); g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.min(1, fx.bloom * 0.45); g.drawImage(bloomCv, 0, 0, 1920, 1080); g.restore() }
+  if (fx.expo > 0.01) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, fx.expo * 0.25); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1920, 1080); g.restore() } }
 // the shots' own sounds (Part 2 fires them from the shot on screen, window.__sfx, src/sfx.js), played into our effects bus from
 // the same recipes rendered by synth.js; only while playing
 const liveSfx = (() => { const play = (name, gain = 1, pan = 0) => { if (!playing || !unlocked) return; buf('synth:' + name).then((b) => { if (!b || !playing) return
@@ -80,8 +92,9 @@ function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.
     // when the reveal lands there is nothing to fade (it was a held first frame, faded off)
     if (x.kind !== 'wipe') { snapB.getContext('2d').drawImage(cv, 0, 0); picB = p2Pic(snapB, picB) }
     trCv.style.display = 'block'
-    if (x.kind === 'wipe') FlatShot.prototype[x.wipe].call({ g, small }, snapA, showingShot ? shotCv : cv, Math.min(1, e / x.len))
+    if (x.kind === 'wipe') { const pw = Math.min(1, e / x.len), b = Math.sin(Math.PI * pw); FlatShot.prototype[x.wipe].call({ g, small }, snapA, showingShot ? shotCv : cv, pw); glow(g, { bloom: 1.6 * b * b * b, tint: 0, expo: 0.6 * b }) }
     else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR; g.globalAlpha = 1; if (x.kind === 'side') p2Side(g, picA, picB, Math.min(e, D), D); else p2Reveal(g, picA, picB, Math.min(e, D), PROFILES[w].face, D)
+      glow(g, x.kind === 'side' ? wipeFx(Math.min(e, D)) : revealFx(Math.min(e, D)))
     } }
   // the picture on screen now, for the next cut's A
   prevCv.getContext('2d').drawImage(showingShot ? shotCv : cv, 0, 0) }
@@ -130,7 +143,7 @@ async function start(from) {
   // the bleeps: the voice drops out for each curse (the beep is an effect, so it plays on)
   if (unlocked) { const vb = voiceBus().gain, now0 = audio.currentTime; vb.cancelScheduledValues(0); vb.setValueAtTime(1, now0)
     for (const [a, b] of P.mutes || []) { if (b <= t0) continue; const wa = Math.max(now0 + 0.001, a0 + (a - t0)), wb = a0 + (b - t0); vb.setValueAtTime(1, Math.max(now0, wa - 0.012)); vb.linearRampToValueAtTime(0, wa); vb.setValueAtTime(0, wb); vb.linearRampToValueAtTime(1, wb + 0.03) } }
-  if (unlocked) music(t0, gen)
+  if (unlocked) { music(t0, gen); music2(t0, gen) }
   const tick = () => { if (!playing) return; t = t0 + Math.max(0, now() - a0); if (t >= M.duration) { t = 0; start(0); return } draw(); requestAnimationFrame(tick) }; requestAnimationFrame(tick)
   history.replaceState(null, '', `?shot=${shotAt(from) + 1}`)
 }
@@ -139,6 +152,19 @@ async function start(from) {
 const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSIC_DOWN = 0.14, DUCK = 0.2
 function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
   for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
+// Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 300 s: footage/music/part2): in from the wipe that starts
+// Part 2, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
+const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.42, M2_DOWN = 0.13, M2_IN = 1.5, M2_OUT = 2.5
+async function music2(from, gen) { const p2 = PIECES.find((p) => p.comp === 'PART 2 · master'); if (!p2) return; const b = await buf(MUSIC2); if (!b || !playing || gen !== GEN) return
+  const start = p2.at, end = M.duration, off = Math.max(0, from - start); if (from >= end || off >= b.duration) return
+  const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
+  const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans().filter((x) => x[1] > start), lv = (x) => (spans.some((q) => x >= q[0] && x < q[1]) ? M2_DOWN : M2_UP)
+  const s0 = Math.max(from, start); g.gain.setValueAtTime(s0 - start < M2_IN ? 0.0001 : lv(s0), at(s0)); if (s0 - start < M2_IN) g.gain.linearRampToValueAtTime(lv(start + M2_IN), at(start + M2_IN))
+  for (const [a, e] of spans) { if (e <= s0) continue
+    if (a > s0 && a >= start + M2_IN) { g.gain.setValueAtTime(M2_UP, at(a - DUCK)); g.gain.linearRampToValueAtTime(M2_DOWN, at(a)) }
+    g.gain.setValueAtTime(M2_DOWN, at(e)); g.gain.linearRampToValueAtTime(M2_UP, at(e + DUCK)) }
+  g.gain.setValueAtTime(lv(end - M2_OUT), at(end - M2_OUT)); g.gain.linearRampToValueAtTime(0.0001, at(end))
+  const late = Math.max(0, audio.currentTime - at(s0)); src.start(at(s0) + late, Math.max(0, s0 - start) + late); src.stop(at(end)); voices.push(src) }
 async function music(from, gen) { const b = await buf(MUSIC); if (!b || !playing || gen !== GEN) return
   const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
   const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans(), talking = spans.some((s) => from >= s[0] && from < s[1])
