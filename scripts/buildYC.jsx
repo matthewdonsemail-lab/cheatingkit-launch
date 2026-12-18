@@ -3,7 +3,9 @@
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/lib.jsx"
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/desk.jsx"
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/discord.jsx"
-var DUR = 8.4, NOTE = 0.6, PUNCH = 1.4, CLICK = 2.35, FACE1 = 3.3, SORRY = 4.1, FACE2 = 5.7, UNF = 6.5, FACE3 = 7.6;
+#include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/takes.jsx"
+// timed to Matt's take (takes.jsx): he reads the first line on his face, the second over the email, "No way" back on his face
+var NOTE = 0.6, PUNCH = 1.4, CLICK = 2.35, FACE1 = 3.3, SORRY = FACE1 + tkLen("inv1"), FACE2 = SORRY + tkLen("inv2") + 0.1, UNF = FACE2 + tkLen("noway") + 0.1, FACE3 = UNF + 1.1, DUR = FACE3 + 1.0;
 var GF = "ProductSans-Regular", GB = "ProductSans-Bold", AR = "ArialMT", G1 = [0.12, 0.12, 0.12], G2 = [0.27, 0.28, 0.27], YEL = [0.984, 0.878, 0.545];
 app.beginUndoGroup("YC");
 K = 2; DX = DY = 0; var D = comp("chrome · gmail", 3840, 2160, DUR + 0.5); D.bgColor = [1, 1, 1];
@@ -36,7 +38,7 @@ var gm = []; for (i = 1; i <= D.numLayers - n0; i++) if (D.layer(i).enabled) gm.
 function upTo(s, like) { return measure(s + "i", like) - measure("i", like); }
 var fs = p1.property("Source Text").value.fontSize, a0 = P1.indexOf("We're excited"), a1 = P1.indexOf(" We carefully"), u0 = P1.indexOf("yours stood out"), SX0 = 246 + upTo(P1.substr(0, a0), fs), SX1 = 246 + upTo(P1.substr(0, a1), fs), NX = 246 + upTo(P1.substr(0, P1.indexOf("invite you to an interview")), fs), UX = 246 + upTo(P1.substr(0, u0), fs), UW = measure("yours stood out", fs), NW = measure("invite you to an interview", fs);
 function mark(n, x, w, y, at) { var h = rect(D, n, x + w / 2, y, w + 2, 12, YEL); h.moveAfter(p1); var o = T(h, "Scale"), an = T(h, "Anchor Point"), ps = T(h, "Position"); an.setValue([-(w + 2) * K / 2, 0]); ps.setValue(P2(x - 1, y)); o.setValueAtTime(0, [0, 100]); o.setValueAtTime(at, [0, 100]); o.setValueAtTime(at + 0.22, [100, 100]); return h; }
-mark("highlight invite", NX, NW, 211.5, SORRY + 1.0); mark("highlight stood out", UX, UW, 211.5, UNF + 0.25);
+mark("highlight invite", NX, NW, 211.5, SORRY + 0.3); mark("highlight stood out", UX, UW, 211.5, UNF + 0.25);
 // --- the notification and the mouse
 DY = 0; var WS = 0.84, WX = 960, WY = 512; function gx(x) { return WX + (x - 960) * WS; } function gy(y) { return WY + (y - 554) * WS; }   // Chrome px -> desktop px
 var S = comp("shared screen", 3840, 2160, DUR + 0.5); deskBase(S, "Thu 10 Dec  2:16 PM", ["Chrome", "File", "Edit", "View", "History", "Bookmarks", "Window", "Help"]); shadow(S, "chrome", WX, WY, 1920 * WS, 1052 * WS); pane(S, D, "chrome", WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14);
@@ -47,7 +49,7 @@ pointer(S, [[0, 1100, 640], [PUNCH, 1100, 640], [CLICK - 0.15, 1640, 112], [CLIC
 
 // --- their faces, lit by the email, with it reflected on them
 K = 1; DX = DY = 0;
-function look(n) { var c = comp("looking · " + n, 1920, 1080, DUR + 0.5), f = c.layers.add(find("FACE · " + n + " close")); f.name = "face"; T(f, "Scale").expression = "var s=104+1.6*time;[s,s]"; var e = f.property("Effects").addProperty("ec.color.exposure"), q = null; for (var y = 1; y <= e.numProperties && !q; y++) { var z = e.property(y); if (z.name === "Exposure") q = z; else if (z.property && z.property("Exposure")) q = z.property("Exposure"); } q.setValue(n === "Matt" ? -0.7 : -1.1);
+function look(n) { var c = comp("looking · " + n, 1920, 1080, DUR + 0.5), f = c.layers.add(tkCam(n + " · invite", 1920, 1080, DUR + 0.5, CLOSE_M, [tm("14_52_35"), 12.08 - TK_PRE - FACE1], [[FACE1, "inv1"], [SORRY, "inv2"], [FACE2, "noway"]])); f.name = "face"; T(f, "Scale").expression = "var s=104+1.6*time;[s,s]"; var e = f.property("Effects").addProperty("ec.color.exposure"), q = null; for (var y = 1; y <= e.numProperties && !q; y++) { var z = e.property(y); if (z.name === "Exposure") q = z; else if (z.property && z.property("Exposure")) q = z.property("Exposure"); } q.setValue(n === "Matt" ? 0.1 : -0.3);   // the takes are darker than the photos were
   var r = c.layers.add(S); r.name = "email reflected"; r.blendingMode = BlendingMode.SCREEN; T(r, "Anchor Point").setValue([gx(750) * 2, gy(330) * 2]); T(r, "Position").setValue([960, 430]); T(r, "Scale").setValue([-113, 113]); T(r, "Opacity").setValue(17); r.property("Effects").addProperty("ADBE Gaussian Blur 2").property("Blurriness").setValue(2.5); return c; }
 var LM = look("Matt");
 
@@ -58,5 +60,6 @@ var scr = M.layers.add(S); scr.name = "shared screen"; try { scr.collapseTransfo
 var SH = [[0, PUNCH, [960, 540, 1920], [1100, 420, 1700]], [PUNCH, CLICK, [1640, 160, 640], [1640, 155, 580]], [CLICK, FACE1, [960, 540, 1920], [gx(700), gy(400), 1220]], [SORRY, FACE2, [gx(SX0 + 90), gy(332), 300 * WS], [gx(SX1 - 130), gy(331), 270 * WS]], [UNF, FACE3, [gx(UX + UW / 2 + 26), gy(331), 250 * WS], [gx(UX + UW / 2 + 8), gy(330), 170 * WS]]], A = T(scr, "Anchor Point"), Z = T(scr, "Scale"), O = T(scr, "Opacity"); O.setValueAtTime(0, 0);
 for (i = 0; i < SH.length; i++) { var h = SH[i], nf = Math.round((h[1] - h[0]) * F); O.setValueAtTime(h[0], 100); O.setValueAtTime(h[1], 0); for (var f = 0; f < nf; f++) { var u = f / nf, e = i === 2 || i === 3 ? smooth(u) : u, w = h[2][2] + (h[3][2] - h[2][2]) * e, hh = w * 9 / 16, x = Math.max(w / 2, Math.min(1920 - w / 2, h[2][0] + (h[3][0] - h[2][0]) * e)), y = Math.max(hh / 2, Math.min(1080 - hh / 2, h[2][1] + (h[3][1] - h[2][1]) * e)), t = h[0] + f / F; A.setValueAtTime(t, [x * 2, y * 2]); Z.setValueAtTime(t, [96000 / w, 96000 / w]); } } hold(O); hold(A); hold(Z);
 put(LM, "matt reads", FACE1, SORRY, 100, 104); put(LM, "matt grins", FACE2, UNF, 110, 114); put(LM, "matt reaches for his phone", FACE3, DUR, 118, 124);
+tkVox(M, "invite", [[FACE1, "inv1"], [SORRY, "inv2"], [FACE2, "noway"]]);
 var vg = rect(M, "soft edges", 960, 540, 2300, 1460, null, [0, 0, 0], 420, 330); T(vg, "Opacity").setValue(55); vg.property("Effects").addProperty("ADBE Gaussian Blur 2").property("Blurriness").setValue(190);
 app.endUndoGroup(); writeLn("yc invite built: invite " + SX0.toFixed(0) + "-" + SX1.toFixed(0) + ", unfortunately " + UX.toFixed(0) + " (screenshot 1242)");
