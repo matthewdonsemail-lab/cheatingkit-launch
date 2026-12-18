@@ -93,8 +93,9 @@ function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.
     if (x.kind !== 'wipe') { snapB.getContext('2d').drawImage(cv, 0, 0); picB = p2Pic(snapB, picB) }
     trCv.style.display = 'block'
     if (x.kind === 'wipe') { const pw = Math.min(1, e / x.len), b = Math.sin(Math.PI * pw); FlatShot.prototype[x.wipe].call({ g, small }, snapA, showingShot ? shotCv : cv, pw); glow(g, { bloom: 1.6 * b * b * b, tint: 0, expo: 0.6 * b }) }
-    else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR; g.globalAlpha = 1; if (x.kind === 'side') p2Side(g, picA, picB, Math.min(e, D), D); else p2Reveal(g, picA, picB, Math.min(e, D), PROFILES[w].face, D)
-      glow(g, x.kind === 'side' ? wipeFx(Math.min(e, D)) : revealFx(Math.min(e, D)))
+    else { const w = x.who.toLowerCase(), D = x.kind === 'side' ? WDUR : RDUR, e2 = Math.min(D, e * D / x.len); g.globalAlpha = 1   // Part 2's animation, played in the step's shorter time
+      if (x.kind === 'side') p2Side(g, picA, picB, e2, D); else p2Reveal(g, picA, picB, e2, PROFILES[w].face, D)
+      glow(g, x.kind === 'side' ? wipeFx(e2) : revealFx(e2))
     } }
   // the picture on screen now, for the next cut's A
   prevCv.getContext('2d').drawImage(showingShot ? shotCv : cv, 0, 0) }
@@ -152,7 +153,7 @@ async function start(from) {
 const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSIC_DOWN = 0.14, DUCK = 0.2
 function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
   for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
-// Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 300 s: footage/music/part2): in from the title in shot 17, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
+// Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 330 s: footage/music/part2): in from the title in shot 17, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
 const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.42, M2_DOWN = 0.13, M2_IN = 2.5, M2_OUT = 2.5
 // it starts in shot 17, on "introducing CheatingKit" (the finale's title marker), as the Beethoven goes under
 const m2Start = () => { const f = PIECES.find((p) => p.comp === 'FINALE · master'), F = f && P.scenes.find((c) => c.name === 'FINALE · master'), mk = F && F.markers && F.markers.find((m) => /introducing/.test(m[1]))
