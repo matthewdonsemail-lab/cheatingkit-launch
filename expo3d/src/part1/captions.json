@@ -1,0 +1,477 @@
+{
+ "inv1": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    3.85,
+    "Thanks for applying to Y Combinator."
+   ]
+  ]
+ },
+ "inv2": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    2.51,
+    "...invite you to an interview."
+   ]
+  ]
+ },
+ "noway": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    2.63,
+    "No way, lad!"
+   ]
+  ]
+ },
+ "mRing": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.3,
+    2.05,
+    "Mandeep... Mandeep... Fucking answer your fucking thing!"
+   ]
+  ]
+ },
+ "mdYo": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    -0.03,
+    1.48,
+    "Yo, what's up?"
+   ]
+  ]
+ },
+ "ft1": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.39,
+    1.67,
+    "Yo, here, did you see that?"
+   ],
+   [
+    1.67,
+    2.93,
+    "We got the interview there for the"
+   ],
+   [
+    2.93,
+    3.96,
+    "YC team!"
+   ]
+  ]
+ },
+ "ftLog": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    1.19,
+    "Log?"
+   ]
+  ]
+ },
+ "ft2": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    1.98,
+    "Fuckin' fine, fuckin' rightly so,"
+   ],
+   [
+    1.98,
+    2.78,
+    "we fuckin' did that."
+   ],
+   [
+    2.78,
+    3.48,
+    "What do you think they're gonna be"
+   ],
+   [
+    3.48,
+    4.87,
+    "asking us here, lad?"
+   ]
+  ]
+ },
+ "ftAI": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.23,
+    "Oh, how we use AI."
+   ]
+  ]
+ },
+ "ft3": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    3.3,
+    "Easy. We use AI..."
+   ],
+   [
+    3.3,
+    6.75,
+    "very fuckin' well."
+   ]
+  ]
+ },
+ "int1": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    3.12,
+    "Sorry, we're running out of time."
+   ],
+   [
+    3.12,
+    4.63,
+    "Let's be quick here."
+   ]
+  ]
+ },
+ "intQ1": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    3.8,
+    "How do you use AI in what"
+   ],
+   [
+    3.8,
+    4.55,
+    "you're building?"
+   ]
+  ]
+ },
+ "mdA1": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.56,
+    "We use it really well."
+   ],
+   [
+    2.56,
+    4.16,
+    "We just got the $200 Claude Code"
+   ],
+   [
+    4.16,
+    7.13,
+    "subscription, and we are very proud of it."
+   ]
+  ]
+ },
+ "intQ2": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    3.65,
+    "Okay, and how do you two work together?"
+   ]
+  ]
+ },
+ "mA2": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    2.26,
+    "Communication is everything for us."
+   ],
+   [
+    2.26,
+    6.47,
+    "But communication is key."
+   ]
+  ]
+ },
+ "intQ3": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    1.97,
+    "Who looks after what?"
+   ]
+  ]
+ },
+ "mdA3": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.24,
+    "We both do our own parts."
+   ],
+   [
+    2.24,
+    4.15,
+    "We are very accountable."
+   ]
+  ]
+ },
+ "intQ4": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    4.1,
+    "So tell us about Log."
+   ],
+   [
+    4.1,
+    4.91,
+    "What does that do?"
+   ]
+  ]
+ },
+ "mA4": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    1.92,
+    "It reads every chat you've got,"
+   ],
+   [
+    1.92,
+    5.05,
+    "so your fucking robot, Claude Code, knows what..."
+   ]
+  ]
+ },
+ "mdA4": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.89,
+    "We even use it on ourselves."
+   ]
+  ]
+ },
+ "intQ5": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.31,
+    1.98,
+    "So, is it worth the money?"
+   ]
+  ]
+ },
+ "mdA5": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.28,
+    2.97,
+    "Yeah, it's working really well."
+   ]
+  ]
+ },
+ "mBasic": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    1.28,
+    "Uh, basically it's, uh..."
+   ],
+   [
+    1.28,
+    2.41,
+    "I mean, it's kind of good."
+   ]
+  ]
+ },
+ "mdShut": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.09,
+    1.84,
+    "Shut up, Matthew!"
+   ]
+  ]
+ },
+ "mdTrans": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.29,
+    3.53,
+    "We are going through a transitionary period"
+   ],
+   [
+    3.53,
+    6.42,
+    "right now. Let's say that, you know."
+   ]
+  ]
+ },
+ "intBye": {
+  "who": "Interviewer",
+  "chunks": [
+   [
+    0.6,
+    4.03,
+    "Okay. Great. We'll definitely be in touch."
+   ]
+  ]
+ },
+ "mdRev": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    4.03,
+    "Claude, reverse engineer this."
+   ]
+  ]
+ },
+ "mdPlease": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    3.08,
+    "Won't do... oh my god."
+   ],
+   [
+    3.08,
+    6.18,
+    "Claude, please just do it."
+   ],
+   [
+    6.18,
+    7.59,
+    "Please..."
+   ]
+  ]
+ },
+ "mJust": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    1.85,
+    "Just do it!"
+   ]
+  ]
+ },
+ "mdShout": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    3.17,
+    "Don't shout at it!"
+   ]
+  ]
+ },
+ "mPaid": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    2.56,
+    "I paid 200 quid for it!"
+   ],
+   [
+    2.56,
+    6.07,
+    "So it remains my money."
+   ]
+  ]
+ },
+ "mClaude": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    1.83,
+    "CLAUDE!"
+   ]
+  ]
+ },
+ "mdClaude": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.07,
+    "CLAUDE!"
+   ]
+  ]
+ },
+ "mClaudeC": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.6,
+    2.05,
+    "CLAUDE!"
+   ]
+  ]
+ },
+ "mdClaudeC": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    1.65,
+    "CLAUDE!"
+   ]
+  ]
+ },
+ "mFuck": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.29,
+    1.77,
+    "Fuck 'em. Fuck 'em."
+   ],
+   [
+    1.77,
+    2.74,
+    "I don't give a fuck, me."
+   ]
+  ]
+ },
+ "mdWorth": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.6,
+    2.8,
+    "Everyone says it's like..."
+   ],
+   [
+    2.8,
+    6.53,
+    "super worth the money."
+   ]
+  ]
+ }
+}

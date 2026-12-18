@@ -18,7 +18,9 @@ rect(D, "toolbar", 960, 95, 1920, 46, [0.235, 0.28, 0.275]); rect(D, "address", 
 function tab(x, on, s) { var a = [text(D, "tab " + s + x, s, x - 76, 57, 14.5, WHITE, GF)]; if (on) { var t = rect(D, "tab on " + x, x, 54, 230, 38, [0.235, 0.28, 0.275], null, 10); t.moveAfter(a[0]); a.push(t); } return a; }
 var t1 = tab(220, 1, "CheatingKit"), t1b = tab(220, 0, "CheatingKit"), t2 = tab(455, 1, "Your Y Combinator A..."), u1 = text(D, "url 1", "cheatingkit.com", 212, 101, 15.5, WHITE, GF), u2 = text(D, "url 2", "mail.google.com/mail/u/0/#inbox", 212, 101, 15.5, WHITE, GF); span(t1.concat([u1]), 0, CLICK); span(t1b.concat(t2, [u2]), CLICK); var ti = icon(D, "gmail/gmail_app.png", "tab gmail", 366, 52, 17); span(ti, CLICK);
 // --- the page he was on
-var pg = [rect(D, "site", 960, 599, 1920, 962, [0.98, 0.98, 0.98]), text(D, "site 1", "We find the issues.", 220, 430, 92, BLACK, FONTB), text(D, "site 2", "You fix them first.", 220, 535, 92, BLACK, FONTB), text(D, "site 3", "An open-source cybersecurity team.", 220, 610, 32, [0.45, 0.45, 0.48]), rect(D, "site button", 330, 690, 220, 62, BLACK, null, 31), text(D, "site button text", "Get in touch", 330, 699, 25, WHITE, FONTB, "c"), rect(D, "site art", 1490, 600, 600, 560, [0.85, 0.87, 0.95], null, 28)]; span(pg, 0, CLICK);
+// the real landing page (cheatingkit-frontend at 1920 x 963 css px, 2x) under the tab strip, until the click to Gmail
+var pgI = foot("cheatingkit/landing_fullscreen.png"), pgL = D.layers.add(pgI); pgL.name = "site screenshot"; T(pgL, "Position").setValue(P2(960, 599)); var pgS = 962 * K / pgI.height * 100; T(pgL, "Scale").setValue([pgS, pgS]);
+var pg = [pgL]; span(pg, 0, CLICK);
 // --- Gmail, pixel for pixel
 DY = 118 * K; var n0 = D.numLayers;
 rect(D, "gm page", 960, 481, 1920, 962, [0.973, 0.98, 0.992]); rect(D, "gm card", 1035, 505, 1686, 914, WHITE, null, 14); gi("menu", 27, 24, 18); icon(D, "gmail/gmail_lockup.png", "gmail logo", 86, 24, 80);
@@ -49,7 +51,7 @@ pointer(S, [[0, 1100, 640], [PUNCH, 1100, 640], [CLICK - 0.15, 1640, 112], [CLIC
 
 // --- their faces, lit by the email, with it reflected on them
 K = 1; DX = DY = 0;
-function look(n) { var c = comp("looking · " + n, 1920, 1080, DUR + 0.5), f = c.layers.add(tkCam(n + " · invite", 1920, 1080, DUR + 0.5, CLOSE_M, [tm("14_52_35"), 12.08 - TK_PRE - FACE1], [[FACE1, "inv1"], [SORRY, "inv2"], [FACE2, "noway"]])); f.name = "face"; T(f, "Scale").expression = "var s=104+1.6*time;[s,s]"; var e = f.property("Effects").addProperty("ec.color.exposure"), q = null; for (var y = 1; y <= e.numProperties && !q; y++) { var z = e.property(y); if (z.name === "Exposure") q = z; else if (z.property && z.property("Exposure")) q = z.property("Exposure"); } q.setValue(n === "Matt" ? 0.1 : -0.3);   // the takes are darker than the photos were
+function look(n) { var c = comp("looking · " + n, 1920, 1080, DUR + 0.5), f = c.layers.add(tkCam(n + " · invite", 1920, 1080, DUR + 0.5, CLOSE_M, [tm("14_52_35"), 12.08 - tkPre("inv1") - FACE1], [[FACE1, "inv1"], [SORRY, "inv2"], [FACE2, "noway"]])); f.name = "face"; T(f, "Scale").expression = "var s=104+1.6*time;[s,s]"; var e = f.property("Effects").addProperty("ec.color.exposure"), q = null; for (var y = 1; y <= e.numProperties && !q; y++) { var z = e.property(y); if (z.name === "Exposure") q = z; else if (z.property && z.property("Exposure")) q = z.property("Exposure"); } q.setValue(n === "Matt" ? 0.1 : -0.3);   // the takes are darker than the photos were
   var r = c.layers.add(S); r.name = "email reflected"; r.blendingMode = BlendingMode.SCREEN; T(r, "Anchor Point").setValue([gx(750) * 2, gy(330) * 2]); T(r, "Position").setValue([960, 430]); T(r, "Scale").setValue([-113, 113]); T(r, "Opacity").setValue(17); r.property("Effects").addProperty("ADBE Gaussian Blur 2").property("Blurriness").setValue(2.5); return c; }
 var LM = look("Matt");
 

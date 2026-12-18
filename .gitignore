@@ -15,3 +15,9 @@ footage/rec/
 node_modules/
 reference/
 stills/
+# Part 1 player: the Log map HTML pages are generated (tools/part1_logcards.mjs); their PNGs are kept
+expo3d/public/part1/logmap/cards/
+expo3d/public/part1/logmap/brand-kit/
+expo3d/public/part1/logmap/ours/*.html
+*.ecproj.lock
+backup/

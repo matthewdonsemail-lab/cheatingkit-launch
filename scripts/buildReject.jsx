@@ -6,7 +6,7 @@
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/desk.jsx"
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/discord.jsx"
 #include "C:/Users/0/Videos/launch/relate/claudeCode/scripts/takes.jsx"
-var ZOOM = 3.2, LINE1 = ZOOM, LINE2 = 4.7, F1 = 5.9, F2 = 6.5, F3 = 7.1, F4 = 7.5, DROP = 7.9, DUR = 10.2;
+var ZOOM = 3.2, LINE1 = ZOOM, LINE2 = 4.7, F1 = 5.9, F2 = 6.5, F3 = 7.1, F4 = 7.5, DROP = 7.9, DUR = Math.max(10.2, DROP + 0.5 + tkLen("mFuck"));   // runs until Matt's line has played out
 var AR = "ArialMT", BK = [0, 0, 0];
 var BODY = [["gm r1", "Thanks for interviewing with us for Log.", 215], ["gm r2", "Unfortunately, you were not accepted.", 240], ["gm r3", "We\u2019re unable to tell you why.", 264], ["gm r4", "\u2014YC", 288]];
 app.beginUndoGroup("Rejection");

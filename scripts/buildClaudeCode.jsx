@@ -160,9 +160,9 @@ cam("cam 4 dolly", ERR, DUR, 16, function (u) { var e = 1 - Math.pow(1 - u, 2.4)
 var M = comp("CLAUDE CODE · master", 1920, 1080); M.duration = DUR + OPEN; M.bgColor = [0, 0, 0];
 var shot = M.layers.add(s3); shot.name = "claude code 3D"; shot.startTime = OPEN;
 function adj(n) { var l = M.layers.addShape(); l.name = n; var C = l.property("Contents").addProperty("ADBE Vector Group").property("Contents"); C.addProperty("ADBE Vector Shape - Rect").property("Size").setValue([2200, 1300]); C.addProperty("ADBE Vector Graphic - Fill").property("Color").setValue([1, 1, 1]); T(l, "Position").setValue([960, 540]); l.adjustmentLayer = true; return l; }
-var ex = adj("ramp cut").property("Effects").addProperty("ec.color.exposure"), ev = null;
+var ex = adj("ramp cut").property("Effects").addProperty("ec.color.exposure"), ev = null;   // the cut flash, off like everywhere else (lib.jsx FLASH)
 for (i = 1; i <= ex.numProperties && !ev; i++) { if (ex.property(i).name === "Exposure") ev = ex.property(i); else if (ex.property(i).property && ex.property(i).property("Exposure")) ev = ex.property(i).property("Exposure"); }
-ev.expression = "var a=0;var cs=[" + OPEN.toFixed(3) + "," + (OPEN + CUT).toFixed(3) + "];for(var i=0;i<2;i++){var c=cs[i];if(time<c&&time>c-0.16){a=1.6*Math.pow(2,10*((time-c+0.16)/0.16-1));}if(time>=c&&time<c+0.2){a=1.6*Math.pow(1-(time-c)/0.2,3);}}a";
+if (typeof FLASH !== "undefined" && FLASH) ev.expression = "var a=0;var cs=[" + OPEN.toFixed(3) + "," + (OPEN + CUT).toFixed(3) + "];for(var i=0;i<2;i++){var c=cs[i];if(time<c&&time>c-0.16){a=1.6*Math.pow(2,10*((time-c+0.16)/0.16-1));}if(time>=c&&time<c+0.2){a=1.6*Math.pow(1-(time-c)/0.2,3);}}a";
 var sp = adj("spherize").property("Effects").addProperty("ec.distort.spherize");
 // grows from a soft bulge to a full tube as the errors take over
 var sr = sp.property("Radius"); sr.setValueAtTime(0, 0); sr.setValueAtTime(OPEN - 0.034, 0); sr.setValueAtTime(OPEN, 1500); sr.setValueAtTime(OPEN + PULL, 1400); sr.setValueAtTime(OPEN + ERR + 1.6, 1120);

@@ -8,8 +8,9 @@
 // after the call it whips between the two faces, each stay shorter (frames, Matt first) and closer (camera distance) than the last
 // timed to the takes (takes.jsx): the call runs as long as Mandeep's "Claude, please do it"; whip 1 is Matt's "JUST DO IT!", 2 Mandeep's
 // "Don't shout at it!", 3 "I PAID $200 FOR IT!", then the whips speed up into both shouting "CLAUDE!" on the last one
-function tkFr(k) { return Math.round(tkLen(k) * F); }
-var CUT = tkLen("mdPlease") - 0.1, STAY = [tkFr("mJust"), tkFr("mdShout"), tkFr("mPaid"), 22, 16, 12, 9, 8, tkFr("mClaude") + 10], NEAR = [2020, 1900, 1760, 1620, 1490, 1370, 1260, 1170, 1090], WHIP_OUT = 3, WHIP_IN = 5;
+function LEAD(k) { return tkPre(k) - TK_PRE; }   // a line's lead-in beyond the old 0.25 s: start it that much earlier so its first word lands on its cut
+function tkFr(k) { return Math.round(tkTight(k) * F); }   // whips keep the tight timing; the sound runs on under the next shot
+var CUT = tkTight("mdPlease") - 0.1, STAY = [tkFr("mJust"), tkFr("mdShout"), tkFr("mPaid"), 22, 16, 12, 9, 8, Math.round(Math.max(tkLen("mClaude"), tkLen("mdClaude")) * F) + 4]   /* the last face holds until both "CLAUDE!"s ring out */, NEAR = [2020, 1900, 1760, 1620, 1490, 1370, 1260, 1170, 1090], WHIP_OUT = 3, WHIP_IN = 5;
 var SEG = [], total = 0; for (var g = 0; g < STAY.length; g++) { SEG.push([total / F, (total + STAY[g]) / F, NEAR[g]]); total += STAY[g]; }
 var SHOT = total / F, DUR = CUT + SHOT, REPLY = ["As a large language model,", "I'm unable to fulfill this request."];
 var FACE_LIGHT = { Matt: -0.6, Mandeep: -0.9 };   // the real takes (the photos sat at -2.5 and -3)
@@ -23,8 +24,8 @@ function face(n, bg, skin) { var c = comp("FACE · " + n, 1920, 1080, DUR); rect
 function close(n, rel, fx, fy, s) { var c = comp("FACE · " + n + " close", 1920, 1080, 20), L = c.layers.add(foot(rel)); L.name = rel.split("/").pop(); T(L, "Anchor Point").setValue([fx * L.source.width, fy * L.source.height]); T(L, "Position").setValue([960, 480]); T(L, "Scale").setValue([s, s]); return c; }
 function wide(n, rel) { var c = comp("FACE · " + n + " call", 1920, 1080, 20); cover(c, rel, 1920, 1080, 0.5, 0.5, 1); return c; }
 // the cameras: Matt and Mandeep's meltdown takes. Matt's close-ups run in shot time (master - CUT); Mandeep's are shot 2 s on (shot(..., 2.0))
-var FACES = [tkCam("Matt · meltdown close", 1920, 1080, SHOT + 3, CLOSE_M, [tm("14_38_44"), 124, 131], [[SEG[0][0], "mJust"], [SEG[2][0], "mPaid"], [SEG[8][0], "mClaude"]]),
-  tkCam("Mandeep · meltdown close", 1920, 1080, SHOT + 3, CLOSE_D, [td("17_23_38_43"), 40, 60], [[2.0 + SEG[1][0], "mdShout"], [2.0 + SEG[8][0], "mdClaude"]])];
+var FACES = [tkCam("Matt · meltdown close", 1920, 1080, SHOT + 3, CLOSE_M, [tm("14_38_44"), 124, 131], [[SEG[0][0] - LEAD("mJust"), "mJust"], [SEG[2][0] - LEAD("mPaid"), "mPaid"], [SEG[8][0] - LEAD("mClaude"), "mClaude"]]),
+  tkCam("Mandeep · meltdown close", 1920, 1080, SHOT + 3, CLOSE_D, [td("17_23_38_43"), 40, 60], [[2.0 + SEG[1][0] - LEAD("mdShout"), "mdShout"], [2.0 + SEG[8][0] - LEAD("mdClaude"), "mdClaude"]])];
 var WIDE = [tkCam("Matt · meltdown call", 1920, 1080, CUT + 0.5, FIT_M, [tm("14_38_44"), 40, 52], []), tkCam("Mandeep · meltdown call", 1920, 1080, CUT + 0.5, FIT_D, [td("17_23_38_43"), 100, 112], [[0, "mdPlease"]])];
 var UI = find("claude code · ui"), CY = find("error · cyber"), LL = find("reply · llm"), UN = find("error · unable");
 
@@ -133,5 +134,5 @@ var RAMP = ramp([CUT]); RAMP = RAMP.substr(0, RAMP.length - 1);
 for (hc = 0; hc < HARD.length; hc++) for (var io = 0; io < 2; io++) { var ct = CUT + (HARD[hc][0] + (io ? HARD[hc][1] : 0)) / F, sf = Math.min(1, HARD[hc][1] / 8), up = (0.05 + 0.05 * sf).toFixed(3), dn = (0.07 + 0.09 * sf).toFixed(3), am = ((io ? 0.9 : 1.5) * (0.65 + 0.35 * sf)).toFixed(2); ct = ct.toFixed(3);
   RAMP += "if(time<" + ct + "-0.005&&time>" + ct + "-" + up + "){a=Math.max(a," + am + "*Math.pow((time-" + ct + "+" + up + ")/" + up + ",2));}if(time>=" + ct + "-0.005&&time<" + ct + "+" + dn + "){a=Math.max(a," + am + "*Math.pow(1-Math.max(0,time-" + ct + ")/" + dn + ",2));}"; }
 exposure(M, "ramp cut", RAMP + "a"); var sp = adj(M, "spherize").property("Effects").addProperty("ec.distort.spherize"); sp.property("Center of Sphere").setValue([1100, 650]); var sr = sp.property("Radius"); sr.setValueAtTime(0, 0); sr.setValueAtTime(CUT - 0.034, 0); sr.setValueAtTime(CUT, 1500); sr.setValueAtTime(DUR, 1250);
-tkVox(M, "meltdown", [[0, "mdPlease"], [CUT + SEG[0][0], "mJust"], [CUT + SEG[1][0], "mdShout"], [CUT + SEG[2][0], "mPaid"], [CUT + SEG[8][0], "mClaude"], [CUT + SEG[8][0], "mdClaude"]]);
+tkVox(M, "meltdown", [[0, "mdPlease"], [CUT + SEG[0][0] - LEAD("mJust"), "mJust"], [CUT + SEG[1][0] - LEAD("mdShout"), "mdShout"], [CUT + SEG[2][0] - LEAD("mPaid"), "mPaid"], [CUT + SEG[8][0] - LEAD("mClaude"), "mClaude"], [CUT + SEG[8][0] - LEAD("mdClaude"), "mdClaude"]]);
 app.endUndoGroup(); writeLn("faces built, " + DUR.toFixed(2) + " s");

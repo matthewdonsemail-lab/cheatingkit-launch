@@ -29,7 +29,9 @@ function pointer(c, keys, size) { var z = size || 1, pts = [[0, 0], [0, 21], [4.
   var L = path(c, "pointer", [pts], 0, 0, [0, 0, 0], WHITE, 2.2 * z, true), p = T(L, "Position"); for (i = 0; i < keys.length; i++) p.setValueAtTime(keys[i][0], P2(keys[i][1], keys[i][2]));
   for (i = 1; i <= p.numKeys; i++) { try { p.setTemporalEaseAtKey(i, [new KeyframeEase(0, 75)], [new KeyframeEase(0, 75)]); } catch (e) {} } return L; }
 function adj(c, n, w, h) { var l = c.layers.addShape(); l.name = n; var C = contents(l); C.addProperty("ADBE Vector Shape - Rect").property("Size").setValue([(w || 1920) + 280, (h || 1080) + 220]); C.addProperty("ADBE Vector Graphic - Fill").property("Color").setValue(WHITE); T(l, "Position").setValue([(w || 1920) / 2, (h || 1080) / 2]); l.adjustmentLayer = true; return l; }
-function exposure(c, name, expr) { var ex = adj(c, name).property("Effects").addProperty("ec.color.exposure"), ev = null; for (var i = 1; i <= ex.numProperties && !ev; i++) { var q = ex.property(i); if (q.name === "Exposure") ev = q; else if (q.property && q.property("Exposure")) ev = q.property("Exposure"); } ev.expression = expr; }
+// the white exposure flash on a cut: off (it read as a glitch on every cut). Pass keep = true for a flash that is the point (the reveal hit)
+var FLASH = false;
+function exposure(c, name, expr, keep) { if (!FLASH && !keep) return null; var ex = adj(c, name).property("Effects").addProperty("ec.color.exposure"), ev = null; for (var i = 1; i <= ex.numProperties && !ev; i++) { var q = ex.property(i); if (q.name === "Exposure") ev = q; else if (q.property && q.property("Exposure")) ev = q.property("Exposure"); } ev.expression = expr; }
 function ramp(cuts) { var s = "var a=0;"; for (var i = 0; i < cuts.length; i++) { var c = cuts[i].toFixed(3); s += "if(time<" + c + "&&time>" + c + "-0.16){a=1.6*Math.pow(2,10*((time-" + c + "+0.16)/0.16-1));}if(time>=" + c + "&&time<" + c + "+0.2){a=1.6*Math.pow(1-(time-" + c + ")/0.2,3);}"; } return s + "a"; }
 function smooth(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 function out4(u) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 4); }

@@ -45,5 +45,5 @@ fadeTo([t1, t2, grp], END - 0.02, 0, 0.02); for (i = 0; i < word.length; i++) fa
 var big = tx(M, "footer mark", WORD, 940, 600, 280, PAPER, MONOB, -60, "c"); T(big, "Opacity").setValueAtTime(0, 0); T(big, "Opacity").setValueAtTime(END, 100); hold(T(big, "Opacity"));
 T(big, "Scale").setValueAtTime(END, [100, 100]); T(big, "Scale").setValueAtTime(DUR, [104, 104]);
 var bsq = sq(M, "footer square", 940 + 280 * 0.54 * WORD.length / 2 + 14, 600 - 30, 30, GREEN); T(bsq, "Opacity").setValueAtTime(0, 0); T(bsq, "Opacity").setValueAtTime(END, 100); hold(T(bsq, "Opacity"));
-exposure(M, "exposure ramp", ramp([HIT, END]));
+exposure(M, "exposure ramp", ramp([HIT, END]), true);   // the one flash we keep: the hit
 app.endUndoGroup(); writeLn("reveal built: hit at " + HIT + " s, title " + TITLE + " s, CheatingKit " + END + " s, " + DUR + " s long");

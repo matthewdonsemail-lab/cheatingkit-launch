@@ -1,0 +1,114 @@
+// Part 1, played straight through in story order, like Part 2's ?script view. The label top left says which shot you're on.
+//   ?shot=N  start at shot N (1-based)      ← →  previous / next shot      r  back to the start      click or any key: sound on
+//   window.__seek(t) renders exactly master time t (for capture)
+import { Renderer, Media, soundsIn, videosAt, FPS } from './engine.js'
+import { buildProject, PIECES } from './project.js'
+import { FADE_IN, FADE_OUT, FADE_OUT_FOR } from './takes.js'
+import CAPS from './captions.json'
+
+const $ = (s) => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d')
+// the subtitle, styled exactly as Part 2's (src/main.js)
+const FS = '"Satoshi-Medium","Helvetica Neue",Helvetica,Arial,sans-serif',   // subtitles in Satoshi (the speaker's name in Satoshi Bold)
+  capEl = document.createElement('div'), capName = document.createElement('span'), capText = document.createElement('span')
+capEl.style.cssText = `position:fixed;transform:translate(-50%,-50%);z-index:10;text-align:center;white-space:nowrap;font:500 24px/1.2 ${FS};color:#fafafa;text-shadow:0.05em 0.08em 0 rgba(0,0,0,0.55),0 0.1em 0.6em rgba(0,0,0,0.75);display:none`
+capName.style.cssText = 'color:#54d483;font-family:"Satoshi-Bold","Helvetica Neue",sans-serif;font-weight:400;margin-right:.4em;text-shadow:0 0 0.35em rgba(84,212,131,0.85),0 0 0.9em rgba(84,212,131,0.55),0.05em 0.08em 0 rgba(0,0,0,0.55)'
+capEl.append(capName, capText); document.body.appendChild(capEl)
+const FONTS = [['Impact', 'impact.ttf'], ['OpenTUI Mono Bold', 'OpenTUIMono-Bold.woff2'], ['OpenTUI Mono', 'OpenTUIMono-Regular.woff2'], ['Satoshi-Medium', 'Satoshi-Medium.otf'], ['Satoshi-Bold', 'Satoshi-Bold.otf'], ['ProductSans-Regular', 'Product Sans Regular.ttf'], ['ProductSans-Bold', 'Product Sans Bold.ttf'], ['ArialMT', 'arial.ttf'], ['NotoSans-Regular', 'NotoSans-Regular.ttf'], ['NotoSans-Bold', 'NotoSans-Bold.ttf'], ['JetBrainsMono-Regular', 'JetBrainsMono-Regular.ttf']]
+await Promise.all(FONTS.map(async ([n, f]) => { const ff = new FontFace(n, `url("/part1/fonts/${encodeURIComponent(f)}")`); await ff.load(); document.fonts.add(ff) }))
+
+let P; try { P = await buildProject() } catch (e) { $('#err').textContent = e.stack; throw e }
+const M = P.master, media = new Media(() => { if (!playing) draw() }), R = new Renderer(media)
+const audio = new AudioContext(), buffers = new Map(); let voices = [], playing = false, t = 0, t0 = 0, a0 = 0
+const buf = (url) => { if (!buffers.has(url)) buffers.set(url, fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
+// the clock: the audio clock once sound is on, the page clock before
+const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
+let unlocked = false, GEN = 0   // GEN: which start() the scheduled sounds belong to
+const q = new URLSearchParams(location.search), shotAt = (x) => Math.max(0, PIECES.findLastIndex((p) => x >= p.at - 1e-6))
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 1920, 1080)
+  // park each coming clip on (within a frame of) the frame it starts on, not where it will be a second later
+  try { R.drawComp(ctx, M, t); if (playing) { const first = new Map(); for (let ahead = 0.04; ahead <= 1.2; ahead += 0.04) videosAt(M, t + ahead, (l, st) => { if (!first.has(l.id)) first.set(l.id, [l, st]) }); for (const [l, st] of first.values()) media.prime(l, st) } } catch (e) { $('#err').textContent = e.stack } media.sweep()
+  const i = shotAt(t), p = PIECES[i], standIn = P.scenes.find((s) => s.name === p.comp)?.standIn
+  $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  r restart`
+  caption()
+}
+// subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
+// The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
+const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }
+// the mix: voices, effects and music each on a bus, all into a gentle glue compressor and then a limiter (the stacked moments,
+// like the meltdown's riser, never clip and never bury the voices)
+let MB = null, VB = null, FB = null, MU = null
+function master() { if (!MB) { const glue = audio.createDynamicsCompressor(), lim = audio.createDynamicsCompressor(), out = audio.createGain()
+    glue.threshold.value = -18; glue.knee.value = 8; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.25
+    lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1; out.gain.value = 1.15
+    glue.connect(lim).connect(out).connect(audio.destination); MB = glue } return MB }
+function voiceBus() { if (!VB) { VB = audio.createGain(); VB.gain.value = 1; VB.connect(master()) } return VB }
+function fxBus() { if (!FB) { FB = audio.createGain(); FB.gain.value = 0.8; FB.connect(master()) } return FB }
+function musicBus() { if (!MU) { MU = audio.createGain(); MU.gain.value = 0.9; MU.connect(master()) } return MU }
+const LINES = soundsIn(M).filter((s) => CAPS[s.key])
+// curses in the subtitles get the slab too: an ink box, green type scrambling, a deep green extrusion behind it
+const SLABCSS = 'display:inline-block;background:#0c0c0c;color:#54d483;font-family:"NotoSans-Bold",sans-serif;padding:0 .22em;margin:0 .08em;line-height:1.15;box-shadow:.05em .03em 0 #143322,.1em .06em 0 #143322,.15em .09em 0 #143322,.2em .12em 0 #143322;text-shadow:none'
+const SCR = '#$£*'
+const slabbed = (str) => str.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/\b(fuck\w*)/gi, (w, _, i) => { const f = Math.floor(t * 15); return `<span style='${SLABCSS}'>${[...w].map((ch, j) => (ch === "'" ? ch : SCR[(Math.abs(Math.floor(Math.sin((j + 1) * 12.9898 + f * 78.233 + i) * 43758.5453)) % SCR.length)])).join('')}</span>` })
+function caption() {
+  const r = cv.getBoundingClientRect(); Object.assign(capEl.style, { top: `${r.top + (r.height * 955) / 1080}px`, left: `${r.left + r.width / 2}px`, fontSize: `${(r.width * 36) / 1920}px` })
+  // u: time into the line's sound file (a line can start partway in)
+  const on = []; for (const s of LINES) { if (t < s.from || t >= s.to) continue; const u = t - s.at + s.src0, c = CAPS[s.key].chunks.find((c) => u >= c[0] && u < c[1]); if (c && !on.some((x) => x[0] === CAPS[s.key].who && x[1] === c[2])) on.push([CAPS[s.key].who, c[2]]) }   // the same line twice (its tail running into the next piece) is one
+  if (!on.length) { capEl.style.display = 'none'; return }
+  const same = on.length > 1 && on.every((x) => x[1] === on[0][1]); capEl.style.display = ''
+  capName.textContent = same ? 'Both' : SPK[on[0][0]] || on[0][0]; capText.innerHTML = slabbed(on[0][1])
+}
+// sound: every line from the playhead on, on the audio clock, with its fades
+async function start(from) {
+  // after a jump the footage there isn't loaded yet: park every clip on its frame first (at most 1.5 s), so it never starts frozen and runs behind
+  stop(); const gen = ++GEN; t = from; draw(); await Promise.race([media.settle(), new Promise((ok) => setTimeout(ok, 1500))]); if (gen !== GEN) return
+  playing = true; media.setPlaying(true); if (unlocked) await audio.resume(); if (gen !== GEN) return; t0 = t; a0 = now() + 0.15; const T0 = t0, A0 = a0
+  if (unlocked) for (const s of soundsIn(M)) { if (s.to <= t0) continue; buf(s.url).then((b) => { if (!b || !playing || gen !== GEN) return; const t0 = T0, a0 = A0
+    // lines go through the voice bus (it dips under the bleeps); every sound can sit left or right (pan, or a pan move to panTo)
+    // and play faster and higher (rate)
+    const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(), rate = s.rate || 1; src.buffer = b; src.playbackRate.value = rate; src.connect(g).connect(pn).connect(s.sfx ? fxBus() : voiceBus())
+    // off: how far into the layer we start; the file is read from src0 (where the layer begins in its file) + off
+    const begin = Math.max(s.from, t0), off = begin - s.at, fileOff = s.src0 + off * rate, dur = Math.min(s.to - begin, (b.duration - fileOff) / rate), when = a0 + (begin - t0), end = when + dur
+    pn.pan.setValueAtTime(s.pan || 0, when); if (s.panTo != null) pn.pan.linearRampToValueAtTime(s.panTo, end)
+    const fi = s.sfx ? 0.004 : FADE_IN, fo = s.sfx ? 0.03 : FADE_OUT_FOR[s.key] ?? FADE_OUT, lv = s.gain
+    if (dur <= 0.02) return
+    g.gain.setValueAtTime(off < fi ? 0 : lv, when); if (off < fi) g.gain.linearRampToValueAtTime(lv, when + fi - off); g.gain.setValueAtTime(lv, Math.max(when + 0.01, end - fo)); g.gain.linearRampToValueAtTime(0, end)
+    const late = Math.max(0, audio.currentTime - when); if (dur - late > 0.02) { src.start(when + late, fileOff + late * rate, (dur - late) * rate); voices.push(src) } }) }
+  // the bleeps: the voice drops out for each curse (the beep is an effect, so it plays on)
+  if (unlocked) { const vb = voiceBus().gain, now0 = audio.currentTime; vb.cancelScheduledValues(0); vb.setValueAtTime(1, now0)
+    for (const [a, b] of P.mutes || []) { if (b <= t0) continue; const wa = Math.max(now0 + 0.001, a0 + (a - t0)), wb = a0 + (b - t0); vb.setValueAtTime(1, Math.max(now0, wa - 0.012)); vb.linearRampToValueAtTime(0, wa); vb.setValueAtTime(0, wb); vb.linearRampToValueAtTime(1, wb + 0.03) } }
+  if (unlocked) music(t0, gen)
+  const tick = () => { if (!playing) return; t = t0 + Math.max(0, now() - a0); if (t >= M.duration) { t = 0; start(0); return } draw(); requestAnimationFrame(tick) }; requestAnimationFrame(tick)
+  history.replaceState(null, '', `?shot=${shotAt(from) + 1}`)
+}
+// the score: Beethoven's 5th, I. Allegro con brio (LPO), under all of Part 1 from its first bar at 0:00. It sits at MUSIC_UP
+// and drops to MUSIC_DOWN under every line (0.2 s ramps), so it drives the gaps and never fights the talking
+const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSIC_DOWN = 0.14, DUCK = 0.2
+function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
+  for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
+async function music(from, gen) { const b = await buf(MUSIC); if (!b || !playing || gen !== GEN) return
+  const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
+  const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans(), talking = spans.some((s) => from >= s[0] && from < s[1])
+  g.gain.setValueAtTime(talking ? MUSIC_DOWN : MUSIC_UP, Math.max(audio.currentTime, at(from)))
+  for (const [a, e] of spans) { if (e <= from) continue
+    if (a > from) { g.gain.setValueAtTime(MUSIC_UP, at(a - DUCK)); g.gain.linearRampToValueAtTime(MUSIC_DOWN, at(a)) }
+    g.gain.setValueAtTime(MUSIC_DOWN, at(e)); g.gain.linearRampToValueAtTime(MUSIC_UP, at(e + DUCK)) }
+  const off = from - MUSIC_AT; if (off < 0 || off >= b.duration) return
+  if (P.musicEnd != null && from >= P.musicEnd) return   // after the "3 weeks later" impact there is no music
+  const late = Math.max(0, audio.currentTime - at(from)); src.start(at(from) + late, off + late); if (P.musicEnd != null) src.stop(at(P.musicEnd)); voices.push(src) }   // it stops dead on the impact
+function stop() { playing = false; voices.forEach((v) => { try { v.stop() } catch {} }); voices = []; media.setPlaying(false) }
+const go = (i) => start(PIECES[(i + PIECES.length) % PIECES.length].at)
+
+const first = Math.max(0, Math.min(PIECES.length - 1, (+q.get('shot') || 1) - 1))
+const unlock = () => { if (unlocked) return; unlocked = true; $('#snd').remove(); start(t) }
+addEventListener('pointerdown', unlock)
+addEventListener('keydown', (e) => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+  if (!unlocked) { unlocked = true; $('#snd').remove(); if (!d && e.key !== 'r') return start(t) }
+  if (e.key === 'r' || e.key === 'R') { e.preventDefault(); go(0) } else if (d) { e.preventDefault(); go(shotAt(t) + d) }
+})
+t = PIECES[first].at; start(t)   // plays silently until the first click / key (browsers block sound until then)
+import { project } from './api.js'
+window.__project = project; window.__media = media
+window.__seek = async (x) => { stop(); t = x; draw(); await media.settle(); draw(); return true }

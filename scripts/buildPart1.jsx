@@ -8,7 +8,7 @@ function len(n) { var c = find(n); if (!c) throw new Error("missing " + n); retu
 var V = find("VOX · interview"), Q = {}; for (var i = 1; i <= V.numLayers; i++) Q[V.layer(i).name] = V.layer(i).inPoint;
 var IV = "INTERVIEW · master", FC = "FACES · master", IE = len(IV);
 var PLAN = [   // [comp, from, to, label]
-  [FC, len(FC) - 3.2, len(FC), "0. the hook"],
+  // (no hook: cut 18 Dec, the skit opens on the invite)
   ["YC · master", 0, len("YC · master"), "1. the invite"],
   ["DESKTOP · master", 0, len("DESKTOP · master"), "2-3. FaceTime, waiting"],
   [IV, 0, Q.intQ2, "4. interview: how do you use AI"],
