@@ -78,7 +78,12 @@ export class NewsShot extends OrbitShot {
     this.font(22, 700); g.textBaseline = 'middle'; g.textAlign = 'left'; const full = ch.map((q) => q[0]).join(' '), tw = g.measureText(full).width, bw = tw + 30, bx = x + w / 2 - bw / 2, by = y + h - 52
     g.fillStyle = '#000'; g.fillRect(bx, by, bw, 38); g.strokeStyle = GREEN; g.lineWidth = 2; g.strokeRect(bx + 1, by + 1, bw - 2, 36)
     let px = bx + 15; for (const q of ch) { const s = q[0] + ' ', now = lt >= q[1] && lt < q[2] + 0.05; g.fillStyle = now ? GREEN : lt >= q[1] ? PAPER : '#5a5a5a'; g.fillText(s, px, by + 20); px += g.measureText(s).width } }
-  draw(t) {
+  // sound, mirroring the timeline below (the cuts are the orbit cut hook; the typed lines are labelBox's)
+  sounds(t) { const P = (x) => (x - 960) / 1400
+    for (let i = 0; i < 9; i++) { const t0 = 0.1 + i * 0.12, x = 110 + (i % 3) * 580 + 270; this.sfxOnce('mon' + i, t > t0, (S) => { S.glitch(0.12, 0.5); S.pop(0.8, P(x)) }) }
+    CUTS.forEach((c, k) => { if (typeof c[1] === 'number') this.sfxOnce('br' + k, t > c[0] + 0.25, (S) => S.pop(0.8)) })
+    this.sfxOnce('au', t > 1.8, (S) => S.land('neutral', P(1810))); this.sfxOnce('ca', t > 12.5, (S) => S.land('neutral', P(1810))) }
+  draw(t) { this.sounds(t);
     const g = this.g; g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, W, H)
     g.fillStyle = '#1b1b1b'; const off = (t * 9) % 40; for (let y = 0; y < H; y += 40) for (let x = -40; x < W; x += 40) g.fillRect(x + off, y, 2, 2)
     const [c, ci] = this.cutAt(t), P = this.plan(t)

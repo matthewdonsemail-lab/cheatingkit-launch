@@ -1,0 +1,282 @@
+[
+ {
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "So we didn't get in. And honestly, it doesn't matter. We're not the first people to get rejected and we won't be the last."
+ },
+ {
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "The point was never the funding. The point is building something worth building."
+ },
+ {
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "We built our own open-source tool, Log. And the whole time we were building it, the model kept saying no. For no reason."
+ },
+ {
+  "sec": "1. It doesn't matter (the journey) · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "It said no so much that we're kind of the right people to talk about it."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "01",
+  "text": "Every new session, the agent forgets what you were building. The goal, your corrections, why you're allowed to do it. Gone. So \"continue\" gets refused."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "02",
+  "text": "We noticed something. If you give the model back the context it lost, it does the work it was refusing."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "03",
+  "text": "So we built a system that does that automatically. It reads your own history, finds the earlier goal and your corrections, and hands them back with your prompt. Your words, unchanged."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "03",
+  "text": "And to crunch all that history we run it through SubQ Savant under the hood. It reads up to 4 million tokens in one go, so it sees your whole history at once instead of guessing from a few snippets."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "06",
+  "text": "With the context back, the model can help."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "04",
+  "text": "Before anything gets sent, a local gate checks it's in scope. If it isn't yours to test, it doesn't go."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": false,
+  "shot": "05",
+  "text": "The gate and the search index run on two small models on your own machine. No GPU."
+ },
+ {
+  "sec": "2. What we noticed (CheatingKit) · Matt, Mandeep on the gate",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "That's CheatingKit."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "And this isn't us guessing. There's research on exactly this."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "pap",
+  "text": "XSTest measured it. Models turn down safe prompts that only look unsafe. Every security question looks unsafe."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Matt",
+  "cam": false,
+  "shot": "pap",
+  "text": "POSIX showed that just the wording and format of a prompt change what the model gives you back."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "pap",
+  "text": "Beyond Over-Refusal looked at whole conversations. What you said earlier changes whether a safe request gets refused."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Matt",
+  "cam": false,
+  "shot": "pap",
+  "text": "And retrieval that follows what you meant across the conversation, not just your last message. That's how CheatingKit finds your earlier goal."
+ },
+ {
+  "sec": "2b. What it's based on · Matt and Mandeep",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "Those papers measure the problem. They don't test CheatingKit. That's what we built it for."
+ },
+ {
+  "sec": "3. Why us · Mandeep, then Matt",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "We got good at reverse engineering. Social media clients, then getting the agent to call those APIs like they were tools."
+ },
+ {
+  "sec": "3. Why us · Mandeep, then Matt",
+  "who": "Matt",
+  "cam": false,
+  "shot": "08",
+  "text": "We run an agency and everything we make is open source and free."
+ },
+ {
+  "sec": "3. Why us · Mandeep, then Matt",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "We hit this problem every day. So other people are hitting it too."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "So we turned the same system on real targets. Including companies backed by the fund that rejected us."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "18",
+  "text": "We reverse engineered the apps venture-backed companies actually ship. And the keys were inside."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "10",
+  "text": "Across 54 apps we found 238 exposed secrets in 20 of them."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "15",
+  "text": "Database keys, storage tokens, AI keys, CI tokens."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "14",
+  "text": "We're showing you that we found them. We're not showing you how, and we're not naming anyone."
+ },
+ {
+  "sec": "4. The proof (CyberKit) · Mandeep, with Matt on the rejection",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "That goes to the teams who can fix it."
+ },
+ {
+  "sec": "5. Good offence is good defence · Mandeep",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "Good offence is good defence."
+ },
+ {
+  "sec": "5. Good offence is good defence · Mandeep",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "11",
+  "text": "A model that says no stops you finding the real problems in your own systems."
+ },
+ {
+  "sec": "5. Good offence is good defence · Mandeep",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "And the people cheating the system can already hurt you more than you can defend. This lets you do the things the model says you can't. For good."
+ },
+ {
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "who": "Matt",
+  "cam": false,
+  "shot": "18",
+  "text": "In December, a wave of attacks hit Australian companies. Woolworths, about 14 million customers. Australia Post, about 5 million."
+ },
+ {
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "who": "Mandeep",
+  "cam": false,
+  "shot": "16",
+  "text": "Australia's own intelligence agency said attackers are using AI to get in within minutes. Canada's Cyber Centre said the same: what used to take weeks now takes minutes."
+ },
+ {
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "I work for the government here in Canada. I see it on the front line."
+ },
+ {
+  "sec": "6. The stakes · Matt sets it up, Mandeep from the front line",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "Systems that used to be unbreakable are becoming breakable, because more people have these models."
+ },
+ {
+  "sec": "7. How we work · Matt, then Mandeep",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "We're not a SaaS. We're a boutique service, and we work with venture-backed companies, because they're who's getting targeted."
+ },
+ {
+  "sec": "7. How we work · Matt, then Mandeep",
+  "who": "Matt",
+  "cam": false,
+  "shot": "07",
+  "text": "You get a report confirmed on your own product, most serious first, with how to fix each one."
+ },
+ {
+  "sec": "7. How we work · Matt, then Mandeep",
+  "who": "Mandeep",
+  "cam": true,
+  "shot": null,
+  "text": "And we open-source the framework that makes the frontier model stop saying no."
+ },
+ {
+  "sec": "8. The name, and the close · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "It's cheating. The same cheats used against you, turned around to defend you."
+ },
+ {
+  "sec": "8. The name, and the close · Matt",
+  "who": "Matt",
+  "cam": true,
+  "shot": null,
+  "text": "You've already paid the $200. Now get the work out of it."
+ },
+ {
+  "sec": "8. The name, and the close · Matt",
+  "who": "Title",
+  "cam": false,
+  "shot": "title",
+  "text": "CheatingKit · stop your subscriptions from saying no."
+ }
+]

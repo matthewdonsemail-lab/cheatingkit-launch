@@ -8,14 +8,14 @@
 // red and blue towards the edges (prism 0.012). Alpha is kept, so the capture stays transparent.
 import { drawLowerThird, makeLowerThird, DUR as LDUR } from '/src/lowerthird.js'
 import { drawProfiler, loadProfile, PDUR } from '/src/profiler.js'
-import { drawReveal, loadReveal, RDUR, revealFx, drawWipe, wipeFx, WDUR } from '/src/reveal.js'
-const q = new URLSearchParams(location.search), who = q.get('who') || 'matt', intro = q.get('ui') === 'intro', prof = q.get('ui') === 'prof', rev = q.get('ui') === 'reveal' || intro
+import { drawReveal, loadReveal, RDUR, revealFx, drawWipe, wipeFx, WDUR, setPic } from '/src/reveal.js'
+const q = new URLSearchParams(location.search), who = q.get('who') || 'matt', intro = q.get('ui') === 'intro', one = q.get('ui') === 'one', wipe = q.get('ui') === 'wipe', withLt = !!q.get('lt'), prof = q.get('ui') === 'prof', rev = q.get('ui') === 'reveal' || intro || one
 // ui=intro: the transition reveal, then once the picture has settled the lower third, then the profiler (each on its own
 // canvas, stacked: picture, profiler, lower third on top)
 // the intro runs Matt then Mandeep: reveal into Matt from the previous shot, his lower third and profiler, a wipe to
 // Mandeep, his lower third and profiler
-const LT0 = RDUR, PF0 = RDUR + 0.7, SEG = PF0 + PDUR, DUR = intro ? SEG + WDUR + 0.7 + PDUR : rev ? RDUR : prof ? PDUR : LDUR
-const layer = () => { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; return c }, cP = layer(), cL = layer(), oL = intro ? makeLowerThird(cL.getContext('2d')) : null
+const LT0 = RDUR, PF0 = RDUR + 0.7, SEG = PF0 + PDUR, DUR = intro ? SEG + WDUR + 0.7 + PDUR : one ? SEG : wipe ? WDUR + (withLt ? 0.7 + PDUR : 0.5) : rev ? RDUR + (q.get('live') ? 0.5 : 0) : prof ? PDUR : LDUR
+const layer = () => { const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; return c }, cP = layer(), cL = layer(), oL = intro || one || wipe ? makeLowerThird(cL.getContext('2d')) : null
 const flat = document.createElement('canvas'); flat.width = 1920; flat.height = 1080; const o = makeLowerThird(flat.getContext('2d'))
 const cv = document.getElementById('c'), gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true })
 const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s }
@@ -43,17 +43,26 @@ const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl
 const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
 const uB = gl.getUniformLocation(prog, 'bloom'), uT = gl.getUniformLocation(prog, 'tint'), uE = gl.getUniformLocation(prog, 'expo'); gl.uniform1f(gl.getUniformLocation(prog, 'amt'), 0.06); gl.uniform1f(gl.getUniformLocation(prog, 'rad'), 1.4); gl.uniform1f(gl.getUniformLocation(prog, 'prism'), 0.012)
 const from = q.get('from') || (who === 'matt' ? 'mandeep' : 'matt')
-const render = (t) => { if (intro) { const g0 = o.g
+const clr = (g) => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1920, 1080) }, live = !!q.get('live'), FADE = 0.45
+// the hand-over to the live shot: the transition's last picture fades out (its alpha scaled down) rather than switching off
+const fadeTo = (g, a) => { if (a >= 1) return; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.fillStyle = `rgba(0,0,0,${Math.max(0, a)})`; g.fillRect(0, 0, 1920, 1080); g.globalCompositeOperation = 'source-over' }   // live=1: hand over to the live shot underneath after the transition
+const render = (t) => { if (wipe) { const g0 = o.g; if (live && t >= WDUR + FADE) clr(g0); else { drawWipe(g0, from, who, Math.min(t, WDUR)); if (live && t > WDUR) fadeTo(g0, 1 - (t - WDUR) / FADE) }   // ui=wipe: the side wipe from the other speaker, then (lt=1) this one's lower third and profiler
+      if (withLt && t > WDUR + 0.7) { drawProfiler(cP.getContext('2d'), who, t - WDUR - 0.7); g0.drawImage(cP, 0, 0) }
+      if (withLt && t > WDUR) { drawLowerThird(oL, who, t - WDUR); g0.drawImage(cL, 0, 0) } }
+  else if (one) { const g0 = o.g; if (live && t >= RDUR + FADE) clr(g0); else { drawReveal(g0, who, Math.min(t, RDUR), from); if (live && t > RDUR) fadeTo(g0, 1 - (t - RDUR) / FADE) }
+      if (t > PF0) { drawProfiler(cP.getContext('2d'), who, t - PF0); g0.drawImage(cP, 0, 0) }
+      if (t > LT0) { drawLowerThird(oL, who, t - LT0); g0.drawImage(cL, 0, 0) } }
+  else if (intro) { const g0 = o.g
     if (t < SEG) { drawReveal(g0, 'matt', Math.min(t, RDUR), 'prev')   // Matt: in from the previous shot
       if (t > PF0) { drawProfiler(cP.getContext('2d'), 'matt', t - PF0); g0.drawImage(cP, 0, 0) }
       if (t > LT0) { drawLowerThird(oL, 'matt', t - LT0); g0.drawImage(cL, 0, 0) } }
     else { const u = t - SEG; drawWipe(g0, 'matt', 'mandeep', Math.min(u, WDUR))   // the wipe to Mandeep, then his
       if (u > WDUR + 0.7) { drawProfiler(cP.getContext('2d'), 'mandeep', u - WDUR - 0.7); g0.drawImage(cP, 0, 0) }
       if (u > WDUR) { drawLowerThird(oL, 'mandeep', u - WDUR); g0.drawImage(cL, 0, 0) } } }
-  else if (rev) drawReveal(o.g, who, t, from); else if (prof) drawProfiler(o.g, who, t); else drawLowerThird(o, who, t); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat)
-  const fx = intro ? (t < SEG ? revealFx(t) : wipeFx(t - SEG)) : rev ? revealFx(t) : { bloom: 0, tint: 0, expo: 0 }; gl.uniform1f(uB, fx.bloom); gl.uniform1f(uT, fx.tint); gl.uniform1f(uE, fx.expo); gl.viewport(0, 0, 1920, 1080); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
+  else if (rev) { if (live && t >= RDUR + FADE) clr(o.g); else { drawReveal(o.g, who, Math.min(t, RDUR), from); if (live && t > RDUR) fadeTo(o.g, 1 - (t - RDUR) / FADE) } } else if (prof) drawProfiler(o.g, who, t); else drawLowerThird(o, who, t); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat)
+  const fx = wipe ? wipeFx(t) : one ? revealFx(t) : intro ? (t < SEG ? revealFx(t) : wipeFx(t - SEG)) : rev ? revealFx(t) : { bloom: 0, tint: 0, expo: 0 }; gl.uniform1f(uB, fx.bloom); gl.uniform1f(uT, fx.tint); gl.uniform1f(uE, fx.expo); gl.viewport(0, 0, 1920, 1080); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) }
 if (q.get('bg')) { cv.style.background = `url(/preview/${who}.jpg) center / 100% 100% no-repeat` }   // the still sits exactly under the canvas, so face positions line up
-window.__dur = DUR; window.__seek = render
-await document.fonts.ready; if (prof) await loadProfile(who); if (intro) await Promise.all([loadProfile('matt'), loadProfile('mandeep'), loadReveal('matt', 'prev'), loadReveal('mandeep', 'prev')]); else if (rev) await loadReveal(who, from); window.__ready = true
-if (q.get('play') !== '0') { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % (DUR + 1)); requestAnimationFrame(loop) }; loop() } else render(+(q.get('t') || 2.5))
+window.__dur = DUR; window.__seek = render; window.__setFrom = (cv) => setPic(from, cv)   // from=live: the parent hands in the last frame of the shot before
+await document.fonts.ready; if (prof) await loadProfile(who); if (wipe) await Promise.all([loadProfile(who), loadReveal(who, from)]); else if (one) await Promise.all([loadProfile(who), loadReveal(who, from)]); else if (intro) await Promise.all([loadProfile('matt'), loadProfile('mandeep'), loadReveal('matt', 'prev'), loadReveal('mandeep', 'prev')]); else if (rev) await loadReveal(who, from); window.__ready = true
+if (q.get('play') !== '0') { const t0 = performance.now(); const loop = () => { render(q.get('once') ? Math.min((performance.now() - t0) / 1000, DUR) : ((performance.now() - t0) / 1000) % (DUR + 1)); requestAnimationFrame(loop) }; loop() } else render(+(q.get('t') || 2.5))
 </script></body></html>

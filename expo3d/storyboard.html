@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Part 2 storyboard · shots in script order</title>
+<style>
+  :root { --ink: #0c0c0c; --paper: #fafafa; --green: #54d483; --muted: #8c8c8c; --line: #2a2a2a }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--ink); color: var(--paper); font: 15px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; height: 100vh; display: grid; grid-template-rows: auto 1fr; overflow: hidden }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line) }
+  header h1 { font-size: 15px; margin: 0 0 8px; font-weight: 700 }
+  .strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 34px }
+  .chip { background: var(--paper); color: var(--ink); font-weight: 700; padding: 5px 9px; cursor: grab; user-select: none; font-size: 13px; border: 2px solid transparent }
+  .chip small { font-weight: 500; color: #555; margin-left: 5px }
+  .chip.unused { background: #1c1c1c; color: var(--paper) } .chip.unused small { color: var(--muted) }
+  .chip.on { border-color: var(--green) } .chip.over { outline: 2px dashed var(--green) }
+  .bar { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap }
+  button { background: var(--green); color: var(--ink); border: 0; font: 700 13px "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 6px 12px; cursor: pointer }
+  button.ghost { background: #1c1c1c; color: var(--paper) }
+  .lbl { color: var(--muted); font-size: 12px; margin-right: 4px }
+  main { display: grid; grid-template-columns: minmax(340px, 38%) 1fr; min-height: 0 }
+  .script { overflow: auto; border-right: 1px solid var(--line) }
+  .sec { padding: 14px 16px 4px; color: var(--green); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase }
+  .ln { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 9px 16px; border-top: 1px solid #161616; cursor: pointer }
+  .ln:hover { background: #151515 } .ln.on { background: #10261a }
+  .ln .shot { font-weight: 700; font-size: 12px; text-align: center; padding: 3px 0; height: fit-content; background: var(--paper); color: var(--ink) }
+  .ln .shot.cam { background: #1c1c1c; color: var(--muted); font-weight: 500 }
+  .ln .who { font-weight: 700; margin-right: 6px } .ln .who.Mandeep { color: var(--green) }
+  .view { display: grid; grid-template-rows: auto 1fr; min-height: 0; padding: 12px }
+  .now { margin-bottom: 8px; font-size: 13px; color: var(--muted) } .now b { color: var(--paper) }
+  iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; align-self: start; max-height: 100% }
+</style>
+</head>
+<body>
+<header>
+  <h1>Part 2 storyboard · the script in order, the shot under each line</h1>
+  <div class="strip" id="order"></div>
+  <div class="bar"><button id="play">Play reel in this order</button><button class="ghost" id="reset">Reset to script order</button><span class="lbl">Unused (drag into the order):</span><div class="strip" id="unused"></div></div>
+</header>
+<main>
+  <div class="script" id="script"></div>
+  <div class="view"><div class="now" id="now">Click a line or a shot to play it here.</div><iframe id="v" title="shot viewer"></iframe></div>
+</main>
+<script type="module">
+const NAMES = { '18': 'Act 1 · ctOS intro', '16': 'News montage', '17': 'SECRETS letters', '10c': 'ctOS · first version', '10': 'Findings', '10s': 'Scan', 'dec': 'Decompile', '11': 'Rectangles', '12': 'Orbit',
+  '13': 'Records', '14': 'Rings', '15': 'Platforms', '01': 'Session', '01b': 'Refused, then context', '02': 'Capture', '03': 'Links', '04': 'Gate', '05': 'Local model', '06': 'With context',
+  '07': 'Report', '08': 'Team', '09': 'The lesson', 'pap': 'Papers', 'res': 'Research (3D papers)' }
+const ALL = Object.keys(NAMES)
+const lines = await (await fetch('/storyboard.json')).json()
+// script order: each shot the first time it is used
+const scriptOrder = []; lines.forEach((l) => { if (l.shot && l.shot !== 'title' && !scriptOrder.includes(l.shot)) scriptOrder.push(l.shot) })
+let order = JSON.parse(localStorage.getItem('sbOrder') || 'null') || scriptOrder.slice()
+const v = document.getElementById('v'), now = document.getElementById('now')
+const play = (id, why) => { v.src = `/?shot=${id}`; now.innerHTML = `Playing <b>${id} · ${NAMES[id] || id}</b>${why ? ' · ' + why : ''}`; mark(id) }
+const mark = (id) => { document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.id === id)); document.querySelectorAll('.ln').forEach((c) => c.classList.toggle('on', c.dataset.shot === id)) }
+const save = () => { localStorage.setItem('sbOrder', JSON.stringify(order)); render() }
+function chip(id, used) { const c = document.createElement('div'); c.className = 'chip' + (used ? '' : ' unused'); c.draggable = true; c.dataset.id = id
+  c.innerHTML = `${used ? order.indexOf(id) + 1 + '. ' : ''}${id}<small>${NAMES[id] || ''}</small>`; c.onclick = () => play(id)
+  c.ondragstart = (e) => e.dataTransfer.setData('text', id)
+  if (used) { c.ondragover = (e) => { e.preventDefault(); c.classList.add('over') }; c.ondragleave = () => c.classList.remove('over')
+    c.ondrop = (e) => { e.preventDefault(); const src = e.dataTransfer.getData('text'); order = order.filter((x) => x !== src); order.splice(order.indexOf(id), 0, src); save() } }
+  return c }
+function render() { const o = document.getElementById('order'), u = document.getElementById('unused'); o.innerHTML = ''; u.innerHTML = ''
+  order.forEach((id) => o.appendChild(chip(id, true))); ALL.filter((id) => !order.includes(id)).forEach((id) => u.appendChild(chip(id, false))) }
+// dropping on the strip's empty space appends; dropping on the unused bin removes
+const ord = document.getElementById('order'), un = document.getElementById('unused')
+ord.ondragover = (e) => e.preventDefault(); ord.ondrop = (e) => { if (e.target !== ord) return; const src = e.dataTransfer.getData('text'); order = order.filter((x) => x !== src).concat(src); save() }
+un.ondragover = (e) => e.preventDefault(); un.ondrop = (e) => { const src = e.dataTransfer.getData('text'); order = order.filter((x) => x !== src); save() }
+document.getElementById('play').onclick = () => { v.src = `/?reel=${order.join(',')}`; now.innerHTML = `Playing the reel in your order (${order.length} shots) · ← → in the viewer to step`; v.focus() }
+document.getElementById('reset').onclick = () => { order = scriptOrder.slice(); save() }
+// the script, section by section
+const sc = document.getElementById('script'); let sec = null
+lines.forEach((l) => { if (l.sec !== sec) { sec = l.sec; const h = document.createElement('div'); h.className = 'sec'; h.textContent = sec; sc.appendChild(h) }
+  const d = document.createElement('div'); d.className = 'ln'; d.dataset.shot = l.shot || ''
+  const tag = l.shot === 'title' ? 'TITLE' : l.shot ? l.shot : 'camera'
+  d.innerHTML = `<div class="shot ${l.shot && l.shot !== 'title' ? '' : 'cam'}">${tag}</div><div><span class="who ${l.who}">${l.who}</span>${l.text}</div>`
+  if (l.shot && l.shot !== 'title') d.onclick = () => play(l.shot, `${l.who}: “${l.text.slice(0, 70)}${l.text.length > 70 ? '…' : ''}”`)
+  sc.appendChild(d) })
+render()
+</script>
+</body>
+</html>

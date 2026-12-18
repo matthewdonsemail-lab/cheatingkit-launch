@@ -41,14 +41,20 @@ export class FlatShot {
   // ---- drawing helpers --------------------------------------------------------------------------------------
   font(px, w = 400) { this.g.font = `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif` }
   tw(s, px, w = 400) { this.font(px, w); return this.g.measureText(s).width }
-  text(s, x, y, px, col, w = 400, align = 'left', alpha = 1) { const g = this.g; this.font(px, w); g.globalAlpha = alpha; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); g.globalAlpha = 1 }
+  // text on screen is never grey (it's barely legible): any mid grey is drawn white; black stays black (on white slabs)
+  text(s, x, y, px, col, w = 400, align = 'left', alpha = 1) { if (window.__sfxLive && window.__sfx && s) { const tm = this._tx || (this._tx = new Map()), tk = Math.round(x) + '|' + Math.round(y) + '|' + px, pv = tm.get(tk); if (pv !== undefined && s.length > pv.length && s.startsWith(pv)) window.__sfx.tick(); tm.set(tk, s) }   // typed text ticks as it grows
+    const m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(col || ''); if (m) { const h = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1], r = parseInt(h.slice(0, 2), 16), gg = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); if (Math.abs(r - gg) < 12 && Math.abs(gg - b) < 12 && r > 0x30 && r < 0xe8) col = '#fafafa' }
+    const g = this.g; this.font(px, w); g.globalAlpha = alpha; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); g.globalAlpha = 1 }
   caret(x, y, px, t, col = GREEN) { if (Math.floor(t * 4) % 2) return; this.g.fillStyle = col; this.g.fillRect(x + 3, y - px * 0.5, px * 0.55, px) }
+  // sound on an element's own animation: fires once when `on` first turns true (only from the shot on screen)
+  sfxCount(key, n) { if (!window.__sfxLive || !window.__sfx) return; const m = this._sc || (this._sc = new Map()), pv = m.get(key); if (pv !== undefined && pv !== n) window.__sfx.tick(0.8); m.set(key, n) }
+  sfxOnce(key, on, fn) { if (!window.__sfxLive || !window.__sfx) return; const m = this._sx || (this._sx = new Set()); if (on && !m.has(key)) { m.add(key); fn(window.__sfx) } else if (!on) m.delete(key) }
   // a pill that grows open from its centre (u 0..1), then shows its text
-  pill(s, x, y, px, u, bg, fg, w = 400) { const g = this.g, full = this.tw(s, px, w) + px * 1.6, pw = Math.max(px * 1.9, full * ex(u)), h = px * 1.9
+  pill(s, x, y, px, u, bg, fg, w = 400) { this.sfxOnce('pill|' + s + '|' + Math.round(x) + '|' + Math.round(y), u > 0, (S) => S.pop(1, (x - 960) / 1400)); const g = this.g, full = this.tw(s, px, w) + px * 1.6, pw = Math.max(px * 1.9, full * ex(u)), h = px * 1.9
     if (u <= 0) return 0; g.fillStyle = bg; g.beginPath(); g.roundRect(x - pw / 2, y - h / 2, pw, h, h / 2); g.fill(); if (bg !== PAPER) { g.strokeStyle = STEEL; g.lineWidth = 1.5; g.stroke() }
     if (u > 0.5) this.text(s, x, y + 1, px, fg, w, 'center', seg(u, 0.5, 0.8)); return pw }
   ring(x, y, r, col, a, lw = 1.5) { const g = this.g; g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1 }
-  brackets(x, y, w, h, L, u, col = PAPER) { const g = this.g, l = L * ex(u); if (u <= 0) return; g.strokeStyle = col; g.lineWidth = 2
+  brackets(x, y, w, h, L, u, col = PAPER) { this.sfxOnce('br|' + Math.round((x + w / 2) / 20) + '|' + Math.round((y + h / 2) / 20), u >= 1, (S) => S.pop(0.7, (x + w / 2 - 960) / 1400)); const g = this.g, l = L * ex(u); if (u <= 0) return; g.strokeStyle = col; g.lineWidth = 2
     for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const cx = x + sx * w, cy = y + sy * h, dx = sx ? -1 : 1, dy = sy ? -1 : 1; g.beginPath(); g.moveTo(cx + dx * l, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + dy * l); g.stroke() } }
   // the backdrop: lifted grey, faint drifting dot field, soft vignette (never pure black)
   backdrop(t, dots = true) { const g = this.g; g.fillStyle = BG; g.fillRect(-700, -700, W + 1400, H + 1400)
@@ -98,7 +104,7 @@ export class FlatShot {
       const pop = back(seg(a, d * 0.5, d * 0.5 + 0.35), 2.5); if (pop <= 0) continue
       const passed = x < scanX, near = Math.abs(x - scanX) < 30 ? 1.6 : 1, pulse = passed && isF ? 1 + 0.18 * Math.sin(t * 6 + i) : 1
       const s = (passed && isF ? 20 : 12) * pop * near * pulse; g.fillStyle = passed ? (isF ? GREEN : '#5a5a5a') : PAPER; g.fillRect(x - s / 2, y - s / 2, s, s)
-      if (passed && isF) { lit.push([x, y, i]); const ph = ((t * 1.2 + hash(i, 4)) % 1); this.ring(x, y, 12 + ph * 46, GREEN, (1 - ph) * 0.6) } }
+      this.sfxOnce('gl|' + i, passed && isF, (S) => S.land('good', (x - 960) / 1400)); if (passed && isF) { lit.push([x, y, i]); const ph = ((t * 1.2 + hash(i, 4)) % 1); this.ring(x, y, 12 + ph * 46, GREEN, (1 - ph) * 0.6) } }
     // lines grow out of lit nodes, particles run along them
     lit.forEach(([x, y, i]) => { for (let j = 0; j < 4; j++) { const ang = hash(i, j) * Math.PI * 2, len = (70 + hash(j, i) * 110) * ex(seg(t, 0, 1) * 0 + 1), dx = Math.cos(ang), dy = Math.sin(ang)
       g.strokeStyle = 'rgba(250,250,250,0.4)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * len, y + dy * len); g.stroke()
@@ -168,7 +174,8 @@ export class FlatShot {
     g.save(); g.beginPath(); g.rect(x0 + tw, y - bh / 2, Math.max(0, hw - tw), bh); g.clip(); g.strokeStyle = 'rgba(250,250,250,0.55)'; g.lineWidth = 1.5
     for (let k = -bh; k < bw; k += 9) { g.beginPath(); g.moveTo(x0 + k, y + bh / 2); g.lineTo(x0 + k + bh, y - bh / 2); g.stroke() } g.restore()
     g.strokeStyle = 'rgba(250,250,250,0.7)'; g.lineWidth = 1.5; g.strokeRect(x0 + tw, y - bh / 2, Math.max(0, hw - tw), bh)
-    if (tw) { g.fillStyle = PAPER; g.fillRect(x0, y - bh / 2, tw, bh); this.text(sh, x0 + pad, y + px * 0.04, px, '#0c0c0c', w) } }
+    if (tw) { g.fillStyle = PAPER; g.fillRect(x0, y - bh / 2, tw, bh); this.text(sh, x0 + pad, y + px * 0.04, px, '#0c0c0c', w) }
+    if (window.__sfxLive && window.__sfx) { const m = this._lb || (this._lb = new Map()), k = str, pv = m.get(k) || 0; if (sh.length > pv && sh.length === str.length) window.__sfx.pop(0.8); m.set(k, sh.length) } }
   // big type built out of stacks of tiny text (the ctOS data letterforms), revealed column by column
   dataWord(str, cx, cy, px, a, t) {
     if (!this.dw) { this.dw = this.mk(); this.mask = this.mk() }
@@ -200,7 +207,7 @@ export class FlatShot {
     notes.forEach(([l1, l2], i) => { const t0 = 0.5 + i * 0.18, u = ease(seg(a, t0, t0 + 0.5)); if (u <= 0) return; const [nx, ny] = spots[i], [hx, hy] = hubs[i]
       g.strokeStyle = 'rgba(84,212,131,0.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx + (hx - nx) * u, ny + (hy - ny) * u); g.stroke()
       const pr = (t * 0.7 + i * 0.3) % 1; if (u >= 1) { g.fillStyle = GREEN; g.fillRect(nx + (hx - nx) * pr - 2, ny + (hy - ny) * pr - 2, 4, 4) }
-      this.ring(nx, ny, 6 * back(seg(a, t0, t0 + 0.25), 3), GREEN, 0.9, 1.6); this.ring(hx, hy, 3, GREEN, u, 1.2)
+      this.sfxOnce('mn|' + i, u > 0, (S) => S.pop(0.8, (nx - 960) / 1400)); this.ring(nx, ny, 6 * back(seg(a, t0, t0 + 0.25), 3), GREEN, 0.9, 1.6); this.ring(hx, hy, 3, GREEN, u, 1.2)
       const lx = nx + (nx < 960 ? -14 : 14), al = nx < 960 ? 'right' : 'left'
       this.text(typed(l1, t, CUTS[3] + t0, 34), lx, ny - 10, 16, GREEN, 400, al); this.text(typed(l2, t, CUTS[3] + t0 + 0.2, 34), lx, ny + 10, 14, MUTED, 400, al) })
     this.labelBox('exposed secrets', 960, 760, 56, CUTS[3] + 0.9, t, 'center')
@@ -213,6 +220,7 @@ export class FlatShot {
     for (let r = 0; r <= 2; r++) { const y = oy + r * ch, hw = cw * 1.5 * lu; g.beginPath(); g.moveTo(960 - hw, y); g.lineTo(960 + hw, y); g.stroke() }
     for (let c = 0; c <= 3; c++) { const x = ox + c * cw, hh = ch * lu; g.beginPath(); g.moveTo(x, oy + ch - hh); g.lineTo(x, oy + ch + hh); g.stroke() }
     this.funds.forEach(([file, name, , img], i) => { const c = i % 3, r = Math.floor(i / 3), x = ox + c * cw, y = oy + r * ch, t0 = 0.35 + i * 0.2, u = seg(a, t0, t0 + 0.55)
+      this.sfxOnce('fd|' + i, u > 0, (S) => S.pop(1, (x + cw / 2 - 960) / 1400)); this.sfxOnce('fdl|' + i, u >= 1, (S) => S.tick())
       if (u <= 0) return
       this.brackets(x + 14, y + 14, cw - 28, ch - 28, 18, seg(a, t0, t0 + 0.3), u < 1 ? GREEN : STEEL)
       this.text(String(i + 1).padStart(2, '0'), x + 30, y + 36, 15, MUTED, 400, 'left', ex(u))
@@ -270,6 +278,22 @@ export class FlatShot {
   section(c, i, t) { const g0 = this.g; this.g = c.getContext('2d'); const g = this.g, [z, dx, dy] = this.cam(i, t)
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = BG; g.fillRect(0, 0, W, H); g.setTransform(z, 0, 0, z, W / 2 * (1 - z) + dx, H / 2 * (1 - z) + dy); g.globalAlpha = 1
     ;[this.flow, this.grid, this.company, this.mosaic, this.fundsBeat, this.list, this.network][i].call(this, t); g.setTransform(1, 0, 0, 1, 0, 0); this.g = g0 }
+  // shot 10's own sound schedule, section by section (the section on screen only), mirroring the timelines above
+  sounds(ci, a) { const K = (k) => ci + '|' + k, P = (x) => (x - 960) / 1400, E = ease
+    if (ci === 0) { this.sfxOnce(K('line'), a > 1.05, (S) => S.whoosh(0.6, 0, 0, 0.5)); [1.633, 2.036, 2.201, 2.532, 2.983].forEach((d, i) => this.sfxOnce(K('ok' + i), a > d, (S) => S.land('good', P(994))))
+      this.sfxOnce(K('res'), a > 2.25, (S) => { S.pop(1); S.impact(0.35) }) }
+    if (ci === 1) { this.sfxOnce(K('nodes'), a > 0.05, (S) => S.riser(0.45)); this.sfxOnce(K('scan'), a > 0.7, (S) => S.whoosh(1.9, -0.6, 0.6, 0.6)); if (a > 0.7 && a < 2.6) this.sfxCount(K('col'), Math.floor((486 + 1044 * E(seg(a, 0.7, 2.6)) - 576) / 96))
+      ;[1.1, 1.65].forEach((d, k) => { this.sfxOnce(K('ld' + k), a > d, (S) => S.whoosh(0.3, 0, 0.4, 0.5)); this.sfxCount(K('n' + k), Math.round([54, 38][k] * ex(seg(a, d + 0.2, d + 0.9)))); this.sfxOnce(K('nd' + k), a > d + 0.9, (S) => S.land('bad')) }) }
+    if (ci === 2) { this.sfxOnce(K('win'), a > 0, (S) => { S.pop(1, P(900)); S.impact(0.4) }); this.sfxOnce(K('sl'), a > 0.4, (S) => S.whoosh(1.2, 0, 0, 0.4))
+      ;[[0.55, 1020], [0.9, 500], [1.25, 940]].forEach(([d, x], k) => { this.sfxOnce(K('f' + k), a > d, (S) => S.land('bad', P(x))); this.sfxOnce(K('fl' + k), a > d, (S) => S.whoosh(0.4, P(x), P(k === 1 ? 330 : 1520), 0.4)) })
+      this.sfxOnce(K('lockin'), a > 1.1, (S) => S.riser(0.4)); this.sfxOnce(K('lock'), a > 1.5, (S) => { S.pop(1, P(595)); S.land('good', P(595)) }); this.sfxOnce(K('deres'), a > 1.9, (S) => S.glitch(0.5, 0.8))
+      if (a < 3.3) this.sfxCount(K('sec'), Math.floor(3.3 - a)); this.sfxOnce(K('done'), a > 3.3, (S) => S.impact(0.5)) }
+    if (ci === 3) { this.sfxOnce(K('fill'), a > 0, (S) => S.riser(0.7)); if (a > 0.15 && a < 1.2) this.sfxCount(K('dw'), Math.floor(a * 14))
+      ;[[0.5, 300], [0.68, 1560], [0.86, 1620], [1.04, 260], [1.22, 520], [1.4, 1400]].forEach(([d, x], i) => this.sfxOnce(K('nh' + i), a > d + 0.5, (S) => S.land('neutral', P(x)))) }
+    if (ci === 4) this.sfxOnce(K('hair'), a > 0.05, (S) => S.whoosh(0.6, -0.8, 0.8, 0.5))
+    if (ci === 5) { [0, 1, 2, 3].forEach((i) => { const st = 0.45 + i * 0.62; this.sfxOnce(K('in' + i), a > i * 0.08, (S) => S.tick()); this.sfxOnce(K('hl' + i), a > st, (S) => { S.whoosh(0.3, -0.4, 0.6, 0.4); S.glitch(0.25, 0.5) }); this.sfxOnce(K('v' + i), a > st + 0.4, (S) => S.land(i === 3 ? 'good' : 'bad')) }) }
+    if (ci === 6) { this.sfxOnce(K('orb'), a > 0, (S) => S.whoosh(0.6, 0, 0, 0.5)); this.sfxOnce(K('ctr'), a > 0.2, (S) => S.pop(1, P(1100)))
+      for (let k = 0; k < 7; k++) { const t0 = 0.3 + k * 0.2; this.sfxOnce(K('nd' + k), a > t0, (S) => S.pop(0.7)); this.sfxOnce(K('ar' + k), a > t0 + 1.1, (S) => S.land(k === 0 ? 'good' : 'neutral', P(1100))) } } }
   // ---- pixel transitions: A outgoing, B incoming, p 0..1 --------------------------------------------------
   pixelize(A, B, p) { const g = this.g, d = Math.min(p, 1 - p), st = Math.ceil(d * 12) / 12, sq = Math.max(1, Math.round(st * 2 * 110))
     const w = Math.max(1, Math.round(W / sq)), h = Math.max(1, Math.round(H / sq)), sm = this.small; sm.width = w; sm.height = h; const x = sm.getContext('2d')
@@ -290,9 +314,11 @@ export class FlatShot {
     g.fillStyle = PAPER; g.fillRect(lx - 1, 0, 2, H) }
   update(t) {
     const g = this.g; let ci = 0; for (let i = 0; i < CUTS.length - 1; i++) if (t >= CUTS[i]) ci = i
+    this.sounds(ci, t - CUTS[ci])
     const TR = [null, 'pixelize', 'squares', 'dither', 'snake', 'pixelize', 'stretch'], PRE = 0.22, POST = 0.28
     let tr = -1; for (let i = 1; i < CUTS.length - 1; i++) if (t > CUTS[i] - PRE && t < CUTS[i] + POST) tr = i
     g.setTransform(1, 0, 0, 1, 0, 0)
+    if (window.__sfxLive && window.__sfx) { if (tr > 0 && this._trF !== tr) window.__sfx.wipe(TR[tr]); this._trF = tr > 0 ? tr : -1 }
     if (tr > 0) { this.section(this.cA, tr - 1, t); this.section(this.cB, tr, t); this[TR[tr]](this.cA, this.cB, seg(t, CUTS[tr] - PRE, CUTS[tr] + POST)) }
     else { this.section(this.cA, ci, t); g.drawImage(this.cA, 0, 0) }
     this.tex.needsUpdate = true

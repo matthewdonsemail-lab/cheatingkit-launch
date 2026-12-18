@@ -34,7 +34,17 @@ export class PlatformsShot extends OrbitShot {
       [6.7, { at: () => [HUB[0] + 40, HUB[1]], rot: [-0.9, -0.36], dir: [0.24, -0.04], d: 0.17 }], // the hub: 84 high
       [7.8, { at: () => [930, 520], rot: [-0.8, -0.36], dir: [0.18, -0.06], d: 0.66, wide: true }]]
     let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k][0]) i = k; return [S[i][1], t - S[i][0], i, (S[i + 1] ? S[i + 1][0] : this.dur) - S[i][0]] }
-  draw(t) {
+  // sound, mirroring the timeline below: hub lands and counts to 84; wires run out; each tile flickers on, its brackets lock,
+  // its key count runs and lands; the bar strip rises; captions
+  sounds(t) { const E = (u) => { u = Math.min(1, Math.max(0, u)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 }, P = (x) => (x - 960) / 1400
+    this.sfxOnce('hub', t > 0.2, (S) => S.impact(0.5)); this.sfxCount('hubn', Math.round(84 * E((t - 0.5) / 1.3))); this.sfxOnce('hubd', t >= 1.8, (S) => S.land('bad', P(760)))
+    for (let i = 0; i < 16; i++) { const t0 = 1.0 + i * 0.09, cx = i < 8 ? [415, 675, 1115, 1375][i % 4] : 1710
+      this.sfxOnce('w' + i, t > 0.6 + i * 0.09, (S) => S.tick(0.6))
+      this.sfxOnce('tl' + i, t > t0, (S) => { S.pop(1, P(cx)); S.glitch(0.06, 0.4) }); this.sfxOnce('lk' + i, t >= t0 + 0.3, (S) => S.tick())
+      this.sfxOnce('kd' + i, t >= t0 + 1.0, (S) => S.land(i < 5 ? 'bad' : 'neutral', P(cx))) }
+    for (let i = 0; i < 16; i++) this.sfxOnce('bar' + i, t > 1.4 + i * 0.05, (S) => S.tick(0.7))
+    this.sfxOnce('cap', t > 2.0, (S) => S.pop(0.7)) }
+  draw(t) { this.sounds(t);
     const g = this.g; g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, W, H)
     g.fillStyle = '#1b1b1b'; const off = (t * 9) % 40; for (let y = 0; y < H; y += 40) for (let x = -40; x < W; x += 40) g.fillRect(x + off, y, 2, 2)
     // wires from the hub to each tile, drawing out largest first, packets running out along them

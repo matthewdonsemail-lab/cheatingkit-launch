@@ -265,7 +265,7 @@ export class Act1Shot extends FlatShot {
     O.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xfafafa, transparent: true, opacity: 0.75, depthWrite: false })))
     O.visible = false; this.office = O; this.scene.add(O) }
   // the ctOS tag of the original trailer (0:46-0:50): a white box, letter-spaced small caps in black, a tail down to the thing
-  boxTag(x, y, label, u, hot) { if (u <= 0) return; const g = this.g; g.font = '600 15px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.letterSpacing = '3px'; const w = (g.measureText(label).width + 20) * Math.min(1, u * 1.6), bx = x + 6, by = y - 44
+  boxTag(x, y, label, u, hot) { this.sfxOnce('bt|' + String(label).split(' · ')[0], u > 0, (S) => S.pop(hot ? 1 : 0.7, (x - 960) / 1400)); if (u <= 0) return; const g = this.g; g.font = '600 15px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.letterSpacing = '3px'; const w = (g.measureText(label).width + 20) * Math.min(1, u * 1.6), bx = x + 6, by = y - 44
     g.strokeStyle = hot ? GREEN : PAPER; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(bx, by + 26); g.stroke(); g.fillStyle = hot ? GREEN : PAPER; g.fillRect(bx, by, w, 26); g.beginPath(); g.moveTo(bx, by + 26); g.lineTo(bx + 10, by + 26); g.lineTo(bx, by + 34); g.fill()
     if (u > 0.5) { g.fillStyle = INK; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(label.slice(0, Math.floor(seg(u, 0.5, 1) * label.length)), bx + 10, by + 14) } g.letterSpacing = '0px' }
   // the cuts: a big element passes the lens, motion-blurred, and the cut happens while it covers the frame; the frame
@@ -292,7 +292,7 @@ export class Act1Shot extends FlatShot {
   hudLayer(t, sec) { const g = this.g, CAP = { globe: 'In December 2026, a wave of cyber attacks hit Australian companies.', peel: 'At Woolworths alone, about 14 million customers.',
       line: 'Australia Post: about 5 million customers.', who: 'No attacker has been named.', field: 'The software people install can carry the keys with it.',
       card: "Canada's Cyber Centre: AI tools now do in minutes what took weeks.", secret: 'We found keys shipped inside desktop installers.', exposed: '238 secrets across 20 of 54 apps. We held them back.' }
-    const cap = (this.CAP || CAP)[sec]; if (cap) { g.font = '500 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(cap, 961, 971); g.fillStyle = PAPER; g.fillText(cap, 960, 969) }
+    const cap = window.__noCap ? null : (this.CAP || CAP)[sec]; if (cap) { g.font = '500 24px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillText(cap, 961, 971); g.fillStyle = PAPER; g.fillText(cap, 960, 969) }
     const bx = 1560, by = 54, cw = 46, ch = 58, L = ['c', 'K'], u = ex(seg(t, 0.3, 0.8)); if (u <= 0) return
     g.globalAlpha = u; L.forEach((c, i) => { g.fillStyle = GREEN; g.fillRect(bx + i * (cw + 3), by, cw, ch); g.font = '800 52px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.textAlign = 'center'; g.fillStyle = INK; g.fillText(c, bx + i * (cw + 3) + cw / 2, by + ch / 2 + 3) })
     g.fillStyle = PAPER; g.fillRect(bx, by + ch + 4, 2 * cw + 3, 5); g.fillStyle = 'rgba(250,250,250,0.55)'; for (let k = 0; k < 5; k++) g.fillRect(bx, by + ch + 14 + k * 7, 40 + hash(k, 3) * 50, 2)
@@ -360,7 +360,7 @@ export class Act1Shot extends FlatShot {
       for (let k = 0; k < tr.length; k += 3) { const [A, B, C] = [P[tr[k]], P[tr[k + 1]], P[tr[k + 2]]], h = hash(tr[k] * 31 + tr[k + 1], tr[k + 2]); if (h < 0.35) continue; const b0 = Math.max(h * 0.8, A[5], B[5], C[5]), on = seg(a, b0, b0 + 0.4); if (on <= 0) continue
         if (hash(k, Math.floor(t * 6)) < 0.5 && Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])) < 60000 && Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(C[0] - B[0], C[1] - B[1]), Math.hypot(A[0] - C[0], A[1] - C[1])) < 420) { g.fillStyle = `rgba(84,212,131,${0.05 + 0.05 * h})`; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.closePath(); g.fill() }
         g.strokeStyle = `rgba(250,250,250,${0.22 + 0.2 * h})`; g.lineWidth = 1; for (const [U, V] of [[A, B], [B, C], [C, A]]) { const e = ease(on); g.beginPath(); g.moveTo(U[0], U[1]); g.lineTo(U[0] + (V[0] - U[0]) * e, U[1] + (V[1] - U[1]) * e); g.stroke() } } }
-    P.forEach(([x, y, lab, hot, i, born]) => { const u = back(seg(a, born + 0.1 + hash(i, 7) * 0.5, born + 0.4 + hash(i, 7) * 0.5), 2.4); if (u <= 0) return; const s = (hot ? 22 : 14) * u
+    P.forEach(([x, y, lab, hot, i, born]) => { const u = back(seg(a, born + 0.1 + hash(i, 7) * 0.5, born + 0.4 + hash(i, 7) * 0.5), 2.4); this.sfxOnce('wb|' + i + '|' + t0, u > 0, (S) => S.pop(hot ? 0.9 : 0.5, (x - 960) / 1400)); if (u <= 0) return; const s = (hot ? 22 : 14) * u
       g.strokeStyle = hot ? GREEN : PAPER; g.lineWidth = hot ? 2 : 1.3; g.strokeRect(x - s / 2, y - s / 2, s, s); g.beginPath(); g.moveTo(x + s / 2, y - s / 2); g.lineTo(x + s / 2 + 22, y - s / 2 - 16); g.stroke()
       if (lab && u > 0.8) { this.text(lab, x + s / 2 + 26, y - s / 2 - 20, hot ? 20 : 15, hot ? GREEN : PAPER, 700) } }) }
   // kinetic type, after @Adityaa_fx's "You built it" (reference/adityaa_youbuiltit, stepped at 0.1 s): the first word hits on a
@@ -374,7 +374,9 @@ export class Act1Shot extends FlatShot {
     const lp = px * 0.3, items = words.map((w) => { if (w.card) return { card: w.card, w: this.tw(w.card[0], lp, 700) + lp * 0.56 }; g.font = F(700); return { s: w[0], acc: w[1], w: g.measureText(w[0]).width + px * 0.24 } })
     const gap = px * 0.26, total = items.reduce((acc, it) => acc + it.w, 0) + gap * (items.length - 1); let x = cx - total / 2
     const out = seg(t, t1 - 0.28, t1), sh = -0.32 * ease(out), dxOut = -900 * Math.pow(out, 2.2)
-    items.forEach((it, i) => { const ti = i * 0.13 + (i === 0 ? 0 : 0.05), u = seg(a, ti, ti + 0.4); if (u <= 0) { x += it.w + gap; return }
+    items.forEach((it, i) => { const ti = i * 0.13 + (i === 0 ? 0 : 0.05), u = seg(a, ti, ti + 0.4), km = this._kn || (this._kn = new Set()), kk = (it.s || it.card[0]) + '|' + t0
+      if (u <= 0) { km.delete(kk); x += it.w + gap; return } if (window.__sfxLive && window.__sfx && !km.has(kk)) { km.add(kk); i === 0 ? window.__sfx.impact(0.55) : window.__sfx.land(it.acc ? (/^(minutes|exposed|that\.?)$/i.test(it.s || '') ? 'bad' : 'good') : 'neutral') }
+      this.sfxOnce && this.sfxOnce('kx|' + t0, seg(t, t1 - 0.28, t1) > 0, (S) => S.whoosh(0.3, 0.6, -0.8, 0.6))
       g.save(); g.translate(dxOut, 0); g.transform(1, 0, sh, 1, -sh * cy, 0)
       if (it.card) { // a ctOS label in the line: white highlighter box, black mono type writing in, hatched box ahead of it
         this.labelBox(it.card[0], x, cy, lp, t0 + ti, t, 'left', 700, 38); if (a > ti + 0.4) this.text(it.card[1], x, cy + lp * 1.15, lp * 0.55, MUTED, 400) }
@@ -469,6 +471,25 @@ export class Act1Shot extends FlatShot {
     this.waveMesh.instanceMatrix.needsUpdate = true; if (this.waveMesh.instanceColor) this.waveMesh.instanceColor.needsUpdate = true
     this.web(peaks.slice(0, 8).map((p, k) => [p, ['MongoDB 30', 'Box 18', 'Gemini 11', 'CircleCI 5', 'GitHub 4', '', '', ''][k], k < 2]), t, S.exposed + 0.4)
     this.kinetic([['238'], ['secrets'], { card: ['20 of 54 apps', 'keys and names held back'] }, ['exposed', true]], 960, 280, 130, S.exposed + 0.4, S.end + 1, t) }
+  // act 1's own sound schedule per section (the section on screen only), for what's drawn straight onto the canvas
+  secSounds(sec, a, t) { const K = (k) => sec + '|' + k
+    if (sec === 'globe') { for (let k = 0; k < 6; k++) this.sfxOnce(K('trk' + k), a > 3.0 + k * 0.22, (S) => S.pop(0.8)); this.sfxOnce(K('n0'), a > 3.5, (S) => S.land('bad')); this.sfxOnce(K('n1'), a > 3.72, (S) => S.land('bad'))
+      ;[2.6, 3.1, 3.6, 4.1, 4.6, 5.1, 5.6].forEach((d, i) => { this.sfxOnce(K('p' + i), a > d, (S) => S.pop(0.9, i % 2 ? 0.5 : -0.5)); this.sfxOnce(K('pl' + i), a > d + 0.4, (S) => S.tick()) })
+      this.sfxOnce(K('date'), a > 4, (S) => S.pop(1)); if (a > 4 && a < 4.6) this.sfxCount(K('dt'), Math.floor(seg(a, 4.0, 4.55) * 13)); this.sfxOnce(K('dd'), a > 4.55, (S) => S.land('neutral'))
+      this.sfxOnce(K('tgt'), a > 5.5, (S) => S.pop(1)); this.sfxOnce(K('push'), a > 7.2, (S) => S.riser(1.2)) }
+    if (sec === 'peel') { if (a < 0.9) this.sfxCount(K('title'), Math.floor(seg(a, 0.2, 0.8) * 12)); this.sfxOnce(K('ul'), a > 0.2, (S) => S.whoosh(0.5, -0.8, 0.2, 0.5))
+      ;[0.1, 0.25, 0.4].forEach((d, k) => this.sfxOnce(K('hl' + k), a > d, (S) => S.whoosh(0.7, -0.9, 0.9, 0.35))); if (a > 0.3 && a < 1.8) this.sfxCount(K('cl'), Math.floor(a * 18))
+      this.sfxOnce(K('n0'), a > 0.8, (S) => S.land('bad')); this.sfxOnce(K('n1'), a > 0.95, (S) => S.land('bad')); [0.5, 0.9, 1.3, 1.7].forEach((d, i) => this.sfxOnce(K('p' + i), a > d, (S) => S.pop(0.9))) }
+    if (sec === 'line') [0.3, 0.7, 1.1].forEach((d, i) => this.sfxOnce(K('p' + i), a > d, (S) => S.pop(0.9)))
+    if (sec === 'who') { this.sfxOnce(K('fly'), a > 0.2, (S) => S.whoosh(1.4, 0, 0, 0.5)); this.sfxOnce(K('nan'), a > 1.98, (S) => S.land('bad')); this.sfxOnce(K('alb'), a > 1.4, (S) => S.pop(0.6)) }
+    if (sec === 'field') for (let i = 0; i < 7; i++) this.sfxOnce(K('p' + i), a > i * 0.09, (S) => S.pop(0.8))
+    if (sec === 'card') [0.1, 0.3, 0.5, 0.7, 0.9].forEach((d, i) => { this.sfxOnce(K('p' + i), a > d, (S) => S.pop(0.8)); this.sfxOnce(K('ln' + i), a > d + 0.6, (S) => S.tick()) })
+    if (sec === 'secret') { for (let k = 0; k < 10; k++) { const t0 = 0.5 + k * 0.14; this.sfxOnce(K('r' + k), a > t0, (S) => S.tick()); this.sfxOnce(K('rr' + k), a > t0 + 0.6, (S) => { S.pop(0.8); S.glitch(0.08, 0.5) }); this.sfxOnce(K('rd' + k), a > t0 + 1.4, (S) => S.land('bad')) }
+      ;[0.8, 1.05, 1.3].forEach((d, k) => { this.sfxOnce(K('tu' + k), a > d, (S) => S.pop(0.8, -0.6)); if (a > d && a < d + 1.6) this.sfxCount(K('tc' + k), Math.floor(a * 12)); this.sfxOnce(K('td' + k), a > d + 1.6, (S) => S.land('bad', -0.6)) })
+      for (let k = 0; k < 14; k++) this.sfxOnce(K('ro' + k), a > 0.3 + k * 0.08, (S) => S.tick(0.6)); if (a < 1.0) this.sfxCount(K('hd'), Math.floor(seg(a, 0.3, 0.9) * 20))
+      ;[1.0, 1.3, 1.6, 1.9].forEach((d, k) => this.sfxOnce(K('kb' + k), a > d, (S) => S.land('bad', 0.6))); this.sfxOnce(K('rule'), a > 1.0, (S) => S.whoosh(1.0, 0.6, 0.6, 0.3)) }
+    if (sec === 'exposed') { this.sfxOnce(K('wave'), a > 0, (S) => S.riser(0.7)); this.sfxOnce(K('hb'), a > 1.11, (S) => S.land('bad')) }
+    this.sfxOnce('end', t > this.dur - 0.6, (S) => S.glitch(0.4, 0.8)) }
   // a subclass can give its own sections: this.SEC = [[name, start], ...] (in order), this.dur, this.CAP
   secStart(sec) { return this.SEC ? this.SEC.find((x) => x[0] === sec)[1] : S[sec] }
   secAt(t) { if (this.SEC) { let n = this.SEC[0][0]; for (const [k, st] of this.SEC) if (t >= st) n = k; return n } return t < S.peel ? 'globe' : t < S.line ? 'peel' : t < S.who ? 'line' : t < S.field ? 'who' : t < S.card ? 'field' : t < S.secret ? 'card' : t < S.exposed ? 'secret' : 'exposed' }
@@ -490,7 +511,9 @@ export class Act1Shot extends FlatShot {
     renderer.setRenderTarget(this.prev.rt); renderer.render(this.scene, this.camera); renderer.setRenderTarget(null) }
   update(t) {
     const sec = this.secAt(t), st = this.secStart(sec); this.drawSec(sec, t)
+    if (!this.SEC) this.secSounds(sec, t - st, t)
     const since = t - st, tr = this.trAt(t), bump = tr ? 1 - Math.abs(t - tr.ct) / tr.hw : 0
+    if (window.__sfxLive && window.__sfx) { if (tr && this._trF !== tr.k) { window.__sfx.whoosh(0.5); window.__sfx.glitch(0.2, 0.7) } if (tr && t >= tr.ct && this._trI !== tr.k) { this._trI = tr.k; window.__sfx.impact(0.6) } this._trF = tr ? tr.k : -1 }   // its own section cuts: whoosh in, impact on the cut
     const f = this.focus
     return { focus: f ? f[0] : 10, range: f ? f[1] : 1e6, bokeh: f ? f[2] * 0.25 : 0, flare: 0, cutAge: since, cutIndex: 0, invert: 0, tear: 0, trType: tr ? 5 : 0, trP: tr ? tr.p : 0, trSide: tr && t >= tr.ct ? 1 : 0, trDir: tr ? tr.k % 4 : 0, grainUp: 0.3 * bump * bump, bloomUp: 1.6 * Math.pow(Math.max(0, bump), 3), final: false, expo: 0.9 * Math.pow(Math.max(0, bump), 4), block: clamp01((t - (this.dur - 0.6)) / 0.5) }
   }

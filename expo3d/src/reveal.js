@@ -19,12 +19,19 @@ const pics = {}
 function loadPic(name) { if (pics[name]) return Promise.resolve(); return new Promise((res) => { const i = new Image(); i.onload = () => { const L = []
   for (const s of [240, 120, 60, 30, 15, 8]) { const c = document.createElement('canvas'); c.width = Math.ceil(W / s); c.height = Math.ceil(H / s); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, c.width, c.height); L.push({ s, w: c.width, d: g.getImageData(0, 0, c.width, c.height).data }) }
   pics[name] = { img: i, L }; res() }; i.onerror = res; i.src = `/preview/${name}.jpg` }) }
+// a live picture (a canvas, e.g. the last frame of the shot before) as a reveal source, built the same way as a still
+export function setPic(name, src) { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(src, 0, 0, W, H); c.naturalWidth = W; c.naturalHeight = H; const L = []
+  for (const s of [240, 120, 60, 30, 15, 8]) { const k = document.createElement('canvas'); k.width = Math.ceil(W / s); k.height = Math.ceil(H / s); const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, k.width, k.height); L.push({ s, w: k.width, d: g.getImageData(0, 0, k.width, k.height).data }) }
+  pics[name] = { img: c, L } }
 export function loadReveal(who, from) { return Promise.all([loadPic(who), loadPic(from)]) }
 
 // one picture as a quadtree of bevelled tiles: depthAt(x, y) says how fine it may be there (6.4+ = the real picture);
 // lines = how strong the wireframe hairlines and green cells are
 function tiles(g, pic, depthAt, lines, t, z) { const { img, L } = pic
+  const sharp = L.length + 0.4, sx = img.naturalWidth / W, sy = img.naturalHeight / H
   const leaf = (x, y, s, k) => { const want = depthAt(x + s / 2, y + s / 2)
+    // a block that is sharp all over (centre and corners) is drawn in one copy instead of split to its smallest squares
+    if (want > sharp && depthAt(x, y) > sharp && depthAt(x + s, y) > sharp && depthAt(x, y + s) > sharp && depthAt(x + s, y + s) > sharp) { g.drawImage(img, x * sx, y * sy, s * sx, s * sy, x, y, s, s); return }
     if (k < L.length - 1 && want > k + 1) { const h = s / 2; leaf(x, y, h, k + 1); leaf(x + h, y, h, k + 1); leaf(x, y + h, h, k + 1); leaf(x + h, y + h, h, k + 1); return }
     if (want > L.length + 0.4) { g.drawImage(img, x / W * img.naturalWidth, y / H * img.naturalHeight, s / W * img.naturalWidth, s / H * img.naturalHeight, x, y, s, s); return }
     const fill = clamp01(want - k + 1.2)
@@ -39,7 +46,8 @@ function tiles(g, pic, depthAt, lines, t, z) { const { img, L } = pic
 export function drawReveal(g, who, t, from) { const P = PROFILES[who], A = pics[from], B = pics[who]; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#060606'; g.fillRect(0, 0, W, H); if (!A || !B) return
   const fx = P.face[0] * W, fy = P.face[1] * H, R = Math.hypot(W, H) * 0.62, rag = (x, y) => (hash(Math.floor(x / 60), Math.floor(y / 60)) - 0.5) * 0.9
   // the camera punches in towards the middle as it breaks up and eases back out as the new picture lands
-  const z = 1 + 0.35 * Math.sin(Math.PI * seg(t, 0.15, 1.55)); g.setTransform(z, 0, 0, z, fx - fx * z, fy - fy * z)
+  const z = 1 + 0.35 * Math.sin(Math.PI * seg(t, 0.15, 1.55)), k = ease(seg(t, MID - 0.2, MID + 0.2)), ox = W / 2 + (fx - W / 2) * k, oy = H / 2 + (fy - H / 2) * k   // centred while the old shot breaks up, onto the face as the talking head lands
+  g.setTransform(z, 0, 0, z, ox - ox * z, oy - oy * z)
   const lines = Math.max(0, 1 - Math.abs(t - MID) / 0.45)
   if (t < MID) { // out: the outgoing shot coarsens, its edges first, its middle last
     const u = ease(seg(t, 0.05, MID)); tiles(g, A, (x, y) => (1 - u) * 9 + 0.6 - Math.hypot(x - W / 2, (y - H / 2) * 1.15) / R * 3.5 * u + rag(x, y), lines, t, z)
@@ -58,9 +66,11 @@ export function drawWipe(g, from, to, t) { const A = pics[from], B = pics[to]; g
   const lines = (x) => Math.max(0, 1 - Math.abs(x - front) / band)
   // incoming, behind the front (left of it): sharp far behind, coarse right at the front
   g.save(); g.beginPath(); g.rect(0, 0, Math.max(0, front), H); g.clip()
-  tiles(g, B, (x, y) => (front - x) / band * 9 + rag(x, y) - 0.5, Math.max(0, 1 - seg(t, 0, WDUR) * 0.6) * 0.8, t, 1); g.restore()
+  tiles(g, B, (x, y) => (front - x) / band * 9 + rag(x, y) - 0.5, (1 - seg(t, 0.5 * WDUR, WDUR)) * 0.8, t, 1); g.restore()
   // outgoing, ahead of the front: sharp far ahead, coarsening as the front reaches it
   g.save(); g.beginPath(); g.rect(Math.max(0, front), 0, W, H); g.clip()
   tiles(g, A, (x, y) => (x - front) / band * 9 + rag(x, y) - 0.5, 0.8, t, 1); g.restore()
+  // the end: the last tiles and the hairlines clear into the sharp picture, so it never holds on the grid
+  const clear = ease(seg(t, 0.72 * WDUR, WDUR)); if (clear > 0) { g.globalAlpha = clear; g.drawImage(B.img, 0, 0, W, H); g.globalAlpha = 1 }
   // the front itself: a bright hairline
   g.fillStyle = 'rgba(250,250,250,0.9)'; g.fillRect(front - 1, 0, 2, H) }

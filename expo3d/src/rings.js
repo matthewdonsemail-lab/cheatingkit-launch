@@ -25,7 +25,15 @@ export class RingsShot extends OrbitShot {
       [5.6, { at: () => [1590, 850], rot: [-0.82, 0.36], dir: [-0.22, -0.05], d: 0.19 }],            // the CVE readout
       [6.8, { at: () => [CX, CY], rot: [-0.8, -0.36], dir: [0.18, -0.06], d: 0.66, wide: true }]]
     let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k][0]) i = k; return [S[i][1], t - S[i][0], i, (S[i + 1] ? S[i + 1][0] : this.dur) - S[i][0]] }
-  draw(t) {
+  // sound, mirroring the timeline below
+  sounds(t) { const E = (u) => { u = Math.min(1, Math.max(0, u)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 }, P = (x) => (x - 960) / 1400
+    this.sfxOnce('rip', t > 0.05, (S) => S.whoosh(1.0, -0.2, 0.2, 0.5)); this.sfxOnce('rul', t > 0.1, (S) => S.tick())
+    for (let i = 0; i < 54; i++) { const a = -Math.PI / 2 + i / 54 * Math.PI * 2, x = 900 + Math.cos(a) * 330; this.sfxOnce('tk' + i, t > 0.6 + i * 0.012, (S) => S.tick(0.6)); if (this.lit.has(i)) this.sfxOnce('lit' + i, t > 1.0 + i * 0.02, (S) => S.land('bad', P(x))) }
+    this.sfxOnce('tri', t > 0.8, (S) => S.riser(1.0)); this.sfxOnce('lock', t >= 1.8, (S) => { S.impact(0.6); S.pop(1) })
+    if (t > 1.8) this.sfxCount('ping', Math.floor(t * 1.2))
+    this.sfxOnce('rib', t > 1.6, (S) => S.whoosh(0.8, -0.7, 0.7, 0.7)); this.sfxOnce('cvb', t > 1.4, (S) => S.pop(0.9, P(1645)))
+    this.sfxCount('cve', Math.round(60 * E((t - 1.5) / 1.3))); this.sfxOnce('cvd', t >= 2.8, (S) => S.land('bad', P(1645))) }
+  draw(t) { this.sounds(t);
     const g = this.g; g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = '#0d0d0d'; g.fillRect(0, 0, W, H)
     // concentric rings ripple out from the middle, each its own dash and spin
     for (let k = 0; k < 30; k++) { const r = 46 + k * 17, u = seg(t, 0.05 + k * 0.025, 0.4 + k * 0.025); if (u <= 0) continue; const d = hash(k, 3)

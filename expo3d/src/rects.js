@@ -52,6 +52,8 @@ export class RectShot extends FlatShot {
     g.fillStyle = 'rgba(84,212,131,0.9)'; for (const [x, y, s] of xs) g.fillRect(x + 1, y + 1, s - 1, s - 1); g.globalAlpha = 1 }
   update(t) {
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0c0c0c'; g.fillRect(0, 0, W, H)
+    this.sfxOnce('rx1', t > 0.7, (S) => { S.glitch(0.4, 1); S.whoosh(0.5) }); this.sfxOnce('rx2', t > 2.9, (S) => S.glitch(0.6, 0.7)); this.sfxOnce('rx3', t > 3.6, (S) => S.impact(0.5)); this.sfxOnce('rx4', t > 6.0, (S) => { S.whoosh(0.8, 0.8, -0.8, 0.7); S.riser(0.6) })
+    if (window.__sfxLive && window.__sfx && Math.floor(t * 8) !== this._rq && t > 0.8) { this._rq = Math.floor(t * 8); if (Math.random() < 0.5) window.__sfx.pop(0.35, Math.random() - 0.5) }   // the field of rectangles flickering
     // camera: the measured drift (slow push, steady drift, a punch at the start)
     const z = 1 + 0.05 * (1 - Math.exp(-t / 0.25)) + 0.012 * t, dx = Math.sin(t * 0.37) * 8 - 18 * t, dy = -10 * t + Math.sin(t * 0.29) * 5
     g.setTransform(z, 0, 0, z, W / 2 * (1 - z) + dx + 60, H / 2 * (1 - z) + dy + 40)

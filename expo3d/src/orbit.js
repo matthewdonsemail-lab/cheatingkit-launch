@@ -99,6 +99,7 @@ export class OrbitShot extends FlatShot {
     const dist = this.D * c.d * (1 - 0.06 * (1 - Math.exp(-since / 0.2)) - 0.1 * u), dir = new THREE.Vector3(c.dir[0], c.dir[1], 1).normalize()
     this.camera.position.copy(tgt).addScaledVector(dir, dist).add(new THREE.Vector3(Math.sin(t * 0.37) * 3, Math.sin(t * 0.29) * 2, 0)); this.camera.lookAt(tgt)
     const hit = Math.max(0, 1 - since / 0.12)
+    if (window.__sfxLive && window.__sfx && (this._oc ?? 0) !== ci) { window.__sfx.whoosh(0.3, -0.4, 0.4, 0.6); window.__sfx.impact(0.45) } this._oc = ci
     return { focus: dist, range: c.wide ? 650 : 160, bokeh: c.wide ? 0.55 : 0.8, flare: hit * 0.4, cutAge: since, cutIndex: ci, invert: 0, tear: hit * 0.45, final: false, expo: 0, block: clamp01((t - (this.dur - 0.8)) / 0.7) }
   }
 }

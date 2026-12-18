@@ -29,7 +29,7 @@ const SHOT = {
   // the papers as Kinahan P01 does the headlines (listeningkit-templates, branch kinahan-true-crime, PRECOMPS.md P01):
   // real pages, match cuts on the key title words with a highlight bar, a new camera on every shot, drifting, 2-frame word
   // cuts between long drifting shots, rack focus on the word close-ups, an exposure flash on every cut, motion at 12 fps
-  papers: { dur: 5.6, hero: null, panels: [], SEC: [['paperCuts', 0]], CAP: { paperCuts: '' } },
+  papers: { dur: 27.7, hero: null, panels: [], SEC: [['paperCuts', 0]], CAP: { paperCuts: '' } },
   // the research: the four papers on the CheatingKit site, as their real arXiv pages held in 3D, then the close
   research: { dur: 14, hero: null, panels: [], SEC: [['xstest', 0], ['posix', 2.8], ['overref', 5.6], ['retrieval', 8.4], ['close', 11.2]],
     CAP: { xstest: 'XSTest: models turn down safe prompts that only look unsafe.', posix: 'POSIX: the wording and format of a prompt change what the model gives back.',
@@ -138,8 +138,10 @@ export class CkShot extends Act1Shot {
       const img = new Image(); img.onload = () => res(); img.onerror = res; img.src = `/papers/${id}_crop.png`
       this.pc[id] = { m, cv, tx, img, b: [b1, b2], wl: [loc(b1), loc(b2)], ww: [b1[2] * K, b2[2] * K], tl: loc(bt), tw: Math.min(bt[2], 1500) * K, first: null } }))))])
     // four shots, one per paper: a canted angle pushing in from the title onto the highlighted words (Kinahan P04's canted push)
-    const ids = ['xstest', 'posix', 'overrefusal', 'retrieval'], N = 42
-    this.shots = ids.map((id, i) => ({ id, fr: 'push', f0: i * N, n: N, t0: i * N / 30, t1: (i + 1) * N / 30, roll: (i % 2 ? -1 : 1) * 0.14, yaw: (i % 2 ? 1 : -1) * 0.12, pitch: 0.06 }))
+    // one paper per line of the script, each up for as long as its line takes to say (XSTest, POSIX, Beyond Over-Refusal, retrieval)
+    const ids = ['xstest', 'posix', 'overrefusal', 'retrieval'], D = [6.5, 6.9, 6.5, 7.8], T0 = D.map((_, i) => D.slice(0, i).reduce((x, y) => x + y, 0))
+    this.runsOn = true   // the push keeps creeping past the end rather than freezing
+    this.shots = ids.map((id, i) => ({ id, fr: 'push', f0: Math.round(T0[i] * 30), n: Math.round(D[i] * 30), t0: T0[i], t1: T0[i] + D[i], roll: (i % 2 ? -1 : 1) * 0.14, yaw: (i % 2 ? 1 : -1) * 0.12, pitch: 0.06 }))
     Object.values(this.pc).forEach((p) => { p.first = this.shots.find((s) => s.id === Object.keys(this.pc).find((k) => this.pc[k] === p)).t0 }) }
   paperCuts(t) { const sh = this.shots.find((s) => t < s.t1) || this.shots[this.shots.length - 1], P = this.pc[sh.id]; if (!P) return
     // redraw the page: its header, the real page, and the green highlight multiplied under both key words, sweeping on
@@ -151,7 +153,7 @@ export class CkShot extends Act1Shot {
     const K30 = 2 * Math.tan(15 * Math.PI / 180) * (W / H), u2 = 1 - Math.pow(1 - seg(t, sh.t0, sh.t1), 2.2)
     const mid = P.wl[0].clone().add(P.wl[1]).multiplyScalar(0.5), span = Math.abs(P.wl[1].x - P.wl[0].x) + (P.ww[0] + P.ww[1]) / 2
     const two = Math.abs(P.wl[1].y - P.wl[0].y) > 20 ? P.wl[0].clone() : mid, wSpan = Math.abs(P.wl[1].y - P.wl[0].y) > 20 ? P.ww[0] : span
-    const d0 = P.tw / (0.9 * K30), tgt = P.tl.clone().lerp(two, 0.35 * u2).add(P.m.position), d = d0 * (1 - 0.2 * u2)   // a gentle push: 20% closer, a third of the way to the words
+    const d0 = P.tw / (0.9 * K30), tgt = P.tl.clone().lerp(two, 0.35 * u2).add(P.m.position), d = d0 * (1 - 0.2 * u2) * (1 - 0.025 * Math.max(0, t - sh.t1))   // a gentle push: 20% closer, a third of the way to the words
     const off = new THREE.Vector3(0, 0, d).applyEuler(new THREE.Euler(sh.pitch, sh.yaw, 0, 'YXZ')); this.setCam(30, [tgt.x + off.x, tgt.y + off.y, tgt.z + off.z], [tgt.x, tgt.y, tgt.z], d, sh.roll)
     this.focus = null
     this.cutT = sh.t0 }
