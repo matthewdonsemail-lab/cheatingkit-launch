@@ -473,5 +473,825 @@
     "super worth the money."
    ]
   ]
+ },
+ "p2_0": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.1,
+    1.58,
+    "So we didn't get in, and honestly,"
+   ],
+   [
+    1.58,
+    2.38,
+    "it doesn't matter."
+   ],
+   [
+    2.38,
+    4.3,
+    "We're not the first people to get"
+   ],
+   [
+    4.3,
+    7.33,
+    "rejected, and we definitely won't be the last."
+   ]
+  ]
+ },
+ "p2_1": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.14,
+    2.26,
+    "The whole point was never to get"
+   ],
+   [
+    2.26,
+    2.42,
+    "funding."
+   ],
+   [
+    2.42,
+    3.76,
+    "The whole point is actually about building"
+   ],
+   [
+    3.76,
+    6.35,
+    "something that's actually worth building."
+   ]
+  ]
+ },
+ "p2_2": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.02,
+    1.64,
+    "So we built our own open-source tool"
+   ],
+   [
+    1.64,
+    2.74,
+    "called Log,"
+   ],
+   [
+    2.74,
+    4.48,
+    "and the whole time we were building"
+   ],
+   [
+    4.48,
+    6.78,
+    "it, the model we were working with,"
+   ],
+   [
+    6.78,
+    8.48,
+    "Claude Opus 5.5,"
+   ],
+   [
+    8.48,
+    12.31,
+    "kept saying no for no reason."
+   ]
+  ]
+ },
+ "p2_3": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.16,
+    1.34,
+    "It kept saying no so much that"
+   ],
+   [
+    1.34,
+    3.02,
+    "we're kind of the right people,"
+   ],
+   [
+    3.02,
+    4.92,
+    "and the only people who probably know"
+   ],
+   [
+    4.92,
+    6.14,
+    "about this problem to the extent that"
+   ],
+   [
+    6.14,
+    7.34,
+    "we do,"
+   ],
+   [
+    7.34,
+    9.38,
+    "because it was doing it for no"
+   ],
+   [
+    9.38,
+    10.27,
+    "reason."
+   ]
+  ]
+ },
+ "p2_4": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.01,
+    1.37,
+    "Every new session,"
+   ],
+   [
+    1.37,
+    3.53,
+    "the agent forgets what you were building."
+   ],
+   [
+    3.53,
+    5.37,
+    "The goal, your corrections,"
+   ],
+   [
+    5.37,
+    7.37,
+    "why you're allowed to do it."
+   ],
+   [
+    7.37,
+    10.66,
+    "Gone. So \"continue\" gets refused."
+   ]
+  ]
+ },
+ "p2_5": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.02,
+    1.22,
+    "We noticed something."
+   ],
+   [
+    1.22,
+    2.94,
+    "If you give the model back the"
+   ],
+   [
+    2.94,
+    4.34,
+    "context it lost,"
+   ],
+   [
+    4.34,
+    7.77,
+    "it does the work it was refusing."
+   ]
+  ]
+ },
+ "p2_6": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.2,
+    2.38,
+    "So we built a system that does"
+   ],
+   [
+    2.38,
+    4.86,
+    "that automatically. It reads your own history,"
+   ],
+   [
+    4.86,
+    7.82,
+    "finds the earlier goal and your corrections,"
+   ],
+   [
+    7.82,
+    11.9,
+    "and hands them back with your prompt."
+   ],
+   [
+    11.9,
+    14.05,
+    "Your words, unchanged."
+   ]
+  ]
+ },
+ "p2_7": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.15,
+    1.49,
+    "And to crunch all that history we"
+   ],
+   [
+    1.49,
+    4.07,
+    "run it through SubQ Savant under the"
+   ],
+   [
+    4.07,
+    4.57,
+    "hood."
+   ],
+   [
+    4.57,
+    6.43,
+    "It reads up to 4 million tokens"
+   ],
+   [
+    6.43,
+    7.57,
+    "in one go,"
+   ],
+   [
+    7.57,
+    9.61,
+    "so it sees your whole history at"
+   ],
+   [
+    9.61,
+    10.95,
+    "once instead of guessing from a few"
+   ],
+   [
+    10.95,
+    11.76,
+    "snippets."
+   ]
+  ]
+ },
+ "p2_8": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.05,
+    3.68,
+    "With the context back, the model can help."
+   ]
+  ]
+ },
+ "p2_9": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    -0.11,
+    2.23,
+    "Before anything gets sent,"
+   ],
+   [
+    2.23,
+    4.53,
+    "a local gate checks it's in scope."
+   ],
+   [
+    4.53,
+    5.91,
+    "If it isn't yours to test,"
+   ],
+   [
+    5.91,
+    7.42,
+    "it doesn't go."
+   ]
+  ]
+ },
+ "p2_10": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.02,
+    1.48,
+    "The gate and the search index run"
+   ],
+   [
+    1.48,
+    3.6,
+    "on two small models on your own"
+   ],
+   [
+    3.6,
+    5.21,
+    "machine. No GPU."
+   ]
+  ]
+ },
+ "p2_12": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.18,
+    2.28,
+    "And this isn't us guessing."
+   ],
+   [
+    2.28,
+    5.47,
+    "There's research on exactly this."
+   ]
+  ]
+ },
+ "p2_13": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.14,
+    1.42,
+    "XSTest measured it."
+   ],
+   [
+    1.42,
+    4.5,
+    "Models turn down safe prompts that only"
+   ],
+   [
+    4.5,
+    8.29,
+    "look unsafe. Every security question looks unsafe."
+   ]
+  ]
+ },
+ "p2_14": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.17,
+    2.83,
+    "POSIX showed that just the wording and"
+   ],
+   [
+    2.83,
+    4.49,
+    "format of a prompt change what the"
+   ],
+   [
+    4.49,
+    6.32,
+    "model gives you back."
+   ]
+  ]
+ },
+ "p2_15": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.18,
+    2.22,
+    "Beyond Over-Refusal looked at whole conversations."
+   ],
+   [
+    2.22,
+    5.12,
+    "What you said earlier changes whether a"
+   ],
+   [
+    5.12,
+    7.19,
+    "safe request gets refused."
+   ]
+  ]
+ },
+ "p2_16": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.16,
+    2.04,
+    "And retrieval that follows what you meant"
+   ],
+   [
+    2.04,
+    5.42,
+    "across the conversation, not just your last message."
+   ],
+   [
+    5.42,
+    8.33,
+    "That's how CheatingKit finds your earlier goal."
+   ]
+  ]
+ },
+ "p2_17": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.07,
+    2.31,
+    "Those papers measure the problem."
+   ],
+   [
+    2.31,
+    4.99,
+    "They don't test CheatingKit."
+   ],
+   [
+    4.99,
+    7.5,
+    "That's what we built it for."
+   ]
+  ]
+ },
+ "p2_18": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    -0.13,
+    2.09,
+    "We got good at reverse engineering."
+   ],
+   [
+    2.09,
+    3.73,
+    "Social media clients,"
+   ],
+   [
+    3.73,
+    6.15,
+    "then getting the agent to call those"
+   ],
+   [
+    6.15,
+    8.16,
+    "APIs like they were tools."
+   ]
+  ]
+ },
+ "p2_19": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.05,
+    1.97,
+    "We run an agency and everything we"
+   ],
+   [
+    1.97,
+    5.24,
+    "make is open source and free."
+   ]
+  ]
+ },
+ "p2_20": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.07,
+    1.95,
+    "We hit this problem every day."
+   ],
+   [
+    1.95,
+    4.46,
+    "So other people are hitting it too."
+   ]
+  ]
+ },
+ "p2_21": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.08,
+    1.96,
+    "So we turned the same system on"
+   ],
+   [
+    1.96,
+    2.86,
+    "real targets."
+   ],
+   [
+    2.86,
+    5.64,
+    "Including companies backed by the fund that"
+   ],
+   [
+    5.64,
+    7.81,
+    "rejected us."
+   ]
+  ]
+ },
+ "p2_22": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.01,
+    2.35,
+    "We reverse engineered the apps venture-backed companies"
+   ],
+   [
+    2.35,
+    7.16,
+    "actually ship. And the keys were inside."
+   ]
+  ]
+ },
+ "p2_23": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.17,
+    3.39,
+    "Across 54 apps we found 238 exposed"
+   ],
+   [
+    3.39,
+    5.8,
+    "secrets in 20 of them."
+   ]
+  ]
+ },
+ "p2_24": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.15,
+    4.56,
+    "Database keys, storage tokens, AI keys, CI tokens."
+   ]
+  ]
+ },
+ "p2_25": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.13,
+    1.95,
+    "We're showing you that we found them."
+   ],
+   [
+    1.95,
+    4.17,
+    "We're not showing you how,"
+   ],
+   [
+    4.17,
+    5.94,
+    "and we're not naming anyone."
+   ]
+  ]
+ },
+ "p2_26": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    -0.01,
+    1.89,
+    "That goes to the teams who can"
+   ],
+   [
+    1.89,
+    3.02,
+    "fix it."
+   ]
+  ]
+ },
+ "p2_27": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.14,
+    3.51,
+    "Good offence is often good defence."
+   ]
+  ]
+ },
+ "p2_28": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.26,
+    2.88,
+    "A model that says no stops you"
+   ],
+   [
+    2.88,
+    4.92,
+    "finding the real problems in your own"
+   ],
+   [
+    4.92,
+    5.91,
+    "systems."
+   ]
+  ]
+ },
+ "p2_29": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.13,
+    3.13,
+    "And the people cheating the system can"
+   ],
+   [
+    3.13,
+    4.93,
+    "already hurt you more than you can"
+   ],
+   [
+    4.93,
+    5.91,
+    "defend."
+   ],
+   [
+    5.91,
+    7.33,
+    "This lets you do the things the"
+   ],
+   [
+    7.33,
+    8.73,
+    "model says you can't."
+   ],
+   [
+    8.73,
+    9.98,
+    "For good."
+   ]
+  ]
+ },
+ "p2_30": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.15,
+    1.13,
+    "In December,"
+   ],
+   [
+    1.13,
+    4.83,
+    "a wave of attacks hit Australian companies."
+   ],
+   [
+    4.83,
+    7.45,
+    "Woolworths, about 14 million customers."
+   ],
+   [
+    7.45,
+    9.4,
+    "Australia Post, about 5 million."
+   ]
+  ]
+ },
+ "p2_31": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.37,
+    3.47,
+    "Australia's own intelligence agency said attackers are"
+   ],
+   [
+    3.47,
+    7.55,
+    "using AI to get in within minutes."
+   ],
+   [
+    7.55,
+    10.95,
+    "Canada's Cyber Centre said the same:"
+   ],
+   [
+    10.95,
+    12.81,
+    "what used to take weeks now takes"
+   ],
+   [
+    12.81,
+    13.64,
+    "minutes."
+   ]
+  ]
+ },
+ "p2_32": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    -0.15,
+    1.61,
+    "I work for the government here in"
+   ],
+   [
+    1.61,
+    4.66,
+    "Canada. I see it on the front line."
+   ]
+  ]
+ },
+ "p2_33": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.32,
+    2.34,
+    "Systems that used to be unbreakable are"
+   ],
+   [
+    2.34,
+    6.65,
+    "becoming breakable, because more people have these models."
+   ]
+  ]
+ },
+ "p2_34": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.13,
+    1.55,
+    "We're not a SaaS."
+   ],
+   [
+    1.55,
+    3.21,
+    "We're a boutique service,"
+   ],
+   [
+    3.21,
+    5.09,
+    "and we work with venture-backed companies,"
+   ],
+   [
+    5.09,
+    7.94,
+    "because they're who's getting targeted."
+   ]
+  ]
+ },
+ "p2_35": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.12,
+    1.66,
+    "You get a report confirmed on your"
+   ],
+   [
+    1.66,
+    3.48,
+    "own product, most serious first,"
+   ],
+   [
+    3.48,
+    6.01,
+    "with how to fix each one."
+   ]
+  ]
+ },
+ "p2_36": {
+  "who": "Mandeep",
+  "chunks": [
+   [
+    0.0,
+    2.38,
+    "And we open-source the framework that makes"
+   ],
+   [
+    2.38,
+    5.13,
+    "the frontier model stop saying no."
+   ]
+  ]
+ },
+ "p2_37": {
+  "who": "Matt",
+  "chunks": [
+   [
+    -0.05,
+    3.27,
+    "It's cheating. The same cheats used against you,"
+   ],
+   [
+    3.27,
+    5.94,
+    "turned around to defend you."
+   ]
+  ]
+ },
+ "p2_38": {
+  "who": "Matt",
+  "chunks": [
+   [
+    0.14,
+    2.72,
+    "You've already paid the $200."
+   ],
+   [
+    2.72,
+    4.55,
+    "Now get the work out of it."
+   ]
+  ]
  }
 }

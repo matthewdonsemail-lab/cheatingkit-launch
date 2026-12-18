@@ -8,6 +8,7 @@
 // - act1.js glitchTitle: type assembling from pixel blocks, jittering in sideways and flickering
 import * as THREE from 'three'
 import { post } from './p2post.js'
+import { TK, tkPre, PROXY } from './takes.js'
 const W = 1920, H = 1080, INK = '#0c0c0c', PAPER = '#fafafa', GREEN = '#54d483', MUTED = '#8c8c8c', BG = '#121212'
 const F = (w, px) => `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`
 const clamp01 = (u) => Math.max(0, Math.min(1, u)), seg = (t, a, b) => clamp01((t - a) / (b - a))
@@ -370,8 +371,12 @@ function wipeUp(g, A, B, t) { const band = 380, front = H + band - (H + band * 2
   g.save(); g.beginPath(); g.roundRect(0, 0, W, Math.max(0, front), 0.01); g.clip(); tiles(g, A, (x, y) => (front - y) / band * 9 + rag(x, y) - 0.5, 0.8, t, 1); g.restore()
   const clear = ease(seg(t, 0.72 * T.WDUR, T.WDUR)); if (clear > 0) { g.globalAlpha = clear; g.drawImage(B.img, 0, 0, W, H); g.globalAlpha = 1 }
   if (front > 0 && front < H) { g.fillStyle = 'rgba(250,250,250,0.9)'; fr(g, 0, front - 1, W, 2) } }
-// Part 2's first picture: Matt (its still, public/preview/matt.jpg), cover-fit to the frame, as tiles
-function loadMatt() { const i = new Image(); i.onload = () => { const c = mk(), x = c.getContext('2d'), k = Math.max(W / i.naturalWidth, H / i.naturalHeight); x.drawImage(i, (W - i.naturalWidth * k) / 2, (H - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); const P2 = pic(c); S.wB = { img: P2.img, L: P2.L.slice(0, 5) } }; i.src = '/preview/matt.jpg' }   // down to 15 px tiles (8 px ones are too many to draw each frame)
+// Part 2's first picture: the first frame of its first take (Matt on camera, takes.js p2_0), cover-fit, as tiles
+function loadMatt() { const e = TK.p2_0, v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + PROXY(e[0])
+  v.addEventListener('loadeddata', () => { v.currentTime = e[1] - tkPre('p2_0') }, { once: true })
+  v.addEventListener('seeked', () => { const c = mk(), x = c.getContext('2d'), w = v.videoWidth, h = v.videoHeight, k = Math.max(W / w, H / h), fx = 0.5, fy = 0.45
+    const sx = Math.max(0, Math.min(w * k - W, fx * w * k - W / 2)), sy = Math.max(0, Math.min(h * k - H, fy * h * k - H / 2)); x.drawImage(v, -sx, -sy, w * k, h * k)
+    const P2 = pic(c); S.wB = { img: P2.img, L: P2.L.slice(0, 5) } }, { once: true }) }
 export const TITLE_CUTS = CUTS.map((c) => [c[0], c[8]])
 // the title's sounds, all Part 2's own (src/sfx.js recipes, rendered by synth.js), each on the event it belongs to:
 // [time in the title, recipe, gain, pan]

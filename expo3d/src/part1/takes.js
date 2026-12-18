@@ -22,6 +22,26 @@ export const TK = {
   mClaude: [M('14_38_44'), 142.08, 142.86], mdClaude: [D('17_23_38_43'), 140.99, 142.01], mClaudeC: [M('14_41_33'), 55.37, 56.37], mdClaudeC: [D('17_23_42_06'), 22.82, 23.42],
   mFuck: [M('14_46_00'), 92.57, 94.57], mdWorth: [D('17_23_48_10'), 6.29, 11.77],
 }
+// Part 2's lines (the script, public/storyboard.json; the line number is the key), found in the same recordings as Part 1:
+// Matt's 14_53_38, Mandeep's 18_00_04_17 (on camera) and 18_00_05_26 (voice-over). Word times from AssemblyAI (log transcribe,
+// 19 Dec); the take is the best match to the script, the latest when two are as good. Lines 0-3 are one continuous take
+// (ad-libs kept). Not recorded: 11 "That's CheatingKit."
+export const P2 = {
+  p2_0: [M('14_53_38'), 265.75, 272.15], p2_1: [M('14_53_38'), 272.65, 278.15], p2_2: [M('14_53_38'), 278.57, 289.75],
+  p2_3: [M('14_53_38'), 290.41, 299.55], p2_4: [M('14_53_38'), 451.66, 462.40], p2_5: [M('14_53_38'), 463.43, 470.38],
+  p2_6: [M('14_53_38'), 470.79, 484.72], p2_7: [M('14_53_38'), 488.24, 500.06], p2_8: [M('14_53_38'), 505.86, 508.28],
+  p2_9: [D('18_00_05_26'), 1.34, 7.79], p2_10: [M('14_53_38'), 518.35, 523.62], p2_12: [M('14_53_38'), 134.35, 138.90],
+  p2_13: [D('18_00_05_26'), 9.61, 17.25], p2_14: [M('14_53_38'), 529.60, 534.90], p2_15: [D('18_00_05_26'), 20.09, 26.73],
+  p2_16: [M('14_53_38'), 535.09, 543.71], p2_17: [M('14_53_38'), 318.94, 324.98], p2_18: [D('18_00_04_17'), 1.36, 8.97],
+  p2_19: [M('14_53_38'), 550.31, 554.57], p2_20: [D('18_00_04_17'), 9.90, 13.79], p2_21: [M('14_53_38'), 555.14, 562.16],
+  p2_22: [D('18_00_05_26'), 28.62, 35.18], p2_23: [D('18_00_05_26'), 36.72, 41.61], p2_24: [D('18_00_05_26'), 50.36, 54.36],
+  p2_25: [D('18_00_05_26'), 55.80, 61.10], p2_26: [D('18_00_04_17'), 16.02, 18.13], p2_27: [D('18_00_04_17'), 19.37, 22.34],
+  p2_28: [D('18_00_05_26'), 62.61, 68.05], p2_29: [D('18_00_04_17'), 33.57, 42.95], p2_30: [M('14_53_38'), 567.16, 576.26],
+  p2_31: [D('18_00_05_26'), 70.16, 83.34], p2_32: [D('18_00_04_17'), 44.73, 48.66], p2_33: [D('18_00_04_17'), 49.82, 56.11],
+  p2_34: [M('14_53_38'), 427.28, 433.85], p2_35: [M('14_53_38'), 603.90, 609.81], p2_36: [D('18_00_04_17'), 57.84, 62.27],
+  p2_37: [M('14_53_38'), 436.82, 441.71], p2_38: [M('14_53_38'), 442.29, 446.34],
+}
+Object.assign(TK, P2)   // one table: the line cutter (tools/part1_audio.mjs) and the captions take them like any other line
 // the two recordings, lined up by the clap at the start of each take (Matt's 14_35_06 at 17.173 s, Mandeep's 23_35_12 at
 // 11.685 s, both seen on camera): Mandeep's time + SYNC = Matt's time. Matt's file starts its sound 0.553 s into the
 // picture; ffmpeg and the browser both keep that, so the times here are already in picture time.

@@ -19,9 +19,10 @@ import * as reject from './scenes/reject.js'
 import * as reveal from './scenes/reveal.js'
 import * as later from './scenes/later.js'
 import * as finale from './scenes/finale.js'
+import * as part2 from './scenes/part2.js'
 
 // ported scenes, by the comp name they build
-const PORTED = { 'YC · master': invite, 'DESKTOP · master': desktop, 'INTERVIEW · master': interview, 'BUYING · master': buying, 'CLAUDE CODE · master': claudecode, 'FACES · master': faces, 'DMS 1 · master': dms1, 'DMS 2 · master': dms2, 'DMS 3 · master': dms3, 'LOG SEARCH · master': logsearch, 'REJECT · master': reject, 'REVEAL · master': reveal, 'LATER · master': later, 'FINALE · master': finale }
+const PORTED = { 'PART 2 · master': part2, 'YC · master': invite, 'DESKTOP · master': desktop, 'INTERVIEW · master': interview, 'BUYING · master': buying, 'CLAUDE CODE · master': claudecode, 'FACES · master': faces, 'DMS 1 · master': dms1, 'DMS 2 · master': dms2, 'DMS 3 · master': dms3, 'LOG SEARCH · master': logsearch, 'REJECT · master': reject, 'REVEAL · master': reveal, 'LATER · master': later, 'FINALE · master': finale }
 
 const slug = (n) => n.replace(/ · master$/, '').replace(/ /g, '_').toLowerCase()
 function standIn(name) {
@@ -37,6 +38,8 @@ export const PIECES = TIMELINE.pieces.slice().sort((a, b) => a.inPoint - b.inPoi
 { const r = PIECES.findIndex((p) => p.label === '7. the rejection'); if (r >= 0) PIECES.splice(r, 0, { label: '7. three weeks later', comp: 'LATER · master', from: 0, to: 0 })
   const v = PIECES.findIndex((p) => p.label === '8. the reveal'); if (v >= 0) PIECES.splice(v, 1)
   PIECES.push({ label: '8. we raised $0', comp: 'FINALE · master', from: 0, to: 0 }) }   // the new end: the cards, the coda, the title
+// Part 2 follows on the same timeline (scenes/part2.js), one piece per step of its script, so the tag and the arrows step through it too
+part2.STEPS.forEach((st, i) => PIECES.push({ label: `P2 ${i + 1}. ${st.kind === 'cam' ? st.who + ' on camera' : st.kind === 'title' ? 'title' : 'shot ' + st.shot} · ${st.sec.split(' ')[0]}`, comp: 'PART 2 · master', from: st.at, to: st.at + st.dur + 0.25 }))
 export const SCENES = [...new Set(PIECES.map((p) => p.comp))]
 
 // how pieces join. The purchase cuts in on Mandeep's "We just got the $200 Claude Code subscription" (his line carries on
@@ -82,7 +85,7 @@ export async function buildProject() {
   // the master: each piece starts where the last ended, except a piece with `over`, which cuts in that many seconds into the
   // piece before it and plays on top while that one's sound carries on underneath (an L-cut). `stretch` < 100 plays faster.
   let t = 0, prev = null
-  for (const p of PIECES) { const o = EDIT[p.label] || {}; p.stretch = o.stretch || 100; if (o.from) p.from = o.from(built); if (o.to) p.to = o.to(built); else if (PORTED[p.comp] && p.from === 0) p.to = built[p.comp].duration   // a rebuilt scene played whole runs to its own length
+  for (const p of PIECES) { const o = EDIT[p.label] || {}; p.stretch = o.stretch || 100; if (o.from) p.from = o.from(built); if (o.to) p.to = o.to(built); else if (PORTED[p.comp] && p.from === 0 && !p.to) p.to = built[p.comp].duration   // a rebuilt scene played whole runs to its own length
     p.jcut = o.jcut || 0; p.at = o.over != null && prev ? prev.at + ((o.over(built) - prev.from) * prev.stretch) / 100 : t - p.jcut; p.len = ((Math.min(p.to, built[p.comp].duration) - p.from) * p.stretch) / 100; t = p.at + p.len; prev = p }
   const end = Math.max(...PIECES.map((p) => p.at + p.len)), M = comp('PART 1', 1920, 1080, end, [0, 0, 0])
   // later pieces sit on top, so a piece that cuts in covers the one under it

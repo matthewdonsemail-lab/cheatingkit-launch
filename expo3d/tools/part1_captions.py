@@ -23,6 +23,15 @@ SAID = {   # key: (who, text). Lines marked ? are a best guess where the recordi
  'mPaid': (M, 'I paid 200 quid for it! So it remains my money.'), 'mClaude': (M, 'CLAUDE!'), 'mdClaude': (D, 'CLAUDE!'), 'mClaudeC': (M, 'CLAUDE!'), 'mdClaudeC': (D, 'CLAUDE!'),
  'mFuck': (M, "Fuck 'em. Fuck 'em. I don't give a fuck, me."),   # ?
  'mdWorth': (D, "Everyone says it's like... super worth the money.")}
+# Part 2's lines (p2_<n>, the line number in public/storyboard.json): the script's words, or what was said where the take differs
+SB = json.load(open(os.path.join(HERE, '..', 'public', 'storyboard.json'), encoding='utf-8'))
+P2SAID = {0: "So we didn't get in, and honestly, it doesn't matter. We're not the first people to get rejected, and we definitely won't be the last.",
+  1: "The whole point was never to get funding. The whole point is actually about building something that's actually worth building.",
+  2: "So we built our own open-source tool called Log, and the whole time we were building it, the model we were working with, Claude Opus 5.5, kept saying no for no reason.",
+  3: "It kept saying no so much that we're kind of the right people, and the only people who probably know about this problem to the extent that we do, because it was doing it for no reason.",
+  27: 'Good offence is often good defence.'}
+for n, l in enumerate(SB):
+  if l['who'] in (M, D): SAID['p2_%d' % n] = (l['who'], P2SAID.get(n, l['text']))
 src = open(os.path.join(HERE, '..', 'src', 'part1', 'takes.js'), encoding='utf-8').read()
 TK = {k: (('footage/rec/matt/WIN_20261218_' if fn == 'M' else 'footage/rec/mandeep/MD_WIN_202612') + f + '_Pro', float(a), float(b)) for k, fn, f, a, b in re.findall(r"(\w+): \[(M|D)\('([\d_]+)'\), ([\d.]+), ([\d.]+)\]", src)}
 ROOM = {k: (float(a), float(b)) for k, a, b in re.findall(r'(\w+): \[([\d.]+), ([\d.]+)\]', src.split('export const ROOM')[1].split('}')[0])}
