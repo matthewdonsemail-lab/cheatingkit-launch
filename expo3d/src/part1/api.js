@@ -153,10 +153,14 @@ export function tkVox(M, name, lines) {
   const V = M.addSource(c, 'VOX · ' + name + ' (sound)'); V.isVox = true; V.moveToEnd(); return V }
 // a sound effect (public/part1/sfx/<name>.m4a) at comp time `at`, `len` long, read from `from` s into its file.
 // Effects don't push the music down and never get subtitles.
-export const SFX = { notify: 1.0, click: 0.32, ring: 9.0, typing: 30.0, pop: 0.25, whoosh: 0.45, discord: 0.4, beep: 0.9, claude_refusal: 4.2, refusal_1: 1.43, refusal_2: 2.15, refusal_3: 1.37, refusal_4: 3.4, riser: 3.72, bassdrop: 3.85, impact: 4.8, discord_ring: 5.49, threeweeks: 5.2, tick: 0.14, roomtone: 59, wh_1: 2.1, wh_2: 3.4, wh_3: 0.255, wh_4: 1.87, wh_5: 0.853, wh_6: 0.442, wh_7: 0.431, wh_8: 0.38, wh_9: 0.381, wh_10: 0.561, wh_11: 0.675, mouse_slide: 1.65, chair_a: 1.1, chair_b: 1.0, desk_hit: 1.1, beethoven_crazy: 14, ...Object.fromEntries([...Array(20)].flatMap((_, i) => [['hit_' + (i + 1), 1.3], ['hitL_' + (i + 1), 4.0]])) }   // claude_refusal: 2.95 s, room for it in shot 5's 1.4x comp time   // file lengths
+export const SFX = { notify: 1.0, click: 0.32, ring: 9.0, typing: 30.0, pop: 0.25, whoosh: 0.45, discord: 0.4, beep: 0.9, claude_refusal: 4.2, refusal_1: 1.43, refusal_2: 2.15, refusal_3: 1.37, refusal_4: 3.4, riser: 3.72, bassdrop: 3.85, impact: 4.8, discord_ring: 5.49, threeweeks: 5.2, tick: 0.14, roomtone: 59, wh_1: 2.1, wh_2: 3.4, wh_3: 0.255, wh_4: 1.87, wh_5: 0.853, wh_6: 0.442, wh_7: 0.431, wh_8: 0.38, wh_9: 0.381, wh_10: 0.561, wh_11: 0.675, mouse_slide: 1.65, chair_a: 1.1, chair_b: 1.0, desk_hit: 1.1, beethoven_crazy: 14, glitch_a: 1.15, glitch_b: 0.55, glitch_c: 1.05, lockon: 0.9, ...Object.fromEntries([...Array(20)].flatMap((_, i) => [['hit_' + (i + 1), 1.3], ['hitL_' + (i + 1), 4.0]])) }   // claude_refusal: 2.95 s, room for it in shot 5's 1.4x comp time   // file lengths
 // o: { pan: -1 left .. 1 right, panTo: where it pans to by its end, rate: faster and higher (2 = an octave up, half as long) }
+import { synthLen } from './synth.js'
 export function sfx(c, name, at, len, from = 0, gain = 1, o = {}) {
   const r = o.rate || 1, L = c.add('sound', 'sfx ' + name, { src: { url: '/part1/sfx/' + name + '.m4a', name }, sfx: true, gain, pan: o.pan || 0, panTo: o.panTo ?? null, rate: r }); L.startTime = at - from; L.inPoint = at; L.outPoint = at + Math.min(len, (SFX[name] - from) / r); return L }
+// one of Part 2's synthesized sound effects (synth.js: 'pop', 'land:good', 'whoosh:1.2', 'wipe:squares'...), rendered offline
+export function synthSfx(c, recipe, at, gain = 1, o = {}) { const url = 'synth:' + recipe, L = c.add('sound', 'synth ' + recipe, { src: { url, name: recipe }, sfx: true, gain, pan: o.pan || 0, panTo: null, rate: 1 })
+  L.startTime = at; L.inPoint = at; L.outPoint = at + synthLen(url); return L }
 // typing for `len` seconds from `at`, from a different stretch of the recording each time so it never repeats audibly
 let typeSeed = 0
 export function typing(c, at, len, gain = 0.7) { const from = (typeSeed++ * 6.37) % Math.max(0.1, SFX.typing - len - 0.5); return sfx(c, 'typing', at, len, from, gain) }

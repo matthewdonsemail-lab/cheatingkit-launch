@@ -2,7 +2,9 @@
 // "WE RAISED $0 FROM Y COMBINATOR", "WE DONT REALLY CARE", "WE MADE A NEW OPENSOURCE TOOL". On the last word the craziest
 // part of the 5th Symphony crashes in (the coda, public/part1/sfx/beethoven_crazy: full for 5 s, then a low-pass sweeping it
 // down to a muffle over 6 s); as it goes under, the title: "INTRODUCING" / "CHEATINGKIT" / "BY THE CREATORS OF LISTENINGKIT".
-import { G, comp, rect, text, textWidth, sfx } from '../api.js'
+import { G, comp, rect, text, textWidth, sfx, synthSfx } from '../api.js'
+import { drawTitle, initTitle, titleSounds, T as TT } from '../p2title.js'
+import { Stage } from '../three_stage.js'
 export const ASSETS = []
 const PAPER = [0.98, 0.98, 0.98], GREEN = [0.329, 0.831, 0.514], IMP = 'Impact'
 const ex = (u) => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * Math.max(0, u)))
@@ -32,18 +34,17 @@ export function build() {
   const CRASH = 0.05, LASTW = hits[hits.length - 1][0], c3 = M.layers.find((l) => l.name === 'card 3'), TITLE = Math.max(LASTW + 0.9, CRASH + 7.0)
   c3.outPoint = TITLE; c3.scale.expression = (tt) => { const s = 100 + 6 * Math.max(0, (tt - LASTW) / (TITLE - LASTW)); return [s, s] }
   c3.position.expression = (tt) => { const d = tt - LASTW, a = d > 0 ? 9 + 6 * Math.sin(d * 7.3) : 0; return [960 + a * Math.sin(d * 61), 540 + a * Math.cos(d * 53)] }
-  // the title, as the music goes under: INTRODUCING, then CHEATINGKIT (big, in the site's green), then the credit
-  const TL = comp('finale title', 1920, 1080, 8), parts = [['INTRODUCING', 150, 330, 0.0], ['CHEATINGKIT', 300, 620, 0.55], ['BY THE CREATORS OF LISTENINGKIT', 86, 790, 1.25]]
-  parts.forEach(([s, sz, y, at]) => { const L = text(TL, s, s, 960, y, sz, s === 'CHEATINGKIT' ? GREEN : PAPER, IMP, 'c'); L.anchor.setValue([0, -sz * 0.36]); L.position.setValue([960, y - sz * 0.36])
-    L.scale.expression = (tt) => { const d = tt - at, u = (d + 0.1) / 0.1, k = u < 1 ? 170 - 70 * ex(u) : 100 + 4 * Math.exp(-d * 9) * Math.cos(d * 40) + 0.6 * d; return [k, k] }
-    L.opacity.expression = (tt) => (tt >= at - 0.1 ? 100 : 0) })
-  const tl = M.addSource(TL, 'title'); tl.startTime = TITLE; tl.inPoint = TITLE; tl.outPoint = TITLE + 6.5
-  M.duration = TITLE + 6.5
+  // the title, as the music goes under, in Part 2's own look (p2title.js): the backdrop resolves in as wireframe tiles, the
+  // slab words land (Kit in green), the hero-mark trackers lock on, the credit types in its label box, the site assembles from
+  // glitching pixel blocks; at the end the card breaks back up into tiles, to black
+  initTitle(comp, Stage); const TD = TT.DUR, tl = M.add('draw', 'title'); tl.draw = drawTitle; tl.startTime = TITLE; tl.inPoint = TITLE; tl.outPoint = TITLE + TD
+  M.duration = TITLE + TD
   // sound: a real hit per word (a trailer boom pack, footage/sfx/hits: 20 booms, short cuts), a different one each time; each
   // card's last word gets a long boom; the coda from the first frame; a hit per title line, the long one on CHEATINGKIT
   let hn = 0; hits.forEach(([at, g, pan]) => { hn++; const last = g > 0.8; sfx(M, (last ? 'hitL_' : 'hit_') + (((hn * 7) % 20) + 1), at, last ? 3.0 : 0.9, 0, last ? 0.95 : 0.7, { pan }) })
   sfx(M, 'beethoven_crazy', CRASH, 14, 0, 1.0); sfx(M, 'bassdrop', CRASH, 3.85, 0, 0.7)
-  parts.forEach(([, , , at], i) => sfx(M, i === 1 ? 'hitL_3' : 'hit_' + (i === 0 ? 11 : 17), TITLE + at, i === 1 ? 4.0 : 1.2, 0, i === 1 ? 1.0 : 0.75))
+  // the title's sounds: Part 2's own sound effects (src/sfx.js, rendered by synth.js), from the list the title keeps with its visuals
+  titleSounds().forEach(([at, r, gn, pan]) => synthSfx(M, r, TITLE + at, gn, { pan }))
   M.markers = [[0, 'we raised $0 (the coda crashes in)'], [CRASH + 5, 'the music goes under'], [TITLE, 'introducing cheatingkit']]
   return M
 }

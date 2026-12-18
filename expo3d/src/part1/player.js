@@ -19,7 +19,8 @@ await Promise.all(FONTS.map(async ([n, f]) => { const ff = new FontFace(n, `url(
 let P; try { P = await buildProject() } catch (e) { $('#err').textContent = e.stack; throw e }
 const M = P.master, media = new Media(() => { if (!playing) draw() }), R = new Renderer(media)
 const audio = new AudioContext(), buffers = new Map(); let voices = [], playing = false, t = 0, t0 = 0, a0 = 0
-const buf = (url) => { if (!buffers.has(url)) buffers.set(url, fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
+import { renderSynth } from './synth.js'   // Part 2's synthesized sound effects
+const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('synth:') ? renderSynth(url).catch(() => null) : fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
 // the clock: the audio clock once sound is on, the page clock before
 const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
 let unlocked = false, GEN = 0   // GEN: which start() the scheduled sounds belong to

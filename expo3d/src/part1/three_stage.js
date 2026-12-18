@@ -33,7 +33,7 @@ export class Stage {
       return { p, ct, mesh, grp, w, h } })
   }
   aim(c) { const ry = (c[3] * Math.PI) / 180, rx = (c[4] * Math.PI) / 180, d = c[2]
-    this.camera.position.copy(toThree(c[0] + d * Math.sin(ry) * Math.cos(rx), c[1] + d * Math.sin(rx), -d * Math.cos(ry) * Math.cos(rx))); this.camera.up.set(0, 1, 0); this.camera.lookAt(toThree(c[0], c[1], 0)) }
+    this.camera.position.copy(toThree(c[0] + d * Math.sin(ry) * Math.cos(rx), c[1] + d * Math.sin(rx), -d * Math.cos(ry) * Math.cos(rx))); this.camera.up.set(0, 1, 0); this.camera.lookAt(toThree(c[0], c[1], 0)); if (c[5]) this.camera.rotateZ((c[5] * Math.PI) / 180) }   // c[5]: roll (cant), deg
   render(R, t, W, H) {
     if (!this.scene) this.build()
     const c = this.cam(t); this.aim(c)

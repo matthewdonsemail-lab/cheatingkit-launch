@@ -134,6 +134,7 @@ export class Renderer {
         const d = l.text, str = d.str.at(t); ctx.font = `${d.size}px "${d.font}"`; ctx.fillStyle = css(d.color); ctx.textAlign = d.just === 'c' ? 'center' : d.just === 'r' ? 'right' : 'left'; ctx.textBaseline = 'alphabetic'
         if (d.tracking) ctx.letterSpacing = d.tracking + 'px'; if (d.hscale && d.hscale !== 1) ctx.scale(d.hscale, 1); ctx.fillText(str, 0, 0); break }
       case 'image': ctx.drawImage(l.src.el, 0, 0, l.src.width, l.src.height); break
+      case 'draw': l.draw(ctx, lt, this); break   // drawn by a function of the layer's own time (p2title.js)
       case 'video': { const el = this.media && this.media.frame(l, lt, rate); if (el && el.readyState >= 2) ctx.drawImage(el, 0, 0, l.src.width, l.src.height); break }
       case 'stage': { const cv = l.stage.render(this, lt, 1920, 1080); ctx.drawImage(cv, 0, 0, l.comp.width, l.comp.height); break }   // a Three.js 3D stage
       case 'comp': {
