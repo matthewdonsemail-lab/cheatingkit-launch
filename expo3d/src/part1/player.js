@@ -152,11 +152,13 @@ async function start(from) {
 const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSIC_DOWN = 0.14, DUCK = 0.2
 function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
   for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
-// Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 300 s: footage/music/part2): in from the wipe that starts
-// Part 2, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
-const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.42, M2_DOWN = 0.13, M2_IN = 1.5, M2_OUT = 2.5
-async function music2(from, gen) { const p2 = PIECES.find((p) => p.comp === 'PART 2 · master'); if (!p2) return; const b = await buf(MUSIC2); if (!b || !playing || gen !== GEN) return
-  const start = p2.at, end = M.duration, off = Math.max(0, from - start); if (from >= end || off >= b.duration) return
+// Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 300 s: footage/music/part2): in from the title in shot 17, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
+const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.42, M2_DOWN = 0.13, M2_IN = 2.5, M2_OUT = 2.5
+// it starts in shot 17, on "introducing CheatingKit" (the finale's title marker), as the Beethoven goes under
+const m2Start = () => { const f = PIECES.find((p) => p.comp === 'FINALE · master'), F = f && P.scenes.find((c) => c.name === 'FINALE · master'), mk = F && F.markers && F.markers.find((m) => /introducing/.test(m[1]))
+  return f && mk ? f.at + (mk[0] - f.from) * 100 / (f.stretch || 100) : (PIECES.find((p) => p.comp === 'PART 2 · master') || {}).at }
+async function music2(from, gen) { const st = m2Start(); if (st == null) return; const b = await buf(MUSIC2); if (!b || !playing || gen !== GEN) return
+  const start = st, end = M.duration, off = Math.max(0, from - start); if (from >= end || off >= b.duration) return
   const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
   const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans().filter((x) => x[1] > start), lv = (x) => (spans.some((q) => x >= q[0] && x < q[1]) ? M2_DOWN : M2_UP)
   const s0 = Math.max(from, start); g.gain.setValueAtTime(s0 - start < M2_IN ? 0.0001 : lv(s0), at(s0)); if (s0 - start < M2_IN) g.gain.linearRampToValueAtTime(lv(start + M2_IN), at(start + M2_IN))
