@@ -39,7 +39,7 @@ export const PIECES = TIMELINE.pieces.slice().sort((a, b) => a.inPoint - b.inPoi
   const v = PIECES.findIndex((p) => p.label === '8. the reveal'); if (v >= 0) PIECES.splice(v, 1)
   PIECES.push({ label: '8. we raised $0', comp: 'FINALE · master', from: 0, to: 0 }) }   // the new end: the cards, the coda, the title
 // Part 2 follows on the same timeline (scenes/part2.js), one piece per step of its script, so the tag and the arrows step through it too
-part2.STEPS.forEach((st, i) => PIECES.push({ label: `P2 ${i + 1}. ${st.kind === 'cam' ? st.who + ' on camera' : st.kind === 'title' ? 'title' : 'shot ' + st.shot} · ${st.sec.split(' ')[0]}`, comp: 'PART 2 · master', from: st.at, to: st.at + st.dur + 0.25 }))
+part2.STEPS.forEach((st, i) => PIECES.push({ label: `P2 ${i + 1}. ${st.kind === 'cam' ? st.who + ' on camera' : st.kind === 'title' ? 'title' : 'shot ' + st.shot} · ${st.sec.split(' ')[0]}`, comp: 'PART 2 · master', from: st.at, to: st.at + st.dur }))
 export const SCENES = [...new Set(PIECES.map((p) => p.comp))]
 
 // how pieces join. The purchase cuts in on Mandeep's "We just got the $200 Claude Code subscription" (his line carries on

@@ -1,9 +1,9 @@
 // Part 2, on the same timeline as Part 1 (after the wipe up into Matt). The script (public/storyboard.json) is grouped into
 // steps as Part 2's reel groups it (main.js): consecutive lines over the same shot, or the same person on camera, are one step.
 // Every line plays its real take (takes.js P2, cut to public/part1/lines/p2_<n>.m4a), with its caption.
-//   on camera: the take itself, full frame
+//   on camera: the take itself, full frame (its sound starts a little before the picture: a J-cut)
 //   voice-over: the take's sound under its Part 2 shot (the reel's own page, laid over the picture: player.js shotOverlay)
-// Not recorded: line 11 "That's CheatingKit." (a gap with a card, so the timing is right when it is)
+// Not recorded: line 11 "That's CheatingKit." (left out)
 import { comp, rect, text, tkClip, tkVox, synthSfx } from '../api.js'
 import { TK, tkPre, tkLen } from '../takes.js'
 import SB from '../../../public/storyboard.json'
@@ -11,15 +11,26 @@ import { drawLowerThird, makeLowerThird, DUR as LDUR } from '../../lowerthird.js
 import { drawProfiler, loadProfile, PDUR } from '../../profiler.js'
 
 export const ASSETS = []
-const GAP = 0.25, MISSING = 2.0, TITLE = 3.0, FONT = 'Satoshi-Medium', MONO = 'OpenTUI Mono'
+const TITLE = 3.0, FONT = 'Satoshi-Medium', MONO = 'OpenTUI Mono'
+// the timing, from the words (TK word times, not the files' room): IN_STEP between two lines of a step, BETWEEN from the last
+// word of one step to the first of the next, and the J-cut: the next step's words start JC before its picture comes in, so
+// its transition plays under the voice
+const IN_STEP = 0.3, BETWEEN = 0.45, JC = 0.3
 
-// the steps: [{ kind: 'cam' | 'shot' | 'title', who, shot, sec, lines: [{ n, key, len }], at, dur }]
-export const STEPS = (() => { const out = []; let at = 0
+// the steps: [{ kind: 'cam' | 'shot' | 'title', who, shot, sec, lines: [{ n, key, at (sound), ws (first word), we (last word) }], at, dur }]
+// lines that were never recorded are left out (and a step with none left goes with them)
+export const STEPS = (() => { const out = []
   SB.forEach((l, n) => { const kind = l.who === 'Title' ? 'title' : l.shot && l.shot !== 'title' ? 'shot' : 'cam', id = kind + '|' + (kind === 'shot' ? l.shot : l.who) + '|' + l.sec, last = out[out.length - 1]
-    const key = 'p2_' + n, len = l.who === 'Title' ? TITLE : TK[key] ? tkLen(key) : MISSING
-    if (last && last.id === id) last.lines.push({ n, key, len, text: l.text, who: l.who })
-    else out.push({ id, kind, who: l.who, shot: l.shot, sec: l.sec, lines: [{ n, key, len, text: l.text, who: l.who }] }) })
-  for (const s of out) { s.at = at; s.dur = s.lines.reduce((a, x) => a + x.len, 0) + GAP * (s.lines.length - 1); at += s.dur + GAP }
+    const key = 'p2_' + n; if (kind !== 'title' && !TK[key]) return
+    if (last && last.id === id) last.lines.push({ n, key, text: l.text, who: l.who })
+    else out.push({ id, kind, who: l.who, shot: l.shot, sec: l.sec, lines: [{ n, key, text: l.text, who: l.who }] }) })
+  let wEnd = 0
+  out.forEach((s, i) => { let ws = i === 0 ? (TK[s.lines[0].key] ? tkPre(s.lines[0].key) : 0) : wEnd + BETWEEN
+    s.at = i === 0 ? 0 : ws + JC
+    s.lines.forEach((x, j) => { if (j) ws = wEnd + IN_STEP
+      if (!TK[x.key]) { x.at = ws; x.ws = ws; x.we = ws + TITLE } else { const e = TK[x.key]; x.at = ws - tkPre(x.key); x.ws = ws; x.we = ws + e[2] - e[1] }
+      wEnd = x.we }) })
+  out.forEach((s, i) => { const next = out[i + 1]; s.dur = (next ? next.at : s.lines[s.lines.length - 1].we + 0.8) - s.at })
   return out })()
 // which stretch of its shot each step plays (main.js PART: [from, to] in shot time, or several), and the one on-camera step the
 // reel shows over a shot instead (Matt's "we turned the same system on real targets", over the funds scene)
@@ -41,17 +52,15 @@ export const DURATION = STEPS.reduce((a, s) => Math.max(a, s.at + s.dur), 0) + 0
 
 export function build() {
   const M = comp('PART 2 · master', 1920, 1080, DURATION, [0.07, 0.07, 0.07]), vox = []
-  for (const s of STEPS) { let t = s.at
+  for (const s of STEPS) { const end = s.at + s.dur
     // a shot step: Part 2's own shot plays over the picture here (player.js shotOverlay); underneath, black, never a card
-    if (s.kind === 'shot') { const bg = rect(M, 'shot ' + s.shot + ' (under the reel)', 960, 540, 1920, 1080, [0, 0, 0]); bg.inPoint = s.at; bg.outPoint = s.at + s.dur + GAP }
-    if (s.kind === 'title') { const bg = rect(M, 'title bg', 960, 540, 1920, 1080, [0.07, 0.07, 0.07]); bg.inPoint = s.at; bg.outPoint = s.at + s.dur + GAP
-      const lab = text(M, 'title', 'CheatingKit', 960, 560, 120, [0.98, 0.98, 0.98], FONT, 'c'); lab.inPoint = s.at; lab.outPoint = s.at + s.dur + GAP }
-    for (const x of s.lines) {
-      if (TK[x.key]) { if (s.kind === 'cam') { const e = TK[x.key], a = e[1] - tkPre(x.key); tkClip(M, e[0], t, a, a + x.len).name = x.key + ' (on camera)' } vox.push([t, x.key]) }
-      else if (s.kind === 'cam') {   // not recorded: a card where the line goes
-        const c = rect(M, 'missing ' + x.n, 960, 540, 1920, 1080, [0.07, 0.07, 0.07]); c.inPoint = t; c.outPoint = t + x.len
-        const tx = text(M, 'missing ' + x.n + ' text', `not recorded: “${x.text}”`, 960, 540, 40, [0.98, 0.98, 0.98], FONT, 'c'); tx.inPoint = t; tx.outPoint = t + x.len }
-      t += x.len + GAP } }
+    if (s.kind === 'shot') { const bg = rect(M, 'shot ' + s.shot + ' (under the reel)', 960, 540, 1920, 1080, [0, 0, 0]); bg.inPoint = s.at; bg.outPoint = end }
+    if (s.kind === 'title') { const bg = rect(M, 'title bg', 960, 540, 1920, 1080, [0.07, 0.07, 0.07]); bg.inPoint = s.at; bg.outPoint = end
+      const lab = text(M, 'title', 'CheatingKit', 960, 560, 120, [0.98, 0.98, 0.98], FONT, 'c'); lab.inPoint = s.at; lab.outPoint = end }
+    for (const x of s.lines) { if (!TK[x.key]) continue
+      // on camera: the take in sync with its sound, seen only inside its own step (the sound leads it in, the J-cut)
+      if (s.kind === 'cam') { const e = TK[x.key], a = e[1] - tkPre(x.key), L = tkClip(M, e[0], x.at, a, a + tkLen(x.key) + 1.5); L.name = x.key + ' (on camera)'; L.inPoint = Math.max(x.at, s.at); L.outPoint = end }
+      vox.push([x.at, x.key]) } }
   tkVox(M, 'part 2', vox)
   // the transitions' sounds, as the reel fires them (src/sfx.js, rendered by synth.js): a riser into a wipe, then an impact and
   // the wipe's own sound; the reveal; the side wipe; a soft impact and whoosh on the cut from a talking head
