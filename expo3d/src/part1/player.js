@@ -1,3 +1,6 @@
+// The app's browser pane drops plain rectangle fills (fillRect, rect + fill) on this page; round rects draw. Part 2's
+// drawing code (the lower thirds, the profilers) fills with fillRect, so here it fills as a round rect of radius ~0.
+{ const P = CanvasRenderingContext2D.prototype; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) } }
 // Part 1, played straight through in story order, like Part 2's ?script view. The label top left says which shot you're on.
 //   ?shot=N  start at shot N (1-based)      ← →  previous / next shot      r  back to the start      click or any key: sound on
 //   window.__seek(t) renders exactly master time t (for capture)
@@ -22,6 +25,7 @@ const audio = new AudioContext(), buffers = new Map(); let voices = [], playing 
 import { renderSynth } from './synth.js'   // Part 2's synthesized sound effects
 const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('synth:') ? renderSynth(url).catch(() => null) : fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
 // the clock: the audio clock once sound is on, the page clock before
+import * as part2 from './scenes/part2.js'
 const now = () => (unlocked && audio.state === 'running' ? audio.currentTime : performance.now() / 1000)
 let unlocked = false, GEN = 0   // GEN: which start() the scheduled sounds belong to
 const q = new URLSearchParams(location.search), shotAt = (x) => Math.max(0, PIECES.findLastIndex((p) => x >= p.at - 1e-6))
@@ -32,8 +36,22 @@ function draw() {
   try { R.drawComp(ctx, M, t); if (playing) { const first = new Map(); for (let ahead = 0.04; ahead <= 1.2; ahead += 0.04) videosAt(M, t + ahead, (l, st) => { if (!first.has(l.id)) first.set(l.id, [l, st]) }); for (const [l, st] of first.values()) media.prime(l, st) } } catch (e) { $('#err').textContent = e.stack } media.sweep()
   const i = shotAt(t), p = PIECES[i], standIn = P.scenes.find((s) => s.name === p.comp)?.standIn
   $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  r restart`
-  caption()
+  caption(); shotOverlay()
 }
+// Part 2's shots (its WebGPU reel, index.html?shot=<id>), on the steps that are shots: a page laid exactly over the picture,
+// seeked to the shot's time with each frame. Two pages: the one showing, and the next shot loading behind it.
+const P2 = PIECES.map((p) => ({ p, s: p.comp === 'PART 2 · master' ? part2.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : null })).filter((x) => x.s && x.s.kind === 'shot')
+const frames = [0, 1].map(() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;border:0;z-index:5;display:none;background:#000;pointer-events:none'; document.body.appendChild(f); return { f, id: null, ready: false, busy: false } })
+const load = (fr, id) => { if (fr.id === id) return; fr.id = id; fr.ready = false; fr.f.src = `/index.html?shot=${id}&play=0&t=0`
+  fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
+function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len), r = cv.getBoundingClientRect()
+  const next = P2[k >= 0 ? k + 1 : P2.findIndex(({ p }) => p.at > t)]
+  if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); if (next) { const spare = frames.find((x) => x.id === next.s.shot) || frames[0]; load(spare, next.s.shot) } return }
+  const { p, s } = P2[k]; let fr = frames.find((x) => x.id === s.shot); if (!fr) { fr = frames.find((x) => !next || x.id !== next.s.shot) || frames[0]; load(fr, s.shot) }
+  const other = frames.find((x) => x !== fr); if (next && next.s.shot !== s.shot) load(other, next.s.shot)
+  other.f.style.display = 'none'; Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  if (!fr.ready) { fr.f.style.display = 'none'; return }
+  fr.f.style.display = 'block'; const w = fr.f.contentWindow; if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100))).finally(() => (fr.busy = false)) } }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }

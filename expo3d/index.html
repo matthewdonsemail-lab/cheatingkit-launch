@@ -9,6 +9,8 @@
     html, body { margin: 0; height: 100%; background: #0c0c0c; overflow: hidden; }
     canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: auto; position: absolute; inset: 0; }
   </style>
+  <!-- the app's browser pane drops plain rectangle fills (fillRect); round rects of radius ~0 draw the same everywhere -->
+  <script>{ const P = CanvasRenderingContext2D.prototype; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) } }</script>
 </head>
 <body>
   <script type="module" src="/src/main.js"></script>
