@@ -5,7 +5,8 @@
 //   voice-over: the take's sound under its Part 2 shot (the reel's own page, laid over the picture: player.js shotOverlay)
 // Not recorded: line 11 "That's CheatingKit." (left out)
 import { comp, rect, text, tkClip, tkVox, synthSfx } from '../api.js'
-import { T as TT } from '../p2title.js'
+import { T as TT, drawTitle, initTitle, titleSounds } from '../p2title.js'
+import { Stage } from '../three_stage.js'
 import { TK, tkPre, tkLen } from '../takes.js'
 import SB from '../../../public/storyboard.json'
 import { drawLowerThird, makeLowerThird, DUR as LDUR } from '../../lowerthird.js'
@@ -45,6 +46,8 @@ export const STEPS = (() => { const out = []
       wEnd = x.we })
     if (s.kind === 'shot') { const need = contentOf(s) / MAXRATE; if (wEnd - s.at < need) wEnd = s.at + need } })
   out.forEach((s, i) => { const next = out[i + 1]; s.dur = (next ? next.at : s.lines[s.lines.length - 1].we + 0.8) - s.at })
+  // the closing title plays the whole title animation (p2title.js) to its held end card and pull-out, not its wipe
+  for (const s of out) if (s.kind === 'title') s.dur = Math.max(s.dur, TT.WIPE)
   return out })()
 // shot time at step time e: through its part(s), then running on past the end
 // the shot's content spread over the whole step: faster (up to MAXRATE) when the line is short, slower (down to MINRATE) when
@@ -68,8 +71,10 @@ export function build() {
   for (const s of STEPS) { const end = s.at + s.dur
     // a shot step: Part 2's own shot plays over the picture here (player.js shotOverlay); underneath, black, never a card
     if (s.kind === 'shot') { const bg = rect(M, 'shot ' + s.shot + ' (under the reel)', 960, 540, 1920, 1080, [0, 0, 0]); bg.inPoint = s.at; bg.outPoint = end }
-    if (s.kind === 'title') { const bg = rect(M, 'title bg', 960, 540, 1920, 1080, [0.07, 0.07, 0.07]); bg.inPoint = s.at; bg.outPoint = end
-      const lab = text(M, 'title', 'CheatingKit', 960, 560, 120, [0.98, 0.98, 0.98], FONT, 'c'); lab.inPoint = s.at; lab.outPoint = end }
+    // the title: the same animation as the end of Part 1 (p2title.js: the wireframe backdrop resolving in, the slab words, the
+    // hero-mark trackers, the credit, the site from glitching pixel blocks, the held end card, the pull out), with its sounds
+    if (s.kind === 'title') { initTitle(comp, Stage); const tl = M.add('draw', 'title'); tl.draw = drawTitle; tl.startTime = s.at; tl.inPoint = s.at; tl.outPoint = end
+      titleSounds().forEach(([at, r, gn, pan]) => { if (at < s.dur) synthSfx(M, r, s.at + at, gn, { pan }) }) }
     for (const x of s.lines) { if (!TK[x.key]) continue
       // on camera: the take in sync with its sound, seen only inside its own step (the sound leads it in, the J-cut)
       if (s.kind === 'cam') { const e = TK[x.key], a = e[1] - tkPre(x.key), L = tkClip(M, e[0], x.at, a, a + tkLen(x.key) + 1.5); L.name = x.key + ' (on camera)'; L.inPoint = Math.max(x.at, s.at, LEAD); L.outPoint = end }
