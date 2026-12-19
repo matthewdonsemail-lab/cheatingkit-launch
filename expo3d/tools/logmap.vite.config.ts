@@ -14,12 +14,12 @@ const CARDS = fileURLToPath(new URL("../public/part1/logmap/film/cards.json", im
 function filmCards(): Plugin {
   return { name: "filmCards", configureServer(server) {
     const json = (res: any, body: unknown) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(body)) };
-    server.middlewares.use("/logmap/api/cards/chats", (req, res) => { const q = new URL(req.url ?? "", "http://map").searchParams, all = JSON.parse(readFileSync(CARDS, "utf8"))
-      json(res, { cards: all.cards.filter((c: any) => !q.get("platform") || c.platform === q.get("platform")), source: all.source }) });
-    // the three.js cutaway page (tools/logfilm), served from here so it can import the app's own cards
-    server.middlewares.use("/logmap/film.html", async (req, res) => { res.setHeader("content-type", "text/html"); res.end(await server.transformIndexHtml(req.url ?? "/logmap/film.html", readFileSync(fileURLToPath(new URL("./logfilm/film.html", import.meta.url)), "utf8"))) });
-    server.middlewares.use("/logmap/api/cards/people", (_q, res) => json(res, { cards: [], source: "film" }));
-    server.middlewares.use("/logmap/api/cards/twitter", (_q, res) => json(res, { cards: [], source: "film" }));
+    // the cards each platform opens to, as the app asks for them: chats and people per platform, and X's own list
+    const all = () => JSON.parse(readFileSync(CARDS, "utf8")) as { cards: any[]; source: string };
+    const of = (req: any, type: (c: any) => boolean) => { const q = new URL(req.url ?? "", "http://map").searchParams, a = all(); return { cards: a.cards.filter((c) => type(c) && (!q.get("platform") || c.platform === q.get("platform"))), source: a.source } };
+    server.middlewares.use("/logmap/api/cards/chats", (req, res) => json(res, of(req, (c) => c.type === "chatMessage")));
+    server.middlewares.use("/logmap/api/cards/people", (req, res) => json(res, of(req, (c) => c.type === "personContext")));
+    server.middlewares.use("/logmap/api/cards/twitter", (_q, res) => { const a = all(); json(res, { cards: a.cards.filter((c) => String(c.type).startsWith("twitterLike")), source: a.source }) });
     server.middlewares.use("/logmap/api/cards/person", (_q, res) => json(res, { card: null }));
     server.middlewares.use("/logmap/api/x/link", (_q, res) => json(res, { preview: null }));
   } };
