@@ -38,7 +38,7 @@ export function build() {
   G.K = 2
   const D = comp('mac · desktop', 3840, 2160, DUR, [0.3, 0.15, 0.5])
   const video = (src, name, x, y, w, h, r) => masked(D, src, name, x, y, w, h, r)
-  // a window: the library's real one (api.js macWin); the two shapes under it are kept, unseen, for the code that orders by them
+  // a window: its real-looking plate (api.js macWin); the two shapes under it are kept, unseen, for the code that orders by them
   const PLATES = { browser: 'browser_site' }
   const win = (n, x, y, w, h, col) => { const pl = macWin(D, PLATES[n] || n, n + ' window', x, y, w), L = [rect(D, n + ' shadow', x, y, w, h, col, null, 12), rect(D, n, x, y, w, h, col, null, 12), pl]; L[0].opacity.setValue(0); L[1].opacity.setValue(0); return L }
   // wallpaper
@@ -77,7 +77,8 @@ export function build() {
   for (let i = 0; i < 2; i++) span([path(D, 'chevron ' + i, [[[-5, -3], [0, 3], [5, -3]]], CX + 212, 71 + i * 48, null, WHITE, 2), rect(D, 'chevron line ' + i, CX + 196, 70 + i * 48, 1.5, 28, [0.45, 0.45, 0.47])], 0, ACCEPT)
   span([text(D, 'connecting name', 'Mandeep', CX, 90, 25, WHITE, FONTB, 'c'), text(D, 'connecting', 'connecting...', CX, 120, 19, [0.9, 0.9, 0.92], FONT, 'c')], ACCEPT, CALL)
   const VX = 1090, VY = 575, VW = 560, VH = 780, fs = rect(D, 'call shadow', VX, VY + 16, VW + 34, VH + 34, [0.05, 0.02, 0.08], null, 30); fs.opacity.setValue(75); fs.blur = 80
-  const fw = [fs, video(pMan, 'mandeep on his phone', VX, VY, VW, VH, 16), rect(D, 'call edge', VX, VY, VW, VH, null, [0.35, 0.33, 0.34], 16, 1.5), dot(D, 'shutter', VX + 236, VY - 346, 30, null, WHITE, 2.5), dot(D, 'shutter in', VX + 236, VY - 346, 21, WHITE)]
+  fs.opacity.setValue(0)   // the frame carries the shadow
+  const fw = [fs, video(pMan, 'mandeep on his phone', VX, VY, VW, VH, 11), macWin(D, 'facetime_frame', 'call frame', VX, VY, VW), dot(D, 'shutter', VX + 236, VY - 346, 30, null, WHITE, 2.5), dot(D, 'shutter in', VX + 236, VY - 346, 21, WHITE)]
   ;[[-190, [0.3, 0.29, 0.3]], [-112, WHITE], [-34, WHITE], [44, [0.93, 0.36, 0.34]]].forEach((b, i) => fw.push(dot(D, 'call button ' + i, VX + b[0], VY + 330, 44, b[1])))
   fw.push(rect(D, 'side panel', VX - 190, VY + 330, 18, 14, null, WHITE, 3, 2), rect(D, 'call mic', VX - 112, VY + 326, 9, 16, HD, null, 4), path(D, 'call mic stand', [[[-7, 0], [-5, 6], [0, 8], [5, 6], [7, 0]], [[0, 8], [0, 12]]], VX - 112, VY + 327, null, HD, 2),
     rect(D, 'call cam', VX - 37, VY + 330, 17, 13, HD, null, 3), path(D, 'call cam lens', [[[0, -2], [6, -6], [6, 6], [0, 2]]], VX - 27, VY + 330, HD, null, 0, true), path(D, 'call end', [[[-7, -7], [7, 7]], [[7, -7], [-7, 7]]], VX + 44, VY + 330, null, WHITE, 3))

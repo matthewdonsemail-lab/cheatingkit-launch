@@ -90,10 +90,11 @@ export function avatar(n, rel, fx, fy, zoom) { const nm = 'AVATAR · ' + n; if (
 // use (the Dock's icons, the clock, the windows) is unchanged.
 export const TL = [[1, 0.373, 0.337], [1, 0.741, 0.18], [0.153, 0.788, 0.247]], TLS = [[0.878, 0.267, 0.243], [0.871, 0.631, 0.137], [0.102, 0.671, 0.161]]
 export const DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
-// the windows: the real ones of Renovamen/playground-macos (MIT; vendored whole in expo3d/vendor/playground-macos), captured
-// by expo3d/tools/macplates.mjs at the exact size each scene uses (its frame, traffic lights, title bar, Safari's toolbar, its
-// shadow). PLATE: zoom, device px per css px, the margin round a window (css px), as that tool wrote them (plates.json)
-export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom'], PLATE = { Z: 86 / 64, D: 4, M: 70 }
+// the windows: plates rendered by expo3d/tools/macplates.mjs to the look of real macOS (Safari's unified toolbar and tab
+// bar, a title bar for the other apps, a bare frame for the FaceTime call), each at the exact size a scene uses, with its
+// traffic lights, rim and shadow; our content goes inside. PLATE: desktop px per point, device px per point, the margin
+// round a window (points), as that tool wrote them (assets/macos/win/plates.json)
+export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom', 'facetime_frame'], PLATE = { Z: 86 / 80, D: 4, M: 70 }
 export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png', ...WINS.map((w) => `assets/macos/win/${w}.png`)]
 // a real window, w wide (desktop px), its middle at (x, y)
 export function macWin(c, id, name, x, y, w) { const src = image(`assets/macos/win/${id}.png`), L = c.addSource(src, name); L.position.setValue(P2(x, y)); const s = ((w + 2 * PLATE.M * PLATE.Z) * G.K * 100) / src.width; L.scale.setValue([s, s]); return L }
