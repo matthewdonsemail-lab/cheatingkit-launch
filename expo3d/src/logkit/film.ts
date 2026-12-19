@@ -29,30 +29,40 @@ const backOut = (u: number, k = 1.6) => { u = Math.max(0, Math.min(1, u)); retur
 function track(keys: K[], t: number) { if (t <= keys[0][0]) return keys[0]; for (let i = 1; i < keys.length; i++) { const a = keys[i - 1], b = keys[i]; if (t < b[0]) { const u = (t - a[0]) / (b[0] - a[0]), e = b[5] === "b" ? backOut(u) : exIO(u); return [t, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e, a[4] + (b[4] - a[4]) * Math.min(1, b[5] === "b" ? u * 1.6 : e)] as K } } return keys[keys.length - 1] }
 // who's who (public/part1/logmap/film/cards.json, found by their words)
 const WHO: Record<string, string> = { usage: "claude usage at 100%", twice: "used it like twice", broke: "who broke the database", did: "claude did it", diss: "diss track", refused: "refused so that", person: "Hermes-log", tw0: "physical log product", tw1: "money from yc", tw2: "attention economy", tw3: "great little model", tw4: "never been a reason" };
-// the tracks, per card (x, y in px from the middle of the frame, before the camera)
+// the tracks, per card (x, y in px from the middle of the frame, before the camera). Kinetic, after the liquid glass
+// references (footage/ref/liquidglass: SwiftUI's glass morphs, iOS 26's tab-bar lens): every move is one 0.25 s beat on a
+// 0.25 s grid, a snap with a little overshoot ('b'), then a hold of a few beats. A new card is born by splitting out of one
+// already there: it starts inside it, where the glass of the two is fused, and snaps out over one beat, so the glass pulls a
+// liquid neck and breaks (the container fuses shapes that come close). Merging is the same backwards.
 const OFF = 0, GONE: K = [0, 0, 0, 0.6, 0];
-const TRACKS = (size: (k: string) => { w: number; h: number }): Record<string, K[]> => { const hu = size("usage").h, ht = size("twice").h, hb = size("broke").h
-  const wall = (i: number): [number, number] => [((i % 4) - 1.5) * 560, (Math.floor(i / 4) - 1) * 300];
+const B = 0.25;
+const TRACKS = (size: (k: string) => { w: number; h: number }): Record<string, K[]> => {
+  // big: the camera sits at 2x, so a card fills ~40% of the frame; the wall is the only wide shot
+  const wall = (i: number): [number, number] => [((i % 4) - 1.5) * 430, (Math.floor(i / 4) - 1) * 280], WS = 0.9, P: [number, number] = [0, 0], L: [number, number] = [-330, 0];
+  const gather = (i: number, from: [number, number], s0: number, at: number): K[] => [[at + i * 0.05, from[0], from[1], s0, 1], [at + i * 0.05 + B, ...wall(i), WS, 1, "b"], [9, ...wall(i), WS, 1]];
   return {
-    usage: [[0.1, 0, 0, 0.62, 0], [0.55, 0, 0, 1, 1, "b"], [2.0, 0, -(ht + 18) / 2, 1, 1], [2.55, -430, -(ht + 18) / 2 - 40, 0.82, 1], [5.8, -430, -(ht + 18) / 2 - 40, 0.82, 1], [6.5, ...wall(0), 0.55, 1], [9, ...wall(0), 0.55, 1]],
-    twice: [[1.1, 0, 0, 0.9, 0], [1.55, 0, (hu + 18) / 2, 1, 1, "b"], [2.0, 0, (hu + 18) / 2, 1, 1], [2.55, -430, (hu + 18) / 2 * 0.82 - 40 + 10, 0.82, 1], [5.8, -430, 60, 0.82, 1], [6.55, ...wall(1), 0.55, 1], [9, ...wall(1), 0.55, 1]],
-    broke: [[2.25, 470, -60, 0.6, 0], [2.7, 430, -(hb + 18) / 2 - 20, 0.92, 1, "b"], [5.8, 430, -(hb + 18) / 2 - 20, 0.92, 1], [6.6, ...wall(2), 0.55, 1], [9, ...wall(2), 0.55, 1]],
-    did: [[2.5, 470, 60, 0.6, 0], [2.95, 430, (hb + 18) / 2 - 10, 0.92, 1, "b"], [3.35, 430, (hb + 18) / 2 - 10, 0.92, 1], [3.75, 430, (hb + 18) / 2 - 10, 0.92, 0], [9, 430, 0, 0.92, 0]],
-    person: [[3.55, 430, (hb + 18) / 2 - 10, 0.75, 0], [3.95, 0, 0, 1, 1], [4.4, 0, 0, 1, 1], [4.9, -560, 20, 0.7, 1], [5.8, -560, 20, 0.7, 1], [6.65, ...wall(3), 0.55, 1], [9, ...wall(3), 0.55, 1]],
-    tw0: [[4.55, 620, 40, 0.7, 0], [5.0, 40, 0, 1.05, 1, "b"], [5.8, 40, 0, 1.05, 1], [6.7, ...wall(4), 0.55, 1], [9, ...wall(4), 0.55, 1]],
-    tw1: [[4.75, 700, -260, 0.55, 0], [5.15, 560, -230, 0.62, 0.85, "b"], [5.8, 560, -230, 0.62, 0.85], [6.75, ...wall(5), 0.55, 1], [9, ...wall(5), 0.55, 1]],
-    tw2: [[4.9, 700, 260, 0.55, 0], [5.3, 560, 250, 0.62, 0.85, "b"], [5.8, 560, 250, 0.62, 0.85], [6.8, ...wall(6), 0.55, 1], [9, ...wall(6), 0.55, 1]],
-    tw3: [[6.0, ...wall(7), 0.4, 0], [6.85, ...wall(7), 0.55, 1], [9, ...wall(7), 0.55, 1]],
-    tw4: [[6.05, ...wall(8), 0.4, 0], [6.9, ...wall(8), 0.55, 1], [9, ...wall(8), 0.55, 1]],
-    diss: [[6.1, ...wall(9), 0.4, 0], [6.95, ...wall(9), 0.55, 1], [9, ...wall(9), 0.55, 1]],
-    refused: [[6.15, ...wall(10), 0.4, 0], [7.0, ...wall(10), 0.55, 1], [9, ...wall(10), 0.55, 1]],
+    usage: [[0, 0, 0, 0.5, 0], [B, 0, 0, 1, 1, "b"], [5 * B, 0, 0, 1, 1], [6 * B, -270, -65, 0.75, 1, "b"], [16 * B, -270, -65, 0.75, 1], [17 * B, ...P, 0.5, 0], [24 * B, ...P, 0.5, 0], ...gather(0, P, 0.5, 24 * B).slice(1)],
+    twice: [[3 * B, 0, 0, 1, 0], [4 * B, 0, 135, 1, 1, "b"], [5 * B, 0, 135, 1, 1], [6 * B, -270, 65, 0.75, 1, "b"], [16 * B, -270, 65, 0.75, 1], [17 * B, ...P, 0.5, 0], [24 * B, ...P, 0.5, 0], ...gather(1, P, 0.5, 24 * B).slice(1)],
+    broke: [[6 * B, -270, -65, 0.75, 0], [7 * B, 270, -65, 0.75, 1, "b"], [16 * B, 270, -65, 0.75, 1], [17 * B, ...P, 0.5, 0], [24 * B, ...P, 0.5, 0], ...gather(2, P, 0.5, 24 * B).slice(1)],
+    did: [[7 * B, 270, -65, 0.75, 0], [8 * B, 270, 65, 0.75, 1, "b"], [13 * B, 270, 65, 0.75, 1], [14 * B, 270, 65, 0.75, 0], [36, 270, 65, 0.75, 0]],
+    person: [[13 * B, 270, 65, 0.8, 0], [14 * B, ...P, 1, 1, "b"], [19 * B, ...P, 1, 1], [20 * B, ...L, 0.65, 1, "b"], [24 * B, ...L, 0.65, 1], ...gather(3, L, 0.65, 24 * B).slice(1)],
+    tw0: [[20 * B, ...L, 0.65, 0], [21 * B, 190, 0, 0.75, 1, "b"], [24 * B, 190, 0, 0.75, 1], ...gather(4, [190, 0], 0.75, 24 * B).slice(1)],
+    tw1: [[21 * B, 190, 0, 0.5, 0], [22 * B, 520, -230, 0.5, 0.9, "b"], [24 * B, 520, -230, 0.5, 0.9], ...gather(5, [520, -230], 0.5, 24 * B).slice(1)],
+    tw2: [[22 * B, 190, 0, 0.5, 0], [23 * B, 520, 230, 0.5, 0.9, "b"], [24 * B, 520, 230, 0.5, 0.9], ...gather(6, [520, 230], 0.5, 24 * B).slice(1)],
+    tw3: [[24 * B, 190, 0, 0.4, 0], ...gather(7, [190, 0], 0.4, 24 * B).slice(1)],
+    tw4: [[24 * B, 190, 0, 0.4, 0], ...gather(8, [190, 0], 0.4, 24 * B).slice(1)],
+    diss: [[24 * B, 190, 0, 0.4, 0], ...gather(9, [190, 0], 0.4, 24 * B).slice(1)],
+    refused: [[24 * B, 190, 0, 0.4, 0], ...gather(10, [190, 0], 0.4, 24 * B).slice(1)],
   } };
-// the camera: [time, x, y, zoom] (zoom 1 = the frame as laid out); a slow creep at rest, the push through "claude did it"
-// and back, the pull back to the wall (the payoff), the push back in on "who broke the database", out again
-const CAM: [number, number, number, number, string?][] = [[0, 0, 0, 1], [3.15, 0, 0, 1.05], [3.6, 430, 70, 2.6], [3.95, 0, 0, 1.08], [5.8, 0, 0, 1.12], [6.9, 0, 0, 0.82], [7.45, 0, 0, 0.84], [8.0, ...[(2 - 1.5) * 560, -300], 1.75] as any, [8.6, (2 - 1.5) * 560, -300, 1.8], [9.0, 0, 0, 0.9]];
+// the lens: grows out of "claude did it", slides across its words magnifying them, and goes back into it (x, y, diameter)
+const LENS: [number, number, number, number][] = [[9 * B, 190, 65, 0], [10 * B, 170, 65, 90], [12 * B, 360, 65, 90], [13 * B, 390, 65, 0]];
+function lensAt(t: number) { if (t <= LENS[0][0] || t >= LENS[LENS.length - 1][0]) return { x: 0, y: 0, d: 0 }; for (let i = 1; i < LENS.length; i++) { const a = LENS[i - 1], b = LENS[i]; if (t < b[0]) { const u = exIO((t - a[0]) / (b[0] - a[0])); return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, d: a[3] + (b[3] - a[3]) * u } } } return { x: 0, y: 0, d: 0 } }
+// the camera: [time, x, y, zoom], each move one beat. It lives close (2x); it pushes through "claude did it" and back, opens
+// to 1.5 for the tweets, pulls back to the wall (the payoff), pushes in on "who broke the database", then out
+const CAM: [number, number, number, number, string?][] = [[0, 0, 0, 2], [12 * B, 0, 0, 2.05], [13 * B, 270, 65, 4.4], [14 * B, 0, 0, 2], [20 * B, 0, 0, 2], [21 * B, 0, 0, 1.5], [24 * B, 0, 0, 1.5], [26 * B, 0, 0, 1.1], [29 * B, 0, 0, 1.12], [30 * B, 215, -280, 2.6], [34 * B, 215, -280, 2.65], [35 * B, 0, 0, 1.2], [36 * B, 0, 0, 1.2]];
 function camAt(t: number) { let a = CAM[0]; for (let i = 1; i < CAM.length; i++) { const b = CAM[i]; if (t < b[0]) { const u = exIO((t - a[0]) / (b[0] - a[0])); return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, z: a[3] + (b[3] - a[3]) * u } } a = b } return { x: a[1], y: a[2], z: a[3] } }
 // the container morph: "claude did it" grows into the person card's shape as the camera goes through it
-function morphOf(t: number, from: { w: number; h: number }, to: { w: number; h: number }) { const u = exIO(seg(t, 3.35, 3.75)); return { w: from.w + (to.w - from.w) * u, h: from.h + (to.h - from.h) * u } }
+function morphOf(t: number, from: { w: number; h: number }, to: { w: number; h: number }) { const u = exIO(seg(t, 13 * B, 14 * B)); return { w: from.w + (to.w - from.w) * u, h: from.h + (to.h - from.h) * u } }
 
 // ---- each frame: every card's pose from the tracks and the camera; speed sets the defocus
 const camState: { focus: { x: number; y: number; w: number; h: number } | null; dof: number; cutAge: number } = { focus: null, dof: 0, cutAge: 9 };
@@ -63,14 +73,18 @@ function shoot(_THREE: any, camera: any, t: number) {
   const screen = (k: string, tt: number) => { const p = track(tracks[k], tt), c = camAt(tt); return { x: W / 2 + (p[1] - c.x) * c.z, y: H / 2 + (p[2] - c.y) * c.z, s: p[3] * c.z, op: p[4] } };
   const poses = new Map<HTMLElement, any>();
   for (const [k, el] of Object.entries(by)) { if (!tracks[k]) continue; const now = screen(k, t), was = screen(k, t - 1 / 60), speed = Math.hypot(now.x - was.x, now.y - was.y) + Math.abs(now.s - was.s) * 300
+    // the glass is there a beat either side of its content: inside its parent before it splits out (the two fused) and while it
+    // merges back in, so the liquid neck forms; its content only shows once it is its own card
+    const first = tracks[k][0][0], glassOn = t >= first && (now.op > 0.01 || screen(k, t - 0.26).op > 0.01 || screen(k, t + 0.26).op > 0.01)
     const r = el.getBoundingClientRect(), blur = Math.min(14, speed * 0.55) + (1 - now.op) * 10
-    const pose: any = { dx: now.x - (r.left + r.width / 2), dy: now.y - (r.top + r.height / 2), sx: Math.max(0.0001, now.s * (now.op > 0.01 ? 1 : 0)), sy: Math.max(0.0001, now.s * (now.op > 0.01 ? 1 : 0)), rot: 0, z: now.s, cOp: now.op, cBlur: blur, cScale: 1 }
+    const pose: any = { dx: now.x - (r.left + r.width / 2), dy: now.y - (r.top + r.height / 2), sx: Math.max(0.0001, now.s * (glassOn ? 1 : 0)), sy: Math.max(0.0001, now.s * (glassOn ? 1 : 0)), rot: 0, z: now.s, cOp: now.op, cBlur: blur, cScale: 1 }
     if (k === "did") { const m = morphOf(t, size("did"), size("person")); pose.w = m.w; pose.h = m.h }
     poses.set(el, pose) }
   // everything not in the sheet stays out of sight
   for (const el of slots) if (!poses.has(el)) poses.set(el, { dx: 0, dy: 0, sx: 0.0001, sy: 0.0001, rot: 0, z: -1, cOp: 0 });
   camera.position.set(0, 0, REST_Z); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
   camState.focus = null; camState.dof = 0; camState.cutAge = 9;
+  { const l = lensAt(t), c = camAt(t); g.__filmLens?.({ x: W / 2 + (l.x - c.x) * c.z, y: H / 2 + (l.y - c.y) * c.z, d: l.d * c.z }) }
   g.__filmPose = (el: HTMLElement) => poses.get(el) ?? null; g.__filmPlace?.();
 }
 

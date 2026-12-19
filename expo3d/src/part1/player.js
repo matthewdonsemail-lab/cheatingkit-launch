@@ -106,7 +106,7 @@ function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.
 // scene's script with real pointer events (so its own glass, reveals, light ring, ripples and drag shear happen), in real
 // time; loaded a few seconds ahead, reloaded if you go back before a move. On top: the camera (an exponential push onto a
 // card, a focus pull mid-move) and the white flashes
-const logBox = document.createElement('div'); logBox.style.cssText = 'position:fixed;z-index:7;overflow:hidden;pointer-events:none;display:none;background:#000'
+const logBox = document.createElement('div'); logBox.style.cssText = 'position:fixed;z-index:7;overflow:hidden;pointer-events:none;visibility:hidden;background:#000;left:0;top:0;width:1920px;height:1080px'
 const logFr = document.createElement('iframe'); logFr.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:#000'
 const logFlash = document.createElement('div'); logFlash.style.cssText = 'position:absolute;inset:0;background:#fff;opacity:0'
 logBox.append(logFr, logFlash); document.body.appendChild(logBox)
@@ -126,10 +126,10 @@ function logPointer(type, x, y, buttons = 0) { const d = logFr.contentDocument, 
   target.dispatchEvent(new w.PointerEvent(type, o)); if (type === 'pointerup') target.dispatchEvent(new w.MouseEvent('click', o)) }
 function logGlide(from, to, ms, buttons) { const t0 = performance.now(); const step = () => { const u = Math.min(1, (performance.now() - t0) / ms), k = u * u * (3 - 2 * u); logPointer('pointermove', from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k, buttons); if (u < 1) requestAnimationFrame(step) }; step() }
 function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
-  if (e < -5 || e > logfilm.DUR) { logBox.style.display = 'none'; if (e > logfilm.DUR + 3 || e < -15) logS = null; return }
+  if (e < -5 || e > logfilm.DUR) { logBox.style.visibility = 'hidden'; if (e > logfilm.DUR + 3 || e < -15) logS = null; return }
   if (!logS) logLoad()   // loaded once: the page is a pure function of its time, so seeking anywhere in it is exact
-  logS.last = e; const S = logS; if (e < 0 || !S.ready) { logBox.style.display = 'none'; return }
-  const r = cv.getBoundingClientRect(), k = r.width / 1920; Object.assign(logBox.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  logS.last = e; const S = logS; if (e < 0 || !S.ready) { logBox.style.visibility = 'hidden'; return }
+  const r = cv.getBoundingClientRect(), k = r.width / 1920; Object.assign(logBox.style, { visibility: 'visible', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
   const d = logFr.contentDocument, w = logFr.contentWindow
   // the script: each move once, in order (a jump forward plays the ones passed at once)
   logfilm.LOGFILM.forEach((m, i) => { const [at, kind] = m; if (e < at || S.done.has(i)) return; S.done.add(i)
