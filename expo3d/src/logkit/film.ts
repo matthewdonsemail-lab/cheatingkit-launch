@@ -59,7 +59,7 @@ const LENS: [number, number, number, number][] = [[9 * B, 190, 65, 0], [10 * B, 
 function lensAt(t: number) { if (t <= LENS[0][0] || t >= LENS[LENS.length - 1][0]) return { x: 0, y: 0, d: 0 }; for (let i = 1; i < LENS.length; i++) { const a = LENS[i - 1], b = LENS[i]; if (t < b[0]) { const u = exIO((t - a[0]) / (b[0] - a[0])); return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, d: a[3] + (b[3] - a[3]) * u } } } return { x: 0, y: 0, d: 0 } }
 // the camera: [time, x, y, zoom], each move one beat. It lives close (2x); it pushes through "claude did it" and back, opens
 // to 1.5 for the tweets, pulls back to the wall (the payoff), pushes in on "who broke the database", then out
-const CAM: [number, number, number, number, string?][] = [[0, 0, 0, 2], [12 * B, 0, 0, 2.05], [13 * B, 270, 65, 4.4], [14 * B, 0, 0, 2], [20 * B, 0, 0, 2], [21 * B, 0, 0, 1.5], [24 * B, 0, 0, 1.5], [26 * B, 0, 0, 1.1], [29 * B, 0, 0, 1.12], [30 * B, 215, -280, 2.6], [34 * B, 215, -280, 2.65], [35 * B, 0, 0, 1.2], [36 * B, 0, 0, 1.2]];
+const CAM: [number, number, number, number, string?][] = [[0, 0, 0, 2], [12 * B, 0, 0, 2.05], [13 * B, 270, 65, 4.4], [14 * B, 0, 0, 2], [20 * B, 0, 0, 2], [21 * B, 0, 0, 1.5], [24 * B, 0, 0, 1.5], [25 * B, 0, 0, 1.0], [30 * B, 0, 0, 1.06], [31 * B, 0, 0, 1.0], [34 * B, 0, 0, 1.08], [35 * B, 0, 0, 2.1], [36 * B, 0, 0, 2.2]];
 function camAt(t: number) { let a = CAM[0]; for (let i = 1; i < CAM.length; i++) { const b = CAM[i]; if (t < b[0]) { const u = exIO((t - a[0]) / (b[0] - a[0])); return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, z: a[3] + (b[3] - a[3]) * u } } a = b } return { x: a[1], y: a[2], z: a[3] } }
 // the container morph: "claude did it" grows into the person card's shape as the camera goes through it
 function morphOf(t: number, from: { w: number; h: number }, to: { w: number; h: number }) { const u = exIO(seg(t, 13 * B, 14 * B)); return { w: from.w + (to.w - from.w) * u, h: from.h + (to.h - from.h) * u } }
@@ -68,7 +68,7 @@ function morphOf(t: number, from: { w: number; h: number }, to: { w: number; h: 
 const camState: { focus: { x: number; y: number; w: number; h: number } | null; dof: number; cutAge: number } = { focus: null, dof: 0, cutAge: 9 };
 function shoot(_THREE: any, camera: any, t: number) {
   const slots = [...document.querySelectorAll<HTMLElement>(".cardGrid .cardSlot")].filter((x) => x.offsetParent !== null);
-  const by: Record<string, HTMLElement> = {}; for (const [k, words] of Object.entries(WHO)) { const el = slots.find((x) => (x.dataset.filmText || "").includes(words)); if (el) by[k] = el }
+  const by: Record<string, HTMLElement> = {}; for (const [k, words] of Object.entries(WHO)) { const el = slots.find((x) => !x.dataset.filmCopy && (x.dataset.filmText || "").includes(words)); if (el) by[k] = el }
   const size = (k: string) => { const el = by[k]; return el ? { w: el.offsetWidth, h: el.offsetHeight } : { w: 420, h: 120 } }, tracks = TRACKS(size);
   const screen = (k: string, tt: number) => { const p = track(tracks[k], tt), c = camAt(tt); return { x: W / 2 + (p[1] - c.x) * c.z, y: H / 2 + (p[2] - c.y) * c.z, s: p[3] * c.z, op: p[4] } };
   const poses = new Map<HTMLElement, any>();
@@ -80,12 +80,55 @@ function shoot(_THREE: any, camera: any, t: number) {
     const pose: any = { dx: now.x - (r.left + r.width / 2), dy: now.y - (r.top + r.height / 2), sx: Math.max(0.0001, now.s * (glassOn ? 1 : 0)), sy: Math.max(0.0001, now.s * (glassOn ? 1 : 0)), rot: 0, z: now.s, cOp: now.op, cBlur: blur, cScale: 1 }
     if (k === "did") { const m = morphOf(t, size("did"), size("person")); pose.w = m.w; pose.h = m.h }
     poses.set(el, pose) }
+  // the second half: every tile (copies too) into the infinite glass grid, then a deck, a pinwheel, a push in
+  if (t >= 24 * B) late(t, slots, by, screen, poses);
   // everything not in the sheet stays out of sight
   for (const el of slots) if (!poses.has(el)) poses.set(el, { dx: 0, dy: 0, sx: 0.0001, sy: 0.0001, rot: 0, z: -1, cOp: 0 });
   camera.position.set(0, 0, REST_Z); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
   camState.focus = null; camState.dof = 0; camState.cutAge = 9;
   { const l = lensAt(t), c = camAt(t); g.__filmLens?.({ x: W / 2 + (l.x - c.x) * c.z, y: H / 2 + (l.y - c.y) * c.z, d: l.d * c.z }) }
   g.__filmPose = (el: HTMLElement) => poses.get(el) ?? null; g.__filmPlace?.();
+}
+
+// ---- the second half, after the references (footage/ref/glassgrid: Codrops' infinite liquid glass grid, Larisa Simonova's
+// and Bohdan Martovskyi's reels). 6.0 s: every card snaps into an endless grid laid on a big sphere (Codrops: the tiles wrap
+// round a torus, and their place on it is a walk across a sphere, so the middle faces you and the edges shrink and crowd
+// away), which drifts. 7.5 s: the grid collapses to a deck in the middle, and 7.75 s bursts into a pinwheel round "who broke
+// the database" (the Starling card fan). 8.5 s: the camera pushes in on it. Each move one 0.25 s beat.
+const GRID = { cols: 6, rows: 4, cw: 700, ch: 400, R: 1500 };
+const wrapc = (v: number, span: number) => ((((v + span / 2) % span) + span) % span) - span / 2;
+function gridPose(i: number, t: number) {
+  const c = i % GRID.cols, r = Math.floor(i / GRID.cols) % GRID.rows, spanX = GRID.cols * GRID.cw, spanY = GRID.rows * GRID.ch;
+  // the drift: a shove on the beat (fast, easing out), then a steady glide
+  const u = t - 25 * B, push = u <= 0 ? 0 : 1 - Math.exp(-u * 6);
+  const ox = -380 * push - 140 * Math.max(0, u), oy = -120 * push - 50 * Math.max(0, u);
+  const wx = wrapc((c - (GRID.cols - 1) / 2) * GRID.cw + ox + (r % 2) * GRID.cw * 0.5, spanX), wy = wrapc((r - (GRID.rows - 1) / 2) * GRID.ch + oy, spanY);
+  const ax = wx / GRID.R, ay = wy / GRID.R, k = Math.cos(ax) * Math.cos(ay);
+  return { x: GRID.R * Math.sin(ax), y: GRID.R * Math.sin(ay) * Math.cos(ax), s: 1.05 * k * k, edge: Math.min(1, Math.max(Math.abs(wx) / (spanX / 2), Math.abs(wy) / (spanY / 2))) };
+}
+function late(t: number, slots: HTMLElement[], by: Record<string, HTMLElement>, screen: (k: string, t: number) => any, poses: Map<HTMLElement, any>) {
+  const keyOf = new Map(Object.entries(by).map(([k, el]) => [el, k])), hero = by.broke, c = camAt(t);
+  const toScreen = (x: number, y: number, s: number) => ({ x: W / 2 + (x - c.x) * c.z, y: H / 2 + (y - c.y) * c.z, s: s * c.z });
+  slots.forEach((el, i) => {
+    const k = keyOf.get(el), from = k ? screen(k, 24 * B - 0.001) : { x: W / 2, y: H / 2, s: 0.2, op: 0 };
+    // the grid (with each tile's arrival staggered 0.02 s, snapping in over a beat)
+    const gin = backOut(seg(t, 24 * B + i * 0.02, 25 * B + i * 0.02)), gp = gridPose(i, t), gs = toScreen(gp.x, gp.y, gp.s);
+    let x = from.x + (gs.x - from.x) * gin, y = from.y + (gs.y - from.y) * gin, s = from.s + (gs.s - from.s) * gin, op = Math.max(from.op, Math.min(1, gin * 1.5)) * (1 - gp.edge * 0.65), rot = 0;
+    // the deck: everything slams to the middle, each a little turned and offset, like a stack of cards
+    const dk = exIO(seg(t, 30 * B, 31 * B)), n = slots.length, j = el === hero ? n : i;
+    if (dk > 0) { const d = toScreen((j - n / 2) * 4, (j - n / 2) * -5, 1.0); x += (d.x - x) * dk; y += (d.y - y) * dk; s += (d.s - s) * dk; op += ((j === n ? 1 : 0.08) - op) * dk; rot += (((j * 37) % 13) - 6) * 0.012 * dk }
+    // the pinwheel: out of the deck into two rings round the hero, each tile turned along its spoke, the wheel still turning
+    const pw = backOut(seg(t, 31 * B, 32 * B)), spin = Math.max(0, t - 31 * B) * 0.35;
+    if (pw > 0) {
+      let px = 0, py = 0, ps = 1.3, pr = 0;
+      if (el !== hero) { const ring = i % 2, m = Math.ceil(n / 2), a = ((Math.floor(i / 2) + ring * 0.5) / m) * Math.PI * 2 + spin * (ring ? -1 : 1), rad = ring ? 880 : 560;
+        px = Math.cos(a) * rad * 1.25; py = Math.sin(a) * rad * 0.8; ps = ring ? 0.6 : 0.78; pr = a + Math.PI / 2 }
+      const p = toScreen(px, py, ps); x += (p.x - x) * pw; y += (p.y - y) * pw; s += (p.s - s) * pw; rot += (pr - rot) * Math.min(1, pw); op = el === hero ? 1 : op + (0.8 - op) * pw }
+    const was = el.getBoundingClientRect(), speed = Math.abs(gin * (1 - gin)) * 40 + Math.abs(dk * (1 - dk)) * 50 + Math.abs(pw * (1 - pw)) * 50;
+    // the push in: the hero sharp, the wheel falls out of focus
+    const focus = el === hero ? 0 : exIO(seg(t, 34 * B, 35 * B)) * 9;
+    poses.set(el, { dx: x - (was.left + was.width / 2), dy: y - (was.top + was.height / 2), sx: Math.max(0.0001, s), sy: Math.max(0.0001, s), rot, z: el === hero ? 9 : s, cOp: op, cBlur: Math.min(14, speed) + (1 - op) * 6 + focus, cScale: 1 });
+  });
 }
 
 // ---- the world: Part 2's unkey backdrop (flat.js backdrop + blobs: the dot grid and the grainy grey blocks that drift and

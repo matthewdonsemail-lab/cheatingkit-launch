@@ -462,7 +462,8 @@ async function filmCompose(): Promise<void> {
   cardGrid.replaceChildren(); grid.hidden = true; cardGrid.hidden = false; cardGrid.classList.add("filmComposition");
   const all = ((await (await fetch("/part1/logmap/film/cards.json")).json()) as { cards: MapCard[] }).cards;
   if (seq !== openSeq) return;
-  for (const card of all) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text;   // its words, for the film to find it by (the content moves into the canvas host)
+  // twice over: the film's infinite grid needs more tiles than there are cards (the copies are marked, and never found by words)
+  for (const [n, card] of [...all, ...all].entries()) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text; if (n >= all.length) slot.dataset.filmCopy = "1";   // its words, for the film to find it by (the content moves into the canvas host)
     loadObserver.observe(slot) }   // no app reveal: the film fades each card in itself, as a function of its time
   placeGlass();
 }
