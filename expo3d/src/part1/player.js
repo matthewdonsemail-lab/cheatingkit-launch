@@ -147,9 +147,8 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
     else if (kind === 'drag') { const el = logFind(m[2]); if (el) { const c = logCenter(el), to = { x: c.x + m[3], y: c.y + m[4] }; logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, to, m[5] * 1000, 1); setTimeout(() => logPointer('pointerup', to.x, to.y, 0), m[5] * 1000 + 40); S.pt = to } } })
   // the page does the 3D (its camera moves the cards and the world together) from the cutaway's time; the flashes on top,
   // and the backdrop flipping inverted on them and on the beats
-  let flash = 0, inv = false; for (const m of logfilm.LOGFILM) if (m[1] === 'flash' && e >= m[0] && e < m[0] + m[2]) { flash = (e - m[0]) < m[2] * 0.5 ? 0.9 : 0; inv = true }
-  if (e > 1.6 && Math.floor(e * 30) % 36 < 3) inv = !inv
-  w.__filmT = e; w.__filmInv = inv; logFr.style.transform = `scale(${k})`; logFlash.style.opacity = String(flash) }
+  // no flashes and no inverting: the page's ground is calm
+  w.__filmT = e; logFr.style.transform = `scale(${k})` }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }

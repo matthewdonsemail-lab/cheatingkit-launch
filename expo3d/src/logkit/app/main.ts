@@ -462,8 +462,15 @@ async function filmCompose(): Promise<void> {
   cardGrid.replaceChildren(); grid.hidden = true; cardGrid.hidden = false; cardGrid.classList.add("filmComposition");
   const all = ((await (await fetch("/part1/logmap/film/cards.json")).json()) as { cards: MapCard[] }).cards;
   if (seq !== openSeq) return;
-  // twice over: the film's infinite grid needs more tiles than there are cards (the copies are marked, and never found by words)
-  for (const [n, card] of all.entries()) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text; if (n >= all.length) slot.dataset.filmCopy = "1";   // its words, for the film to find it by (the content moves into the canvas host)
+  // every picture loaded first: the cards draw them as CSS backgrounds, and a card is drawn into the glass once
+  const pics = [...new Set(JSON.stringify(all).match(/"(?:pictureUrl|ownerPictureUrl|url)":"([^"]+)"/g)?.map((m) => m.replace(/^"[^"]+":"|"$/g, "")) ?? [])];
+  await Promise.all(pics.map((u) => new Promise<void>((done) => { const im = new Image(); im.onload = im.onerror = () => done(); im.src = u; setTimeout(done, 4000) })));
+  if (seq !== openSeq) return;
+  // the glass draws a card's <img>s but not CSS background pictures: give every background picture an <img> filling it
+  const pictured = (el: HTMLElement) => { for (const box of [el, ...el.querySelectorAll<HTMLElement>("*")]) { const m = box.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/); if (!m) continue;
+    const im = document.createElement("img"); im.src = m[1]; im.alt = ""; im.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block";
+    box.style.backgroundImage = "none"; if (!box.style.position) box.style.position = "relative"; box.style.overflow = "hidden"; box.append(im) } return el };
+  for (const [n, card] of all.entries()) { const el = pictured(renderCard(card)), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text; if (n >= all.length) slot.dataset.filmCopy = "1";   // its words, for the film to find it by (the content moves into the canvas host)
     loadObserver.observe(slot) }   // no app reveal: the film fades each card in itself, as a function of its time
   placeGlass();
 }

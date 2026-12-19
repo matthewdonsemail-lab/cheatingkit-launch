@@ -19,110 +19,96 @@ const REST_Z = 10, FOV = 40, PX = H / (2 * REST_Z * Math.tan((FOV / 2) * Math.PI
 const g = globalThis as any;
 const plan = () => (g.__plan || []) as any[];
 
-// ---- the beat sheet. One glass object, after the liquid glass references (footage/ref/pixlpin: the glass widgets reel,
-// Chan Karunamuni's design system, vlad's notification; footage/ref/glassgrid: the 3D tile grid) and the taste and motion
-// notes (footage/ref/taste: one subject dominates, use the space, carry the subject from shot to shot, no bounce, entrances
-// from 0.96 with opacity and blur, ease-out to enter, a strong ease-in-out to move):
-//   0.1 s   a droplet of glass in the middle grows into Mandeep's message; 1.35 s my reply slides out from under it
-//   2.55 s  both fade, fold to a pill, and the pill grows into "who broke the database"; 4.0 s "claude did it" under it
-//   5.0 s   the question folds into the answer, and "claude did it" grows into Mandeep's card; held
-//   6.8 s   his card settles into its place in a big grid of everything, running off the edges, the camera drifting
+// ---- the beat sheet: one continuous camera through one structure, after the reference the cut is modelled on
+// (footage/ref/pixlpin/target.mp4, measured at 0.25 s): the cards spiral out of a point into a ring; the ring, seen at an
+// angle in perspective, turns slowly; the camera flies through it; inside, the cards stand in a column, big enough to read,
+// and the camera travels down it at an even speed, a card about every 0.8 s (the story, top to bottom: the usage message, my
+// reply, "who broke the database", "claude did it", Mandeep's card); then it pulls back out, the ring forms again and spirals
+// back into the point. Nothing snaps or stops: every move eases in and out into the next. Real 3D: each card has a place
+// in space and is projected through the camera (perspective scale), so near cards are big and far ones small.
 // Every value is a pure function of time, so any frame can be sought exactly.
-type Key = { t: number; x?: number; y?: number; s?: number; op?: number; gw?: number; gh?: number; r?: number; g?: number; e?: "o" | "io" };
 const bez = (x1: number, y1: number, x2: number, y2: number) => (u: number) => { if (u <= 0) return 0; if (u >= 1) return 1; let lo = 0, hi = 1, m = u; for (let i = 0; i < 24; i++) { m = (lo + hi) / 2; const bx = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (bx < u) lo = m; else hi = m } return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m };
 const easeOut = bez(0.23, 1, 0.32, 1), easeIO = bez(0.65, 0, 0.35, 1);
-const WHO: Record<string, string> = { usage: "claude usage at 100%", twice: "used it like twice", broke: "who broke the database", did: "claude did it", diss: "diss track", refused: "refused so that", person: "Hermes-log", tw0: "physical log product", tw1: "money from yc", tw2: "attention economy", tw3: "great little model", tw4: "never been a reason" };
-// a key holds what it sets; anything left out carries over from the key before. gw / gh / r: the glass's own size and
-// corner radius (unset: the card's own shape); g: whether the glass is there at all
-type Pose = { x: number; y: number; s: number; op: number; gw: number; gh: number; r: number; g: number };
-function track(keys: Key[], t: number, nat: { w: number; h: number }): Pose {
-  const full: Pose[] = []; let p: Pose = { x: 0, y: 0, s: 1, op: 0, gw: nat.w, gh: nat.h, r: -1, g: 0 };
-  for (const k of keys) { p = { x: k.x ?? p.x, y: k.y ?? p.y, s: k.s ?? p.s, op: k.op ?? p.op, gw: k.gw ?? p.gw, gh: k.gh ?? p.gh, r: k.r ?? p.r, g: k.g ?? p.g }; full.push(p) }
-  if (t < keys[0].t) return { ...full[0], g: 0 };
-  for (let i = 1; i < keys.length; i++) if (t < keys[i].t) {
-    const a = full[i - 1], b = full[i], u = (t - keys[i - 1].t) / (keys[i].t - keys[i - 1].t), e = (keys[i].e === "o" ? easeOut : easeIO)(u), L = (x: number, y: number) => x + (y - x) * e;
-    // the glass is there or not, switching on its key; a radius left unset is the card's own (28)
-    return { x: L(a.x, b.x), y: L(a.y, b.y), s: L(a.s, b.s), op: L(a.op, b.op), gw: L(a.gw, b.gw), gh: L(a.gh, b.gh), r: a.r < 0 && b.r < 0 ? -1 : L(a.r < 0 ? 28 : a.r, b.r < 0 ? 28 : b.r), g: a.g } }
-  return full[full.length - 1];
-}
-const NATW = (n: { w: number; h: number }) => n.w, NATH = (n: { w: number; h: number }) => n.h;
-// the big grid at the end: 4 x 3, in reading order, Mandeep's card a little left of the middle
-const ORDER = ["usage", "twice", "broke", "tw1", "tw0", "person", "did", "tw2", "diss", "refused", "tw3", "tw4"];
-const cell = (k: string): [number, number] => { const i = ORDER.indexOf(k); return [((i % 4) - 1.5) * 480, (Math.floor(i / 4) - 1) * 330] };
-const GS = 1.0, GRID_T = 6.8;
-function gridKeys(k: string, from?: Key[]): Key[] {
-  const [x, y] = cell(k), d = Math.hypot(x + 240, y) / 1000;   // the others come in from the middle outwards
-  if (from) return [...from, { t: GRID_T, e: "io" }, { t: GRID_T + 0.8, x, y, s: GS, e: "io" }];
-  const at = GRID_T + 0.35 + d * 0.5;
-  return [{ t: 0, x, y, s: GS * 0.96, op: 0, g: 0 }, { t: at - 0.001, g: 0 }, { t: at, g: 1 }, { t: at + 0.6, s: GS, op: 0.9, e: "o" }];
-}
-const P = 64;   // the pill's height (and the droplet's size), in the card's own px
-function TRACKS(n: Record<string, { w: number; h: number }>): Record<string, Key[]> {
-  const Y = 72;   // a pair: the question above, the answer below
-  return {
-    // the droplet grows into the message, then its words come up
-    usage: [{ t: 0.1, x: 0, y: 0, s: 1, op: 0, gw: 24, gh: 24, r: 12, g: 1 }, { t: 0.4, gw: P, gh: P, r: P / 2, e: "o" }, { t: 0.85, gw: NATW(n.usage), gh: NATH(n.usage), r: 28 }, { t: 1.15, op: 1, e: "o" },
-      { t: 1.35 }, { t: 1.8, y: -Y }, { t: 2.55 }, { t: 2.75, op: 0 }, { t: 3.05, y: 0, gw: 200, gh: P, r: P / 2 }, { t: 3.06, g: 0 }],
-    // the reply slides out from under it
-    twice: [{ t: 1.35, x: 0, y: 0, s: 1, op: 0, g: 1 }, { t: 1.8, y: Y }, { t: 1.95, op: 0 }, { t: 2.25, op: 1, e: "o" },
-      { t: 2.55 }, { t: 2.75, op: 0 }, { t: 3.05, y: 0, gw: 200, gh: P, r: P / 2 }, { t: 3.06, g: 0 }],
-    // the pill grows into the next question
-    broke: [{ t: 3.05, x: 0, y: 0, s: 1, op: 0, gw: 200, gh: P, r: P / 2, g: 1 }, { t: 3.4, gw: NATW(n.broke), gh: NATH(n.broke), r: 28 }, { t: 3.7, op: 1, e: "o" },
-      { t: 4.0 }, { t: 4.45, y: -Y }, { t: 5.0 }, { t: 5.2, op: 0 }, { t: 5.5, y: Y, gw: 200, gh: P, r: P / 2 }, { t: 5.51, g: 0 }],
-    did: [{ t: 4.0, x: 0, y: 0, s: 1, op: 0, g: 1 }, { t: 4.45, y: Y }, { t: 4.6, op: 0 }, { t: 4.9, op: 1, e: "o" },
-      { t: 5.2 }, { t: 5.4, op: 0 }, { t: 5.95, y: 0, gw: NATW(n.person) * 0.9, gh: NATH(n.person) * 0.9, r: 28 }, { t: 5.96, g: 0 }],
-    // "claude did it" has grown into his card; held; then it settles into the grid
-    person: gridKeys("person", [{ t: 5.95, x: 0, y: 0, s: 0.9, op: 0, g: 1 }, { t: 6.3, op: 1, e: "o" }]),
-    ...Object.fromEntries(ORDER.filter((k) => k !== "person").map((k) => [k + "@grid", gridKeys(k)])),
-  };
-}
-// the camera: close on the one object, breathing in slowly; then it eases back onto the grid and keeps drifting across it
+const WHO: Record<string, string> = { usage: "claude usage at 100%", twice: "used it like twice", broke: "who broke the database", did: "claude did it", person: "Hermes-log", tw0: "physical log product", tw1: "money from yc", tw2: "attention economy", tw3: "great little model", tw4: "never been a reason", diss: "diss track", refused: "refused so that" };
+const ORDER = Object.keys(WHO), N = ORDER.length;
+const F = 1150;                       // the lens: px per unit at distance 1
+const RING = { r: 760, s: 0.62 };     // the ring's radius and the cards' size on it
+const COL = { gap: 175, z: -1150, s: 0.72 };   // the column: spacing, depth, size (close to the lens: big, cropped by the frame)
+// the timeline
+const T = { out: 0.05, ring: 0.95, fly0: 3.0, fly1: 4.3, read0: 4.3, read1: 7.5, back1: 8.35, in0: 8.25, end: 9.0 };
 function camAt(t: number) {
-  const close = { x: 0, y: 0, z: 1.75 + 0.1 * Math.min(1, t / GRID_T) }, u = easeIO(seg(t, GRID_T, GRID_T + 1.1)), drift = Math.max(0, t - GRID_T) * 26;
-  const wide = { x: -120 + drift, y: 10, z: 1.12 };
-  return { x: close.x + (wide.x - close.x) * u, y: close.y + (wide.y - close.y) * u, z: close.z + (wide.z - close.z) * u };
+  const fly = easeIO(seg(t, T.fly0, T.fly1)), back = easeIO(seg(t, T.read1, T.back1));
+  const z = 2700 - 120 * seg(t, 0, T.fly0) + (-520 - 2580) * fly + (2700 + 520) * back;
+  const last = 4 * COL.gap + 70, read = easeIO(seg(t, T.read0, T.read1));
+  const y = last * read * (1 - back) + 0;
+  const reading = seg(t, T.read0 - 0.3, T.read1 + 0.3) > 0 ? Math.sin(Math.PI * seg(t, T.read0 - 0.3, T.read1 + 0.3)) : 0;
+  return { x: Math.sin(t * 0.55) * 60 * reading, y, z: z - 140 * reading };
+}
+// the ring: seen at an angle (tilted back), turning slowly; it straightens as the camera flies in
+function ringPos(i: number, t: number) {
+  const tilt = 1.05 - 0.75 * easeIO(seg(t, T.fly0, T.fly1)) + 0.75 * easeIO(seg(t, T.read1, T.back1));
+  const spin = t * 0.32;
+  const born = easeOut(seg(t, T.out + i * 0.05, T.ring + i * 0.05)), gone = easeIO(seg(t, T.in0 + i * 0.03, T.end));
+  const r = RING.r * born * (1 - gone), a = (i / N) * Math.PI * 2 + spin + (1 - born) * 1.6 - gone * 1.6;
+  const lx = Math.cos(a) * r, ly = Math.sin(a) * r;
+  return { x: lx, y: ly * Math.cos(tilt), z: ly * Math.sin(tilt), s: RING.s * (0.35 + 0.65 * born) * (1 - 0.6 * gone), op: Math.min(1, born * 1.4) * (1 - gone) };
+}
+// the column: the story top to bottom, offset left and right a little, in front of the ring
+// the story (the first five) passes close to the lens; the rest float on layers further back, drifting past slower
+function colPos(i: number) {
+  if (i < 5) return { x: (i % 2 ? 1 : -1) * 70, y: i * COL.gap + (i === 4 ? 70 : 0), z: COL.z - (i % 2) * 30, s: COL.s, op: 1 };
+  const j = i - 5; return { x: [-1, 1, -0.6, 0.7, -1.1, 1.2, 0][j] * 820, y: -260 + j * 230, z: -2400 - (j % 3) * 550, s: 0.75, op: 0.85 };
 }
 
-// ---- each frame: every card's pose from the tracks and the camera; speed sets a little defocus
+// ---- each frame: every card's place in space, projected through the camera; speed gives a touch of defocus
 const camState: { focus: { x: number; y: number; w: number; h: number } | null; dof: number; cutAge: number } = { focus: null, dof: 0, cutAge: 9 };
+function placeAt(i: number, t: number) {
+  const r = ringPos(i, t), c = colPos(i);
+  const w = easeIO(seg(t, T.fly0 + 0.1 + i * 0.04, T.fly1 + i * 0.04)) * (1 - easeIO(seg(t, T.read1 - 0.1 + i * 0.02, T.back1 - 0.25 + i * 0.02)));
+  const L = (a: number, b: number) => a + (b - a) * w;
+  return { x: L(r.x, c.x), y: L(r.y, c.y), z: L(r.z, c.z), s: L(r.s, c.s), op: L(r.op, c.op) };
+}
+function project(p: { x: number; y: number; z: number; s: number }, cam: { x: number; y: number; z: number }) {
+  const d = cam.z - p.z; if (d < 60) return null; const k = F / d * 1.6;
+  return { x: W / 2 + (p.x - cam.x) * k, y: H / 2 + (p.y - cam.y) * k, s: p.s * k, d };
+}
 function shoot(_THREE: any, camera: any, t: number) {
   const slots = [...document.querySelectorAll<HTMLElement>(".cardGrid .cardSlot")].filter((x) => x.offsetParent !== null);
   const by: Record<string, HTMLElement> = {}; for (const [k, words] of Object.entries(WHO)) { const el = slots.find((x) => (x.dataset.filmText || "").includes(words)); if (el) by[k] = el }
-  const nat: Record<string, { w: number; h: number }> = {}; for (const k of Object.keys(WHO)) { const el = by[k]; nat[k] = el ? { w: el.offsetWidth, h: el.offsetHeight } : { w: 420, h: 120 } }
-  const tracks = TRACKS(nat), c = camAt(t), cw = camAt(t - 1 / 30);
-  const poses = new Map<HTMLElement, any>();
-  for (const [k, el] of Object.entries(by)) {
-    // the story tracks until the grid, then each card's own place in it (the person card carries straight through)
-    const story = tracks[k], grid = tracks[k + "@grid"], keys = k === "person" ? story : t < GRID_T && story ? story : grid ?? story;
-    if (!keys) continue;
-    const p = track(keys, t, nat[k]), q = track(keys, t - 1 / 30, nat[k]);
-    const sx = W / 2 + (p.x - c.x) * c.z, sy = H / 2 + (p.y - c.y) * c.z, s = p.s * c.z;
-    const speed = Math.hypot(sx - (W / 2 + (q.x - cw.x) * cw.z), sy - (H / 2 + (q.y - cw.y) * cw.z));
-    const r = el.getBoundingClientRect(), on = p.g > 0.5;
-    const pose: any = { dx: sx - (r.left + r.width / 2), dy: sy - (r.top + r.height / 2), sx: on ? s : 0.0001, sy: on ? s : 0.0001, rot: 0, z: t < GRID_T ? ({ usage: 3, broke: 3, twice: 2, did: 2, person: 4 } as Record<string, number>)[k] ?? 1 : k === "person" ? 9 : p.s,   // an answer slides out from behind its question
-      cOp: p.op, cBlur: Math.min(6, speed * 0.08) + (1 - p.op) * 6, cScale: 0.96 + 0.04 * p.op };
-    if (Math.abs(p.gw - nat[k].w) > 0.5 || Math.abs(p.gh - nat[k].h) > 0.5 || p.r >= 0) { pose.w = p.gw; pose.h = p.gh; if (p.r >= 0) pose.r = p.r }
-    poses.set(el, pose) }
+  const cam = camAt(t), camW = camAt(t - 1 / 30), poses = new Map<HTMLElement, any>();
+  ORDER.forEach((k, i) => { const el = by[k]; if (!el) return;
+    const p = placeAt(i, t), q = placeAt(i, t - 1 / 30), a = project(p, cam), b = project(q, camW), r = el.getBoundingClientRect();
+    if (!a || p.op < 0.01) { poses.set(el, { dx: 0, dy: 0, sx: 0.0001, sy: 0.0001, rot: 0, z: -1, cOp: 0 }); return }
+    const speed = b ? Math.hypot(a.x - b.x, a.y - b.y) : 0, near = Math.max(0, 1 - (a.d - 200) / 200);   // fades as it reaches the lens
+    poses.set(el, { dx: a.x - (r.left + r.width / 2), dy: a.y - (r.top + r.height / 2), sx: a.s, sy: a.s, rot: 0, z: 100000 - a.d, cOp: p.op * (1 - near), cBlur: Math.min(7, speed * 0.05) + near * 6, cScale: 1 });
+  });
   for (const el of slots) if (!poses.has(el)) poses.set(el, { dx: 0, dy: 0, sx: 0.0001, sy: 0.0001, rot: 0, z: -1, cOp: 0 });
   camera.position.set(0, 0, REST_Z); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
   camState.focus = null; camState.dof = 0; camState.cutAge = 9;
   g.__filmPose = (el: HTMLElement) => poses.get(el) ?? null; g.__filmPlace?.();
 }
 
-// ---- the world: Part 2's unkey backdrop (flat.js backdrop + blobs: the dot grid and the grainy grey blocks that drift and
-// morph, darker), flat to the camera through every angle (it rides on the camera); the glass bends it
-const back = (u: number, k = 3) => { u = Math.max(0, Math.min(1, u)); return 1 + (k + 1) * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2) };
-const lo = Object.assign(document.createElement("canvas"), { width: 240, height: 135 }), lg = lo.getContext("2d")!, img = lg.createImageData(240, 135);
-function unkey(cv: HTMLCanvasElement, t: number, inv: boolean) {
-  const x = cv.getContext("2d")!, w = cv.width, h = cv.height, d = img.data;
-  for (let y = 0; y < 135; y++) for (let xx = 0; xx < 240; xx++) { const bx = Math.floor(xx / 6) * 6, by = Math.floor(y / 6) * 6;
-    const n = Math.sin(bx * 0.018 + t * 0.35) * 0.9 + Math.sin(by * 0.03 - t * 0.28) * 0.8 + Math.sin((bx - by) * 0.012 + t * 0.2) * 0.7 + Math.sin(Math.hypot(bx - 150, by - 60) * 0.03 - t * 0.4) * 0.6;
-    const softv = Math.sin(xx * 0.02 + t * 0.35) * 0.9 + Math.sin(y * 0.03 - t * 0.28) * 0.8, k = (y * 240 + xx) * 4, grain = hash(xx + Math.floor(t * 15) * 7, y + Math.floor(t * 15) * 3);
-    let v = n > 0.35 ? 17 + Math.max(0, softv) * 9 + grain * 11 : 6 + grain * 4; if (inv) v = 255 - v * 2.2; d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255 }
-  lg.putImageData(img, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(lo, -w * 0.26, -h * 0.28, w * 1.52, h * 1.56); x.imageSmoothingEnabled = true;
-  x.fillStyle = inv ? "#cfcfcf" : "#1b1b1b"; const off = ((t * 9) % 37) / 2; x.beginPath(); for (let y = 0; y < h; y += 18.5) for (let xx = -18.5; xx < w + 18.5; xx += 18.5) x.roundRect(xx + off - 0.75, y - 0.75, 1.5, 1.5, 0.01); x.fill();
-  for (let i = 0; i < 6; i++) { const f = Math.floor(t * 1.5 + i * 0.7), life = (t * 1.5 + i * 0.7) % 1; if (hash(i, f) < 0.35) continue;
-    const s2 = (5 + hash(i, 3) * 11) * back(life * 4) * (life > 0.85 ? 0 : 1); x.fillStyle = GREEN; x.beginPath(); x.roundRect(hash(i, f + 1) * w - s2 / 2, hash(i + 9, f) * h - s2 / 2, s2, s2, 0.01); x.fill() }
+// ---- the world: a calm studio ground (after the liquid glass references, footage/ref/pixlpin: one soft graded ground with
+// slow light the glass can bend; nothing on it flashes or pops). Near-black, a little lighter at the top, three very soft
+// lights drifting slowly (Part 2's green, a cool teal, a dim white key), a vignette, a fine still grain. It rides on the
+// camera, so it never moves with the cards: the cards move over it
+const grainC = (() => { const c = Object.assign(document.createElement("canvas"), { width: 256, height: 256 }), x = c.getContext("2d")!, im = x.createImageData(256, 256);
+  for (let i = 0; i < 256 * 256; i++) { const v = Math.floor(hash(i % 256, Math.floor(i / 256)) * 255); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255 }
+  x.putImageData(im, 0, 0); return c })();
+// the ground, after the reference: light, flat, a big wordmark set in grey dots behind everything, small captions in the
+// corners. Still: only the cards move
+const mark = (() => { const c = Object.assign(document.createElement("canvas"), { width: 96, height: 54 }), x = c.getContext("2d")!;
+  x.fillStyle = "#000"; x.font = "bold 44px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("log", 48, 25); return x.getImageData(0, 0, 96, 54).data })();
+function studio(cv: HTMLCanvasElement, _t: number) {
+  const x = cv.getContext("2d")!, w = cv.width, h = cv.height;
+  x.globalCompositeOperation = "source-over"; x.globalAlpha = 1; x.fillStyle = "#626464"; x.beginPath(); x.roundRect(0, 0, w, h, 0.01); x.fill();
+  const step = w / 96; x.fillStyle = "#6f7272"; x.beginPath();
+  for (let yy = 0; yy < 54; yy++) for (let xx = 0; xx < 96; xx++) if (mark[(yy * 96 + xx) * 4 + 3] > 120) x.arc(xx * step + step / 2, yy * step + step / 2, step * 0.36, 0, Math.PI * 2), x.moveTo(xx * step + step, yy * step + step / 2);
+  x.fill();
+  x.fillStyle = "#a9abaa"; x.font = "500 9px Arial"; x.textBaseline = "top";
+  const cap = (s2: string[], cx: number, cy: number, al: CanvasTextAlign) => { x.textAlign = al; s2.forEach((l, i) => x.fillText(l, cx, cy + i * 12)) };
+  cap(["Log", "a memory of everything we say"], 24, 22, "left"); cap(["CheatingKit", "used on ourselves"], w / 2, 22, "center"); cap(["2026"], w - 24, 22, "right");
+  cap(["Discord, X, iMessage", "Slack, Telegram"], 24, h - 46, "left"); cap(["every message", "every person", "every promise"], w - 24, h - 58, "right");
 }
 g.__filmWorld = (THREE: any) => {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 400); camera.position.set(0, 0, REST_Z); scene.add(camera);
@@ -130,7 +116,7 @@ g.__filmWorld = (THREE: any) => {
   // the backdrop rides on the camera, 60 units out, filling the frame: always face-on, whatever the angle
   const D = 60, hh = 2 * D * Math.tan((FOV / 2) * Math.PI / 180), bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bT, depthWrite: false }));
   bg.position.set(0, 0, -D); bg.scale.set(hh * (W / H) * 1.08, hh * 1.08, 1); camera.add(bg);
-  const tick = () => { const t = g.__filmT ?? performance.now() / 1000; unkey(bC, t, !!g.__filmInv); bT.needsUpdate = true; shoot(THREE, camera, t) };
+  const tick = () => { const t = g.__filmT ?? performance.now() / 1000; studio(bC, t); bT.needsUpdate = true; shoot(THREE, camera, t) };
   return { scene, camera, tick };
 };
 

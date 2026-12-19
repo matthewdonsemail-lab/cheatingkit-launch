@@ -24,25 +24,25 @@
     "media": [
      {
       "type": "photo",
-      "url": "https://pbs.twimg.com/media/HZOfVwDbkAAEoOG.jpg",
+      "url": "/part1/logmap/film/pics/c999e3fb3866.jpg",
       "width": 900,
       "height": 840
      },
      {
       "type": "photo",
-      "url": "https://pbs.twimg.com/media/HZOfVwCacAAo1bk.jpg",
+      "url": "/part1/logmap/film/pics/d0abd9cf7a0c.jpg",
       "width": 1116,
       "height": 1059
      },
      {
       "type": "photo",
-      "url": "https://pbs.twimg.com/media/HZOfVwCbsAA9meY.jpg",
+      "url": "/part1/logmap/film/pics/b45cbc08c61a.jpg",
       "width": 2048,
       "height": 1974
      },
      {
       "type": "photo",
-      "url": "https://pbs.twimg.com/media/HZOfVwBbgAEQMqc.jpg",
+      "url": "/part1/logmap/film/pics/23ffe5e25a5d.jpg",
       "width": 2048,
       "height": 1974
      }
@@ -60,7 +60,7 @@
     {
      "name": "이상범",
      "handle": "0thernes_ai",
-     "pictureUrl": "https://pbs.twimg.com/profile_images/2063585703305609216/uAZbS-JU_normal.jpg",
+     "pictureUrl": "/part1/logmap/film/pics/61065913b3cb.jpg",
      "verified": true,
      "followers": 1266,
      "followsYou": false
@@ -84,7 +84,7 @@
     {
      "name": "Seth Bannon",
      "handle": "sethbannon",
-     "pictureUrl": "https://pbs.twimg.com/profile_images/2078352134706475008/yDA-uuRj_normal.jpg",
+     "pictureUrl": "/part1/logmap/film/pics/85111943ec0a.jpg",
      "verified": true,
      "followers": 40916,
      "followsYou": false
@@ -108,7 +108,7 @@
     {
      "name": "Subquadratic",
      "handle": "subquadratic",
-     "pictureUrl": "https://pbs.twimg.com/profile_images/2083278591983280128/fB_b1haz_normal.jpg",
+     "pictureUrl": "/part1/logmap/film/pics/32daf9c23f04.jpg",
      "verified": null,
      "followers": 23262,
      "followsYou": true
@@ -133,7 +133,7 @@
     {
      "name": "Shawn",
      "handle": "shawntenam",
-     "pictureUrl": "https://pbs.twimg.com/profile_images/2073259339150692352/J9zGFFiZ_normal.jpg",
+     "pictureUrl": "/part1/logmap/film/pics/55ffa08913d9.jpg",
      "verified": null,
      "followers": 1401,
      "followsYou": true
