@@ -29,7 +29,7 @@ export function build() {
   const WIDE = [tkCam('Matt · meltdown call', 1920, 1080, CUT + 0.5, FIT_M, [tm('14_38_44'), 40, 52], []), tkCam('Mandeep · meltdown call', 1920, 1080, CUT + 0.5, FIT_D, [td('17_23_38_43'), 100, 112], [[0, 'mdPlease']])]
   const UI = find('claude code · ui'), CY = find('error · cyber'), LL = find('reply · llm'), UN = find('error · unable')
   // ---------- the Discord call ----------
-  const aMatt = avatar('Matt', 'footage/matt_laptop.jpg', 0.519, 0.36, 2.0), aMan = avatar('Mandeep', 'footage/mandeep_laptop.jpg', 0.487, 0.3, 2.3)
+  const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord call · ui', 3840, 2160, CUT + 0.2, DC.base); discord(C, 1080, true, aMatt, aMan, WIDE)
   ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))
   const CD = discordDesk('mac · discord call', C, CUT + 0.2, 'Thu 17 Dec  2:24 PM'); G.K = 1; G.DX = G.DY = 0

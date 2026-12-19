@@ -6,7 +6,7 @@
 // (shot 15, the screen share). The music ends on the first slam (project.js).
 import { whoosh, G, WHITE, FONTB, FONT, find, comp, rect, dot, text, textWidth, icon, masked, avatar, shadow, sfx } from '../api.js'
 import { DISCORD_ASSETS } from '../discord.js'
-export const ASSETS = [...DISCORD_ASSETS, 'assets/discord/Handset_white.svg', 'assets/discord/HangUp_white.svg', 'footage/mandeep_laptop.jpg']
+export const ASSETS = [...DISCORD_ASSETS, 'assets/discord/Handset_white.svg', 'assets/discord/HangUp_white.svg', 'assets/team/mandeep_avatar.jpg']
 const PAPER = [0.98, 0.98, 0.98]
 export const RISE = 3.72   // the riser's length: the picture comes in on the drop, after it
 
@@ -28,7 +28,7 @@ export function build() {
   const lm = WIN.addSource(LT, 'the letters'); lm.blend = 'destination-in'; lm.position.setValue([960, 540])
   // ---------- Mandeep's incoming call, sliding up over the words ----------
   const CARD = comp('incoming call · card', 1920, 1080, DUR - D0 + 0.2), PX = 960, PY = 540, S = 1.5, PW = 330 * S, PH = 420 * S
-  const aMan = avatar('Mandeep', 'footage/mandeep_laptop.jpg', 0.487, 0.3, 2.3), pop = [shadow(CARD, 'call', PX, PY, PW, PH), rect(CARD, 'call', PX, PY, PW, PH, [0.192, 0.2, 0.22], [0.27, 0.28, 0.3], 16 * S, 1)]
+  const aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35), pop = [shadow(CARD, 'call', PX, PY, PW, PH), rect(CARD, 'call', PX, PY, PW, PH, [0.192, 0.2, 0.22], [0.27, 0.28, 0.3], 16 * S, 1)]
   const ring = dot(CARD, 'ring', PX, PY - 70 * S, 150 * S, null, [0.345, 0.396, 0.949], 4 * S); ring.scale.expression = (t) => { const k = 100 + 18 * ((t * 1.6) % 1); return [k, k] }; ring.opacity.expression = (t) => 100 * (1 - ((t * 1.6) % 1))
   pop.push(ring, masked(CARD, aMan, 'caller', PX, PY - 70 * S, 120 * S, 120 * S, 60 * S), text(CARD, 'caller name', 'Mandeep', PX, PY + 30 * S, 26 * S, WHITE, FONTB, 'c'), text(CARD, 'incoming', 'Incoming Call...', PX, PY + 62 * S, 17 * S, [0.71, 0.73, 0.76], FONT, 'c'))
   // the buttons, with Discord's own icons: hang up (red), pick up (green)

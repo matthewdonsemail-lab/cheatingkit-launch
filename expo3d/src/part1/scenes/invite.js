@@ -5,7 +5,7 @@ import { sfx, G, F, WHITE, BLACK, FONT, FONTB, P2, comp, rect, dot, path, text, 
 import { M as tm } from '../takes.js'
 export { CLOSE_M }
 
-export const ASSETS = ['cheatingkit/landing_fullscreen.png', 'footage/matt_laptop.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png',
+export const ASSETS = ['cheatingkit/landing_fullscreen.png', 'assets/team/matthew_avatar.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png',
   ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`),
   'assets/gmail/gmail_app.png', 'assets/gmail/gmail_lockup.png', ...['calendar_2020q4', 'keep_2020q4v3', 'tasks_2021', 'contacts_2022'].map((n) => `assets/gmail/${n}.png`),
   ...['menu', 'search', 'tune', 'help-outline', 'settings-outline', 'apps', 'edit-outline', 'inbox-outline', 'star-outline', 'schedule-outline', 'send-outline', 'draft-outline', 'shopping-bag-outline', 'expand-more', 'add',
@@ -33,7 +33,7 @@ export function build() {
   rect(D, 'gm page', 960, 481, 1920, 962, [0.973, 0.98, 0.992]); rect(D, 'gm card', 1035, 505, 1686, 914, WHITE, null, 14); gi('menu', 27, 24, 18); icon(D, 'gmail/gmail_lockup.png', 'gmail logo', 86, 24, 80)
   rect(D, 'gm search', 462, 24, 540, 36, [0.914, 0.933, 0.965], null, 18); gi('search', 210, 23, 19); fit('gm search text', 'Search mail', 233, 29, 64, G2); gi('tune', 711, 23, 18); gi('help-outline', 1658, 24, 19); gi('settings-outline', 1694, 24, 19)
   path(D, 'gm spark', [[[0, -8], [2, -2], [8, 0], [2, 2], [0, 8], [-2, 2], [-8, 0], [-2, -2]]], 1729, 24, [0.22, 0.45, 0.95], null, 0, true); rect(D, 'gm upgrade', 1794, 24, 81, 30, [0.76, 0.87, 1], null, 15); fit('gm upgrade text', 'Upgrade', 1773, 28, 42, [0, 0.11, 0.21], GB); gi('apps', 1859, 24, 19)
-  masked(D, avatar('Matt', 'footage/matt_laptop.jpg', 0.519, 0.36, 2.0), 'gm me', 1895, 24, 24, 24, 12)
+  masked(D, avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), 'gm me', 1895, 24, 24, 24, 12)
   rect(D, 'gm compose', 59.5, 75, 107, 42, [0.76, 0.91, 1], null, 13); gi('edit-outline', 27, 75, 17); fit('gm compose text', 'Compose', 48, 78.5, 47, [0, 0.11, 0.21], GB)
   rect(D, 'gm inbox on', 90, 120, 180, 24, [0.83, 0.89, 0.99], null, 12)
   const sd = [['inbox-outline', 'Inbox', 27, 1], ['star-outline', 'Starred', 35], ['schedule-outline', 'Snoozed', 41], ['send-outline', 'Sent', 22], ['draft-outline', 'Drafts', 31, 1], ['shopping-bag-outline', 'Purchases', 53, 1], ['expand-more', 'More', 25]]

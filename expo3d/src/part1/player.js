@@ -26,6 +26,7 @@ import { renderSynth } from './synth.js'   // Part 2's synthesized sound effects
 const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('synth:') ? renderSynth(url).catch(() => null) : fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
 // the clock: the audio clock once sound is on, the page clock before
 import * as part2 from './scenes/part2.js'
+import * as logfilm from './scenes/logsearch.js'
 import { FlatShot } from '../flat.js'
 import { RDUR, WDUR, revealFx, wipeFx } from '../reveal.js'
 import { p2Pic, p2Side, p2Reveal } from './p2title.js'
@@ -40,7 +41,7 @@ function draw() {
   try { R.drawComp(ctx, M, t); if (playing) { const first = new Map(); for (let ahead = 0.04; ahead <= 1.2; ahead += 0.04) videosAt(M, t + ahead, (l, st) => { if (!first.has(l.id)) first.set(l.id, [l, st]) }); for (const [l, st] of first.values()) media.prime(l, st) } } catch (e) { $('#err').textContent = e.stack } media.sweep()
   const i = shotAt(t), p = PIECES[i], standIn = P.scenes.find((s) => s.name === p.comp)?.standIn
   $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  r restart`
-  caption(); transition(shotOverlay())
+  caption(); transition(shotOverlay()); logOverlay()
 }
 // Part 2's shots (its WebGPU reel, index.html?shot=<id>), on the steps that are shots: a page laid exactly over the picture,
 // seeked to the shot's time with each frame. Two pages: the one showing, and the next shot loading behind it.
@@ -100,6 +101,19 @@ function transition(showingShot) { const r = cv.getBoundingClientRect(); Object.
     } }
   // the picture on screen now, for the next cut's A
   prevCv.getContext('2d').drawImage(showingShot ? shotCv : cv, 0, 0) }
+// Cutaway 3 (scenes/logsearch.js): the three.js Log page (tools/logfilm/film.html), laid out at 1920 x 1080 and scaled onto the
+// picture, seeked to the cutaway's time with each frame; loaded a few seconds ahead
+const logBox = document.createElement('div'); logBox.style.cssText = 'position:fixed;z-index:7;overflow:hidden;pointer-events:none;display:none;background:#000'
+const logFr = document.createElement('iframe'); logFr.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:#000'; logBox.appendChild(logFr); document.body.appendChild(logBox)
+let logLoaded = false
+const logPiece = () => PIECES.find((p) => p.comp === 'LOG SEARCH · master')
+function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
+  if (e < -6 || e > logfilm.DUR) { logBox.style.display = 'none'; return }
+  if (!logLoaded) { logLoaded = true; logFr.src = '/logmap/film.html' }
+  const w = logFr.contentWindow; if (w && !w.__plan) w.__plan = logfilm.LOGFILM
+  if (e < 0 || !w || !w.__ready) { logBox.style.display = 'none'; return }
+  const r = cv.getBoundingClientRect(); Object.assign(logBox.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  logFr.style.transform = `scale(${r.width / 1920})`; w.__seek(e) }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }

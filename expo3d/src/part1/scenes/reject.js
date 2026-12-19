@@ -5,7 +5,7 @@
 import { whoosh, G, WHITE, sfx, camWhooshes, filmCam, comp, rect, dot, text, textBox, icon, masked, avatar, deskBase, shadow, pane, pointer, discordDesk, tkCam, tkVox, tkLen, film, span, FIT_M, FIT_D, CLOSE_M, CLOSE_D } from '../api.js'
 import { discord, DC, DISCORD_ASSETS } from '../discord.js'
 import { M as tm, D as td } from '../takes.js'
-export const ASSETS = ['footage/matt_laptop.jpg', 'footage/mandeep_laptop.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`),
+export const ASSETS = ['assets/team/matthew_avatar.jpg', 'assets/team/mandeep_avatar.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`),
   'assets/gmail/gmail_app.png', 'assets/gmail/gmail_lockup.png', ...['calendar_2020q4', 'keep_2020q4v3', 'tasks_2021', 'contacts_2022'].map((n) => `assets/gmail/${n}.png`),
   ...['menu', 'search', 'tune', 'help-outline', 'settings-outline', 'apps', 'edit-outline', 'inbox-outline', 'star-outline', 'schedule-outline', 'send-outline', 'draft-outline', 'shopping-bag-outline', 'expand-more', 'add',
     'arrow-back', 'archive-outline', 'report-outline', 'delete-outline', 'mark-email-unread-outline', 'drive-file-move-outline', 'more-vert', 'chevron-left', 'chevron-right', 'keyboard', 'arrow-drop-down',
@@ -26,7 +26,7 @@ export function build() {
   G.DY = 118 * G.K
   rect(D, 'gm page', 960, 481, 1920, 962, [0.973, 0.98, 0.992]); rect(D, 'gm card', 1035, 505, 1686, 914, WHITE, null, 14); gi('menu', 27, 24, 18); icon(D, 'gmail/gmail_lockup.png', 'gmail logo', 86, 24, 80)
   rect(D, 'gm search', 462, 24, 540, 36, [0.914, 0.933, 0.965], null, 18); gi('search', 210, 23, 19); fit('gm search text', 'Search mail', 233, 29, 64, G2); gi('tune', 711, 23, 18); gi('help-outline', 1658, 24, 19); gi('settings-outline', 1694, 24, 19); gi('apps', 1859, 24, 19)
-  masked(D, avatar('Matt', 'footage/matt_laptop.jpg', 0.519, 0.36, 2.0), 'gm me', 1895, 24, 24, 24, 12)
+  masked(D, avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), 'gm me', 1895, 24, 24, 24, 12)
   rect(D, 'gm compose', 59.5, 75, 107, 42, [0.76, 0.91, 1], null, 13); gi('edit-outline', 27, 75, 17); fit('gm compose text', 'Compose', 48, 78.5, 47, [0, 0.11, 0.21], GB); rect(D, 'gm inbox on', 90, 120, 180, 24, [0.83, 0.89, 0.99], null, 12)
   const sd = [['inbox-outline', 'Inbox', 27, 1], ['star-outline', 'Starred', 35], ['schedule-outline', 'Snoozed', 41], ['send-outline', 'Sent', 22], ['draft-outline', 'Drafts', 31, 1], ['shopping-bag-outline', 'Purchases', 53, 1], ['expand-more', 'More', 25]]
   sd.forEach((s, i) => { gi(s[0], 27, 120 + i * 24.1, 15); fit('gm side ' + s[1], s[1], 48, 124 + i * 24.1, s[2], G1, s[3] ? GB : GF) })
@@ -44,7 +44,7 @@ export function build() {
   const S = comp('shared screen · rejection', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 7 Jan  9:58 AM', ['Chrome', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'])
   shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14); pointer(S, [[0, 1180, 700], [DUR, 1180, 700]], 1.25)
   // --- the call: both cameras, Matt's screen shared (listening footage long enough never to loop)
-  G.K = 1; const aMatt = avatar('Matt', 'footage/matt_laptop.jpg', 0.519, 0.36, 2.0), aMan = avatar('Mandeep', 'footage/mandeep_laptop.jpg', 0.487, 0.3, 2.3)
+  G.K = 1; const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   const WIDE = [tkCam('Matt · rejection call', 1920, 1080, DUR + 0.5, FIT_M, [tm('14_46_00'), 44, 44 + DUR + 1], []), tkCam('Mandeep · rejection call', 1920, 1080, DUR + 0.5, FIT_D, [td('17_23_46_05'), 16, 16 + DUR + 1], [])]
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord share · ui', 3840, 2160, DUR + 0.5, DC.base); discord(C, 1080, true, aMatt, aMan, WIDE, S)
   ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))

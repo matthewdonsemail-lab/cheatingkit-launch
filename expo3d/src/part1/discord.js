@@ -12,7 +12,7 @@ const ICONS = ['Clyde_grey', 'Clyde_white', 'Inbox_grey', 'CircleQuestion_grey',
   'Waveform_grey', 'HangUp_grey', 'Video_green', 'ScreenX_green', 'ScreenArrow_white', 'Apps_white', 'Soundboard_white', 'Microphone_grey', 'ChevronSmallDown_grey', 'Headphones_grey', 'Settings_grey', 'PhoneCall_grey', 'Video_grey',
   'Pin_grey', 'GroupPlus_grey', 'UserCircle_grey', 'UserCircle_white', 'MagnifyingGlass_grey', 'Microphone_white', 'ChevronSmallDown_white', 'MoreHorizontal_white', 'HangUp_white', 'ChevronLargeDown_grey', 'WindowLaunch_grey',
   'FullscreenEnter_grey', 'Handset_dgreen', 'PlusLarge_grey', 'Gift_grey', 'Gif_grey', 'Sticker_grey', 'EmojiSlightlySmilingFace_grey', 'Apps_grey']
-export const DISCORD_ASSETS = [...ICONS.map((n) => `assets/discord/${n}.svg`), ...SERVERS.map((n) => `assets/servers/${n}.png`), ...PEOPLE.map((p) => `assets/people/${p[1]}.png`), 'footage/matt_laptop.jpg', 'footage/mandeep_laptop.jpg']
+export const DISCORD_ASSETS = [...ICONS.map((n) => `assets/discord/${n}.svg`), ...SERVERS.map((n) => `assets/servers/${n}.png`), ...PEOPLE.map((p) => `assets/people/${p[1]}.png`), 'assets/team/matthew_avatar.jpg', 'assets/team/mandeep_avatar.jpg']
 
 export function discord(c, H, call, me, them, faces, share) {
   const n0 = c.layers.length, q = H - 911, b = (y) => y + q, ic = (f, x, y, s) => icon(c, 'discord/' + f + '.svg', 'dc ' + f, x, y, s)

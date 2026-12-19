@@ -14,8 +14,8 @@ export const PDUR = 6
 // tells me what to do", Mandeep: "i dont mind it / as long i can make money"; Matt on Mandeep: "communicate our crazy ideas
 // into simple and understandable actions"
 export const PROFILES = {
-  matt: { face: [0.52, 0.27], r: 250, img: '/people/matt_face.jpg', name: 'Don, Matthew', fact: "Software doesn't matter. Selling does.", rows: ['Occupation: Co-creator, CheatingKit', 'Known for: Telling everyone what to do'] },
-  mandeep: { face: [0.49, 0.265], r: 170, img: '/people/mandeep_face.jpg', name: 'Singh, Mandeep', fact: 'Turns our crazy ideas into actual plans', rows: ['Occupation: Co-creator, CheatingKit', "Known for: Doesn't mind, as long as he gets paid"] },
+  matt: { face: [0.52, 0.27], r: 250, img: '/people/matthew_avatar.jpg', name: 'Don, Matthew', fact: "Software doesn't matter. Selling does.", rows: ['Occupation: Co-creator, CheatingKit', 'Known for: Telling everyone what to do'] },
+  mandeep: { face: [0.49, 0.265], r: 170, img: '/people/mandeep_avatar.jpg', name: 'Singh, Mandeep', fact: 'Turns our crazy ideas into actual plans', rows: ['Occupation: Co-creator, CheatingKit', "Known for: Doesn't mind, as long as he gets paid"] },
 }
 const imgs = {}
 export function loadProfile(who) { const P = PROFILES[who]; return new Promise((res) => { const i = new Image(); i.onload = res; i.onerror = res; i.src = P.img; imgs[who] = i }) }

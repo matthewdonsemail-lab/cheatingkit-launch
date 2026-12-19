@@ -98,7 +98,7 @@ export function build() {
   // --- 3. sends it to Mandeep on Discord: the same Discord as the DMs shots (discord.js at full size in its own comp, in a
   // window on the desktop), an ongoing chat; he types in the message box and each message lands with his avatar, the chat
   // scrolling up to make room
-  const aMatt = avatar('Matt', 'footage/matt_laptop.jpg', 0.519, 0.36, 2.0), aMan = avatar('Mandeep', 'footage/mandeep_laptop.jpg', 0.487, 0.3, 2.3)
+  const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   const MSG = ['yo join this', 'zoom.us/j/000-000-000'], m1at = DISC + 0.15, e1 = m1at + MSG[0].length / 20, e2 = e1 + 0.2 + MSG[1].length / 26, S1 = e1 + 0.12, S2 = e2 + 0.12
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord · invite · ui', 3840, 2160, ZOOM - DISC + 0.5, DC.base); discord(C, 1080, false, aMatt, aMan)
   ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))

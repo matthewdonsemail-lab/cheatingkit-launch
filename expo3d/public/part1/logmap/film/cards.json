@@ -1,0 +1,292 @@
+{
+ "cards": [
+  {
+   "type": "twitterLikeMedia",
+   "platform": "twitter",
+   "id": "notification:G2ctK3fXMAAAAAABiJONcmLvopDvo1CVDm8:2131222272765784160",
+   "account": "matthewsoldit",
+   "at": "2026-12-11T03:03:20Z",
+   "people": [
+    {
+     "name": "Mandeep Singh",
+     "handle": "deepman_1",
+     "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/mandeep_avatar.jpg",
+     "verified": true,
+     "followers": 171,
+     "followsYou": true
+    }
+   ],
+   "post": {
+    "id": "2131222272765784160",
+    "text": "making an operating system for a physical log product built in rust on top of savant for @subquadratic \n\nhere’s a little look at the desktop notifications yo @alex_whedon run me that 20K x https://t.co/fTdjFQybiV",
+    "url": "https://x.com/i/status/2131222272765784160",
+    "isReply": false,
+    "media": [
+     {
+      "type": "photo",
+      "url": "https://pbs.twimg.com/media/HZOfVwDbkAAEoOG.jpg",
+      "width": 900,
+      "height": 840
+     },
+     {
+      "type": "photo",
+      "url": "https://pbs.twimg.com/media/HZOfVwCacAAo1bk.jpg",
+      "width": 1116,
+      "height": 1059
+     },
+     {
+      "type": "photo",
+      "url": "https://pbs.twimg.com/media/HZOfVwCbsAA9meY.jpg",
+      "width": 2048,
+      "height": 1974
+     },
+     {
+      "type": "photo",
+      "url": "https://pbs.twimg.com/media/HZOfVwBbgAEQMqc.jpg",
+      "width": 2048,
+      "height": 1974
+     }
+    ]
+   },
+   "embed": null
+  },
+  {
+   "type": "twitterLike",
+   "platform": "twitter",
+   "id": "notification:G2ctK3fXMAAAAAABiJONclvb_SqrcHYa0dA:2130722134549016851",
+   "account": "matthewsoldit",
+   "at": "2026-12-10T00:06:48Z",
+   "people": [
+    {
+     "name": "이상범",
+     "handle": "0thernes_ai",
+     "pictureUrl": "https://pbs.twimg.com/profile_images/2063585703305609216/uAZbS-JU_normal.jpg",
+     "verified": true,
+     "followers": 1266,
+     "followsYou": false
+    }
+   ],
+   "post": {
+    "id": "2130722134549016851",
+    "text": "@looksmaxxvc if i get money from yc i will tell you this @garrytan i will not be for losing  my northern irish accent",
+    "url": "https://x.com/i/status/2130722134549016851",
+    "isReply": true,
+    "media": []
+   }
+  },
+  {
+   "type": "twitterLike",
+   "platform": "twitter",
+   "id": "notification:G2ctK3fXMAAAAAABiJONclvb_SrV97q9hYk:2130748969194233910",
+   "account": "matthewsoldit",
+   "at": "2026-12-09T19:50:23Z",
+   "people": [
+    {
+     "name": "Seth Bannon",
+     "handle": "sethbannon",
+     "pictureUrl": "https://pbs.twimg.com/profile_images/2078352134706475008/yDA-uuRj_normal.jpg",
+     "verified": true,
+     "followers": 40916,
+     "followsYou": false
+    }
+   ],
+   "post": {
+    "id": "2130748969194233910",
+    "text": "@sethbannon we live in an attention economy seth",
+    "url": "https://x.com/i/status/2130748969194233910",
+    "isReply": true,
+    "media": []
+   }
+  },
+  {
+   "type": "twitterLike",
+   "platform": "twitter",
+   "id": "notification:G2ctK3fXMAAAAAABiJONck3yDn0iwoG2GuQ:2129709761696600408",
+   "account": "matthewsoldit",
+   "at": "2026-12-07T02:20:50Z",
+   "people": [
+    {
+     "name": "Subquadratic",
+     "handle": "subquadratic",
+     "pictureUrl": "https://pbs.twimg.com/profile_images/2083278591983280128/fB_b1haz_normal.jpg",
+     "verified": null,
+     "followers": 23262,
+     "followsYou": true
+    }
+   ],
+   "post": {
+    "id": "2129709761696600408",
+    "text": "take advantage of this whilst you can! great little model https://t.co/p9pst63Qfj",
+    "url": "https://x.com/i/status/2129709761696600408",
+    "isReply": false,
+    "media": []
+   },
+   "embed": null
+  },
+  {
+   "type": "twitterLike",
+   "platform": "twitter",
+   "id": "notification:G2ctK3fXMAAAAAABiJONcjvj0exLED67ESw:2128156728340726127",
+   "account": "matthewsoldit",
+   "at": "2026-12-03T15:47:03Z",
+   "people": [
+    {
+     "name": "Shawn",
+     "handle": "shawntenam",
+     "pictureUrl": "https://pbs.twimg.com/profile_images/2073259339150692352/J9zGFFiZ_normal.jpg",
+     "verified": null,
+     "followers": 1401,
+     "followsYou": true
+    }
+   ],
+   "post": {
+    "id": "2128156728340726127",
+    "text": "there has never been a reason not to start trying treg just makes it so much easier todo like 99% of things https://t.co/sX2UvZRKjD",
+    "url": "https://x.com/i/status/2128156728340726127",
+    "isReply": false,
+    "media": []
+   },
+   "embed": null
+  },
+  {
+   "type": "personContext",
+   "platform": "discord",
+   "id": "discord:428660066716090378",
+   "at": "2026-12-17T08:57:04.050Z",
+   "person": {
+    "name": "Mandeep Singh",
+    "handle": "deepman",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/mandeep_avatar.jpg",
+    "waitingOnYou": true
+   },
+   "ownerPictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/matthew_avatar.jpg",
+   "how": "8605 from them · 11775 from you · 18 groups",
+   "facts": [
+    {
+     "label": "You promised Mandeep Singh",
+     "value": "I’ll complete gta",
+     "by": "owner"
+    },
+    {
+     "label": "Mandeep Singh promised you",
+     "value": "I will implement it inside Hermes-log",
+     "by": "them"
+    }
+   ],
+   "said": {
+    "text": "no problem",
+    "at": "2026-12-17T08:57:04.050000+00:00"
+   },
+   "rooms": []
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-1",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-10T20:11:00Z",
+   "sender": {
+    "name": "deepman",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/mandeep_avatar.jpg",
+    "isYou": false
+   },
+   "where": "deepman",
+   "text": "why is my claude usage at 100%",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-2",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-10T21:12:00Z",
+   "sender": {
+    "name": "Matthew",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/matthew_avatar.jpg",
+    "isYou": true
+   },
+   "where": "deepman",
+   "text": "i used it like twice",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-5",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-12T20:15:00Z",
+   "sender": {
+    "name": "deepman",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/mandeep_avatar.jpg",
+    "isYou": false
+   },
+   "where": "deepman",
+   "text": "you asked it to write a diss track about me",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-6",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-12T21:16:00Z",
+   "sender": {
+    "name": "Matthew",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/matthew_avatar.jpg",
+    "isYou": true
+   },
+   "where": "deepman",
+   "text": "and it refused so that one doesnt count",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-11",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-15T20:11:00Z",
+   "sender": {
+    "name": "deepman",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/mandeep_avatar.jpg",
+    "isYou": false
+   },
+   "where": "deepman",
+   "text": "who broke the database",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  },
+  {
+   "type": "chatMessage",
+   "platform": "discord",
+   "id": "ours-12",
+   "account": "matt",
+   "chatKind": "dm",
+   "at": "2026-12-15T21:12:00Z",
+   "sender": {
+    "name": "Matthew",
+    "pictureUrl": "/@fs/C:/Users/0/Videos/launch/relate/claudeCode/assets/team/matthew_avatar.jpg",
+    "isYou": true
+   },
+   "where": "deepman",
+   "text": "claude did it",
+   "sent": "text",
+   "postId": null,
+   "thumbnailUrl": null
+  }
+ ],
+ "source": "the launch video: our own tweets and Mandeep's card from log.db (his group list and one private message held back), our DMs from Part 1; nobody else's messages"
+}
