@@ -93,3 +93,11 @@ expo3d/public/site/solid_gate.mp4
 expo3d/public/site/solid_links.mp4
 expo3d/public/site/solid_orbit.mp4
 expo3d/public/site/solid_stack.mp4
+footage/swap/interviewer/final/int1.mp4
+footage/swap/interviewer/final/intQ1.mp4
+footage/swap/interviewer/final/intQ2.mp4
+footage/swap/interviewer/final/intQ3.mp4
+footage/swap/interviewer/final/intQ4.mp4
+footage/swap/interviewer/final/intQ5.mp4
+footage/swap/interviewer/final/intBye.mp4
+footage/swap/interviewer/final/listen_loop.mp4

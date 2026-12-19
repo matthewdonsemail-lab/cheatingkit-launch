@@ -154,7 +154,7 @@ export const SWAPS = [['int1', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4',
   ['intQ2', 'footage/rec/matt/WIN_20261218_14_31_57_Pro.mp4', 121.09, 126.59], ['intQ3', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 88.63, 92.45],
   ['intQ4', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 95.5, 102.26], ['intQ5', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 117.72, 124.608],
   ['intBye', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 146.73, 155.32], ['listen_loop', 'footage/rec/matt/WIN_LISTEN_int.mp4', 0, 5.2]]
-export const SWAP_DONE = ['intQ3']
+export const SWAP_DONE = ['int1', 'intQ1', 'intQ2', 'intQ3', 'intQ4', 'intQ5', 'intBye', 'listen_loop']
 const NOSWAP = typeof location !== 'undefined' && /[?&]noswap=1/.test(location.search)
 const swapFor = (file, a, b) => NOSWAP ? null : SWAPS.find(([k, f, i, o]) => SWAP_DONE.includes(k) && f === file && a >= i - 0.05 && b <= o + 0.05)
 export function tkClip(c, file, at, a, b, fit) {
