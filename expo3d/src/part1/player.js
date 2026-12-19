@@ -133,7 +133,23 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
     if (kind === 'home') d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     else if (kind === 'move') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 500, 0); S.pt = c } }
     else if (kind === 'open' || kind === 'tap') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => { logPointer('pointerdown', c.x, c.y, 1); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 110) }, 130) } }
+    else if (kind === 'over') { const a = logFind(m[2]), b = logFind(m[3]); if (a && b) { const c = logCenter(a), o = logCenter(b), T = m[4] * 1000, t0 = performance.now()
+        logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, o, 450, 1)
+        // then it circles over the card under it, so the glass keeps bending it, and is let go
+        setTimeout(() => { const loop = () => { const k = (performance.now() - t0 - 450) / (T - 550); if (k >= 1) { logPointer('pointerup', o.x, o.y, 0); S.pt = o; return }
+          logPointer('pointermove', o.x + Math.sin(k * Math.PI * 3) * 70, o.y + Math.sin(k * Math.PI * 2) * 28, 1); requestAnimationFrame(loop) }; loop() }, 460) } }
     else if (kind === 'drag') { const el = logFind(m[2]); if (el) { const c = logCenter(el), to = { x: c.x + m[3], y: c.y + m[4] }; logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, to, m[5] * 1000, 1); setTimeout(() => logPointer('pointerup', to.x, to.y, 0), m[5] * 1000 + 40); S.pt = to } } })
+  // the orbit: Discord's cards lift out of their grid into a ring turning in 3D, in the real app (its film pose hook: an
+  // offset, scale, turn and depth per card on top of its own), unfolding and folding back with an exponential ease
+  const ob = logfilm.LOGFILM.find((m) => m[1] === 'orbit'), o0 = ob ? ob[0] : 0, o1 = ob ? ob[0] + ob[2] : 0
+  if (ob && w.__filmPlace && e > o0 - 0.05 && e < o1 + 0.3) {
+    const slots = [...d.querySelectorAll('.cardGrid .cardSlot')], N = slots.length, blend = exIO(Math.min(1, (e - o0) / 0.8)) * (1 - exIO(Math.max(0, Math.min(1, (e - (o1 - 0.8)) / 0.8))))
+    w.__filmPose = (el) => { const i = slots.indexOf(el); if (i < 0 || blend <= 0) return null; const r = el.getBoundingClientRect(), nx = r.left + r.width / 2, ny = r.top + r.height / 2
+      const a = (i / N) * Math.PI * 2 + (e - o0) * 0.95, X = 640 * Math.sin(a), Z = 640 * Math.cos(a), Y = 150 * Math.cos(a) * 0.35, pr = 1600 / (1600 - Z)
+      const sx = pr * (0.5 + 0.5 * Math.abs(Math.cos(a))), sy = pr, tx = 960 + X * pr, ty = 520 + Y * pr
+      return { dx: (tx - nx) * blend, dy: (ty - ny) * blend, sx: 1 + (sx - 1) * blend, sy: 1 + (sy - 1) * blend, rot: -0.07 * Math.sin(a) * blend, z: Z * blend } }
+    w.__filmPlace() }
+  else if (w.__filmPose) { w.__filmPose = null; w.__filmPlace && w.__filmPlace() }
   // the camera and the flashes
   let cam = { s: 1, x: 960, y: 540 }, blur = 0, flash = 0
   for (const m of logfilm.LOGFILM) { const [at, kind] = m; if (e < at) continue
