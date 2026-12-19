@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}iframe{border:0;display:block;width:1920px;height:1080px}</style>
+</head><body>
+<!-- Strobe renders this page. The film itself is the dev server's player (part1.html?export=1&strobe=1);
+     this page only passes each seek to it and waits until that frame is drawn. -->
+<div id="film" data-composition-id="film" data-no-timeline data-start="0" data-duration="467" data-width="1920" data-height="1080">
+  <iframe id="f" src="http://127.0.0.1:5193/part1.html?export=1&strobe=1" allow="autoplay"></iframe>
+</div>
+<script>
+(() => {
+  const f = document.getElementById('f')
+  let duration = 0, seq = 0, pending = null
+  addEventListener('message', (e) => {
+    const m = e.data || {}
+    if (m.film === 'ready') duration = m.duration
+    if (m.film === 'done' && pending && m.seq === pending.seq) { const p = pending; pending = null; p.ok() }
+  })
+  const own = {
+    // the declared data-duration, so it agrees with HyperFrames' plan; past the film's end the player holds its last frame
+    getDuration: () => (duration > 0 ? Number(document.getElementById('film').dataset.duration) : 0),
+    renderSeek: (t) => {
+      const s = ++seq
+      window.__seekDone = new Promise((ok) => { pending = { seq: s, ok } })
+      f.contentWindow.postMessage({ film: 'seek', t, seq: s }, '*')
+    },
+  }
+  // anything else the HyperFrames runtime asks of the player does nothing
+  const player = new Proxy(own, { get: (o, k) => (k in o ? o[k] : () => {}) })
+  // the runtime sets its own __player after it loads: keep ours
+  Object.defineProperty(window, '__player', { get: () => player, set: () => {}, configurable: false })
+  Object.defineProperty(window, '__playerReady', { get: () => duration > 0, set: () => {}, configurable: false })
+  Object.defineProperty(window, '__renderReady', { get: () => duration > 0, set: () => {}, configurable: false })
+  window.__hfWaitForSeekCompletion = () => window.__seekDone || Promise.resolve()
+})()
+</script>
+</body></html>

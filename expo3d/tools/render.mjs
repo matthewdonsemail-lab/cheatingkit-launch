@@ -3,8 +3,8 @@
 //   2. node tools/render.mjs [--out film.mp4] [--from 0] [--to <end>] [--fps 30] [--workers 4] [--chrome <path>]
 // Two passes, in headless Chrome at 1920x1080:
 //   audio: the film plays once in real time from 0 and the final mix is recorded (player.js __exportAudio)
-//   video: every frame is sought exactly (player.js __frame: the footage and the overlays settle first) and captured from the
-//          page, so Part 2's shots and the Log cutaway (iframes over the canvas) are in the picture; split across workers
+//   video: every frame is sought exactly (player.js __frame: the footage and the overlays settle first) and taken from Chrome's
+//          screencast, so Part 2's shots and the Log cutaway (iframes over the canvas) are in the picture; split across workers
 // Then ffmpeg joins the parts and the mix. Needs: puppeteer-core (npm i puppeteer-core), ffmpeg on PATH, Chrome (or --chrome).
 import { createRequire } from 'node:module'
 import { spawn, spawnSync } from 'node:child_process'
@@ -40,17 +40,34 @@ if (AUDIO) {
 await first.close()
 
 // --- video: workers, each a range of frames piped as JPEGs into its own ffmpeg
+// capture: Chrome's screencast (the compositor's own frames, as drawn on screen, overlays and captions included), not a
+// screenshot per frame (each of those reads the whole frame back and costs 250-500 ms). After a frame is fully drawn
+// (__frame), the next frame the screencast sends is taken, or, when nothing changed since, the last one it sent.
+async function caster(page) {
+  const cdp = await page.createCDPSession(); const st = { last: null, lastTs: 0, wait: null }
+  cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); st.last = f.data; st.lastTs = f.metadata.timestamp * 1000
+    if (st.wait && st.lastTs >= st.after) { const ok = st.wait; st.wait = null; ok(f.data) } })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 })
+  // the first frame made after `after` (ms since the epoch): __poke changed a pixel then, so it is the finished picture
+  st.grab = (after, ms = 1000) => new Promise((ok) => { st.after = after; if (st.lastTs >= after) return ok(st.last); st.wait = ok; setTimeout(() => { if (st.wait === ok) { st.wait = null; ok(null) } }, ms) })
+  return st
+}
+const prof = []
 async function part(w, a, b) {
-  const page = await open(browser), file = path.join(TMP, `part_${String(w).padStart(2, '0')}.mp4`)
+  const page = await open(browser), file = path.join(TMP, `part_${String(w).padStart(2, '0')}.mp4`), cast = await caster(page)
   const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), file], { stdio: ['pipe', 'inherit', 'inherit'] })
   const t0 = Date.now()
   for (let i = a; i < b; i++) {
-    await page.evaluate((x) => window.__frame(x), FROM + i / FPS)
-    const jpg = await page.screenshot({ type: 'jpeg', quality: 95, clip: { x: 0, y: 0, width: 1920, height: 1080 } })
+    const q0 = Date.now(); await page.evaluate((x) => window.__frame(x), FROM + i / FPS); const q1 = Date.now()
+    let b64 = null; for (let k = 0; k < 3 && !b64; k++) b64 = await cast.grab(await page.evaluate(() => window.__poke()), 400)
+    if (!b64) { console.log(`  frame ${i}: no screencast frame after the poke (last frame ${(Date.now() - cast.lastTs).toFixed(0)} ms ago); taking a screenshot`); b64 = await page.screenshot({ type: 'jpeg', quality: 95, encoding: 'base64' }) }
+    const jpg = Buffer.from(b64, 'base64'); const q2 = Date.now(); if (process.env.PROFILE) prof.push([q1 - q0, q2 - q1])
     if (!ff.stdin.write(jpg)) await new Promise((ok) => ff.stdin.once('drain', ok))
     if ((i - a) % 150 === 0) console.log(`  worker ${w}: frame ${i - a}/${b - a} (${((Date.now() - t0) / 1000 / Math.max(1, i - a)).toFixed(2)} s/frame)`)
   }
-  ff.stdin.end(); await new Promise((ok) => ff.on('close', ok)); await page.close(); return file
+  ff.stdin.end(); await new Promise((ok) => ff.on('close', ok)); await page.close()
+  if (process.env.PROFILE && prof.length) { const avg = (k) => (prof.reduce((x, r) => x + r[k], 0) / prof.length).toFixed(0); console.log(`  profile: frame ${avg(0)} ms, capture ${avg(1)} ms (per frame, ${prof.length} frames)`) }
+  return file
 }
 const per = Math.ceil(N / WORKERS), parts = await Promise.all(Array.from({ length: WORKERS }, (_, w) => part(w, w * per, Math.min(N, (w + 1) * per))).filter(Boolean))
 await browser.close()

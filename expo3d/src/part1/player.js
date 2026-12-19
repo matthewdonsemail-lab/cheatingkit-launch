@@ -49,7 +49,7 @@ function draw() {
 const P2 = PIECES.map((p) => ({ p, s: p.comp === 'PART 2 · master' ? part2.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : null })).filter((x) => x.s && x.s.kind === 'shot')
 const frames = [0, 1].map(() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;border:0;z-index:5;display:none;background:#000;pointer-events:none'; document.body.appendChild(f); return { f, id: null, ready: false, busy: false } })
 const load = (fr, id) => { if (fr.id === id) return; fr.id = id; fr.ready = false; fr.f.src = `/index.html?shot=${id}&play=0&t=0`
-  fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; w.__sfx = liveSfx; w.__grab = (c) => { if (fr.f.style.display === 'block') shotCv.getContext('2d').drawImage(c, 0, 0, 1920, 1080) }; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
+  fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; w.__sfx = liveSfx; w.__grab = (c) => { fr.grabs = (fr.grabs || 0) + 1; if (fr.f.style.display === 'block') shotCv.getContext('2d').drawImage(c, 0, 0, 1920, 1080) }; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
 function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len), r = cv.getBoundingClientRect()
   const next = P2[k >= 0 ? k + 1 : P2.findIndex(({ p }) => p.at > t)]
   if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); if (next) { const spare = frames.find((x) => x.id === next.s.shot) || frames[0]; load(spare, next.s.shot) } return false }
@@ -57,7 +57,7 @@ function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t
   const other = frames.find((x) => x !== fr); if (next && next.s.shot !== s.shot) load(other, next.s.shot)
   other.f.style.display = 'none'; Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
   if (!fr.ready) { fr.f.style.display = 'none'; return false }
-  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; w.__fxExtra = cutGlow(k, t - p.at, p.len); if (!fr.busy && w.__seek) { fr.busy = true; w.__seek(part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100), w.__dur)).finally(() => (fr.busy = false)) } return true }
+  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; w.__fxExtra = cutGlow(k, t - p.at, p.len); fr.want = part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100), w.__dur); if (!fr.busy && w.__seek) { fr.busy = true; const tt = fr.want; w.__seek(tt).finally(() => { fr.busy = false; fr.done = tt }) } return true }
 // the reel's glow on its cuts (main.js stepTr): coming into a shot, and going out of one into another shot, the bloom swells,
 // the grain rises and the exposure lifts, through the shot's own post chain
 function cutGlow(k, e, len) { const nx = P2[k + 1], cam = !nx || Math.abs(nx.p.at - (P2[k].p.at + len)) > 0.05, out = cam ? 0 : Math.min(1, Math.max(0, (e - (len - 0.45)) / 0.45)), inn = 1 - Math.min(1, Math.max(0, e / 0.3))
@@ -116,6 +116,7 @@ const exIO = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10
 function logLoad() { logS = { ready: false, done: new Set(), last: -1e9, rects: new Map(), pt: { x: 960, y: 900 } }; const S = logS; logFr.src = '/logfilm.html?film&r=' + Date.now()
   logFr.onload = () => { const d = logFr.contentDocument, w = logFr.contentWindow, st = d.createElement('style'); st.textContent = '*{cursor:none!important}'; d.head.appendChild(st)
     w.__plan = logfilm.LOGFILM
+    { const own = w.__filmGrab; S.grabs = 0; w.__filmGrab = (c) => { S.grabs++; if (own) own(c) } }   // frames the cutaway has drawn (render.mjs waits on them)
     setTimeout(() => (S.ready = true), 1200) } }
 // the element a text is in, and the card (glass slot) around it
 function logFind(text) { const d = logFr.contentDocument; if (!d) return null; const el = [...d.querySelectorAll('body *')].find((x) => x.children.length === 0 && (x.textContent || '').trim().includes(text)); if (!el) return null
@@ -269,6 +270,8 @@ window.__seek = async (x) => { stop(); t = x; draw(); await media.settle(); draw
 // exact time and waits for the footage and the overlays (Part 2's shots, the Log cutaway) to draw that frame
 if (q.has('export')) { document.body.classList.add('export'); for (const id of ['lab', 'snd']) { const e = document.getElementById(id); if (e) e.style.display = 'none' } bar.style.display = 'none' }
 window.__duration = () => M.duration
+// every sound on the timeline with who speaks it (for the per-speaker stems: expo3d/tools/stems.py)
+window.__sounds = () => ({ duration: M.duration, mutes: P.mutes || [], fadeIn: FADE_IN, fadeOut: FADE_OUT, sounds: soundsIn(M).map((s) => ({ key: s.key, url: s.url, at: s.at, from: s.from, to: s.to, end: s.end, src0: s.src0, rate: s.rate || 1, gain: s.gain, pan: s.pan || 0, sfx: !!s.sfx, who: (CAPS[s.key] && CAPS[s.key].who) || null, fadeOut: FADE_OUT_FOR[s.key] })) })
 window.__exportAudio = async () => {
   unlocked = true; await audio.resume(); master(); const dst = audio.createMediaStreamDestination(); MOUT.connect(dst)
   const rec = new MediaRecorder(dst.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 320000 }), chunks = []
@@ -280,8 +283,35 @@ window.__exportAudio = async () => {
 const overlayAt = () => { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len); if (k >= 0) { const fr = frames.find((x) => x.id === P2[k].s.shot); return fr ? (fr.ready ? 'ready' : 'loading') : 'loading' }
   const lp = logPiece(); if (lp) { const e = t - lp.at; if (e >= 0 && e <= logfilm.DUR) return logS && logS.ready ? 'ready' : 'loading' } return null }
 const raf2 = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))
+// __poke: after a frame is drawn, the bottom-right pixel flips between rgb(0,0,0) and rgb(1,1,1) (invisible) and changes, so the screencast is sure to send
+// a frame made after it, which holds the finished picture (render.mjs); returns when, as Date.now()
+const pk = document.createElement('div'); pk.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;background:rgb(0,0,0);z-index:99;pointer-events:none'; document.body.appendChild(pk)
+window.__poke = () => { pk.style.background = pk.style.background === 'rgb(0, 0, 0)' ? 'rgb(1, 1, 1)' : 'rgb(0, 0, 0)'; return Date.now() }
+const grabsNow = () => { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len); if (k >= 0) return frames.find((x) => x.id === P2[k].s.shot)?.grabs || 0; return logS?.grabs || 0 }
 window.__frame = async (x) => {
-  await window.__seek(x); await raf2()
+  await window.__seek(x); const c0 = grabsNow(); await raf2()
   for (let i = 0; i < 300 && overlayAt() === 'loading'; i++) { await new Promise((ok) => setTimeout(ok, 100)); await window.__seek(x) }
-  if (overlayAt()) { await window.__seek(x); await raf2(); await new Promise((ok) => setTimeout(ok, 120)) }
-  await window.__seek(x); await raf2(); return true }
+  // an overlay on screen draws on its own clock: wait for one frame from it since the seek (some draw during the seek itself)
+  // a Part 2 shot: until the reel has finished seeking to exactly this frame's time (its seek is async; a draw asks again)
+  const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len), fr = k >= 0 && frames.find((y) => y.id === P2[k].s.shot)
+  if (fr) { const t1 = performance.now(); while (fr.done !== fr.want && performance.now() - t1 < 3000) { await new Promise((ok) => setTimeout(ok, 4)); draw() } await raf2() }
+  // the Log cutaway draws on its own clock: one frame from it since the seek
+  else if (overlayAt()) { const t1 = performance.now(); while (grabsNow() <= c0 && performance.now() - t1 < 400) await new Promise((ok) => setTimeout(ok, 8)); await raf2() }
+  return true }
+
+// ?strobe: the page is embedded in tools/strobe/film/index.html, which Strobe renders. Strobe seeks that page;
+// it sends each seek here, __frame draws that exact frame, and the answer tells Strobe the frame is finished
+if (new URLSearchParams(location.search).has('strobe') && window.parent !== window) {
+  window.__strobeLink = true
+  const up = (m) => window.parent.postMessage(m, '*')
+  addEventListener('message', async (e) => {
+    const m = e.data || {}
+    if (m.film !== 'seek') return
+    while (typeof window.__frame !== 'function') await new Promise((ok) => setTimeout(ok, 50))
+    try { await window.__frame(m.t) } catch (err) { console.error('strobe seek', err) }
+    up({ film: 'done', seq: m.seq })
+  })
+  const dur = () => (typeof window.__duration === 'function' ? window.__duration() : window.__duration) || 0
+  const hello = () => (typeof window.__frame === 'function' && dur() > 0 ? up({ film: 'ready', duration: dur() }) : setTimeout(hello, 100))
+  hello()
+}
