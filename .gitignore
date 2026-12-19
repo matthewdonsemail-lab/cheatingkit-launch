@@ -21,3 +21,7 @@ expo3d/public/part1/logmap/brand-kit/
 expo3d/public/part1/logmap/ours/*.html
 *.ecproj.lock
 backup/
+
+# the first clone (the vendored copy is expo3d/vendor/macos-web)
+/vendor/macos-web/
+expo3d/public/macos/

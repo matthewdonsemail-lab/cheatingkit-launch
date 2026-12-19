@@ -2,7 +2,7 @@
 // prompt is typed, tracked across, revealed and sent, Claude refuses, then it's buried in [cyber] errors flying in at
 // different depths. Filmed in 3D with Three.js (one camera per shot, hard cuts), clean (no bulge, no CRT).
 import { image } from '../engine.js'
-import { find, G, WHITE, FONT, FONTB, MONO, comp, rect, dot, path, text, line, span, foot, masked, deskBase, chrome, pane, film, pointer, typeOn, textWidth, smooth, stage3d, cams, parentTo, typing, sfx, TL } from '../api.js'
+import { find, G, WHITE, FONT, FONTB, MONO, comp, rect, dot, path, text, line, span, foot, masked, deskBase, chrome, pane, film, pointer, typeOn, textWidth, smooth, stage3d, cams, parentTo, typing, sfx, TL, TLS } from '../api.js'
 export const ASSETS = ['assets/claude.svg', 'assets/pixelgrid.png', 'assets/logos/claude.png', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom'].map((n) => `assets/logos/${n}.png`)]
 const SERIF = 'Georgia'
 
@@ -63,7 +63,7 @@ export function build() {
   const ic = comp('dock icon · claude', 512, 512, OPEN + 0.5); masked(ic, image('assets/logos/claude.png'), 'claude', 256, 256, 440, 440, 99)
   G.K = 2; const Wn = comp('window · claude', 2800, 1800, OPEN + 0.5); const sh = rect(Wn, 'claude shadow', 700, 456, 1266, 786, [0.05, 0.02, 0.08], null, 28); sh.opacity.setValue(72); sh.blur = 75
   rect(Wn, 'claude', 700, 440, 1240, 760, [0.149, 0.149, 0.141], [0.36, 0.35, 0.33], 16, 1); const cu = pane(Wn, ui, 'claude code', 700, 440, 1238, 758, 1920, 1300, 0.66, 16); cu.stretch = 1500; cu.outPoint = OPEN + 0.5
-  for (let i = 0; i < 3; i++) dot(Wn, 'claude light ' + i, 106 + i * 21, 84, 13, TL[i])
+  for (let i = 0; i < 3; i++) dot(Wn, 'claude light ' + i, 106 + i * 21, 84, 13, TL[i], TLS[i], 1)
   const D = comp('mac · opening claude', 3840, 2160, OPEN + 0.1); deskBase(D, 'Thu 17 Dec  2:21 PM', ['Chrome', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'], 'claude')
   chrome(D, 'browser', 860, 500, 1460, 880, 'Upgrade - Claude', 'claude.ai/upgrade'); const buy = find('buying · ui')   // the checkout he just paid on, still open behind
   if (buy) { const by = pane(D, buy, 'checkout', 860, 543, 1458, 792, 1920, 1350, 0.74, 12); by.stretch = 1000; by.startTime = -45; by.outPoint = OPEN + 0.1 }

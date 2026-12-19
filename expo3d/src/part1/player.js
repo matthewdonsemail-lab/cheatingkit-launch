@@ -17,7 +17,7 @@ const FS = '"Satoshi-Medium","Helvetica Neue",Helvetica,Arial,sans-serif',   // 
 capEl.style.cssText = `position:fixed;transform:translate(-50%,-50%);z-index:10;text-align:center;white-space:nowrap;font:500 24px/1.2 ${FS};color:#fafafa;text-shadow:0.05em 0.08em 0 rgba(0,0,0,0.55),0 0.1em 0.6em rgba(0,0,0,0.75);display:none`
 capName.style.cssText = 'color:#54d483;font-family:"Satoshi-Bold","Helvetica Neue",sans-serif;font-weight:400;margin-right:.4em;text-shadow:0 0 0.35em rgba(84,212,131,0.85),0 0 0.9em rgba(84,212,131,0.55),0.05em 0.08em 0 rgba(0,0,0,0.55)'
 capEl.append(capName, capText); document.body.appendChild(capEl)
-const FONTS = [['Impact', 'impact.ttf'], ['OpenTUI Mono Bold', 'OpenTUIMono-Bold.woff2'], ['OpenTUI Mono', 'OpenTUIMono-Regular.woff2'], ['Satoshi-Medium', 'Satoshi-Medium.otf'], ['Satoshi-Bold', 'Satoshi-Bold.otf'], ['ProductSans-Regular', 'Product Sans Regular.ttf'], ['ProductSans-Bold', 'Product Sans Bold.ttf'], ['ArialMT', 'arial.ttf'], ['NotoSans-Regular', 'NotoSans-Regular.ttf'], ['NotoSans-Bold', 'NotoSans-Bold.ttf'], ['JetBrainsMono-Regular', 'JetBrainsMono-Regular.ttf']]
+const FONTS = [['Inter-Medium', 'Inter-500.woff2'], ['Inter-SemiBold', 'Inter-600.woff2'], ['Impact', 'impact.ttf'], ['OpenTUI Mono Bold', 'OpenTUIMono-Bold.woff2'], ['OpenTUI Mono', 'OpenTUIMono-Regular.woff2'], ['Satoshi-Medium', 'Satoshi-Medium.otf'], ['Satoshi-Bold', 'Satoshi-Bold.otf'], ['ProductSans-Regular', 'Product Sans Regular.ttf'], ['ProductSans-Bold', 'Product Sans Bold.ttf'], ['ArialMT', 'arial.ttf'], ['NotoSans-Regular', 'NotoSans-Regular.ttf'], ['NotoSans-Bold', 'NotoSans-Bold.ttf'], ['JetBrainsMono-Regular', 'JetBrainsMono-Regular.ttf']]
 await Promise.all(FONTS.map(async ([n, f]) => { const ff = new FontFace(n, `url("/part1/fonts/${encodeURIComponent(f)}")`); await ff.load(); document.fonts.add(ff) }))
 
 let P; try { P = await buildProject() } catch (e) { $('#err').textContent = e.stack; throw e }
@@ -262,5 +262,5 @@ addEventListener('keydown', (e) => {
 })
 t = q.has('t') ? Math.max(0, Math.min(M.duration - 1e-3, +q.get('t'))) : PIECES[first].at; start(t)   // plays silently until the first click / key (browsers block sound until then)
 import { project } from './api.js'
-window.__project = project; window.__media = media
+window.__project = project; window.__media = media; window.__R = R
 window.__seek = async (x) => { stop(); t = x; draw(); await media.settle(); draw(); return true }

@@ -1,7 +1,7 @@
 // 2-3. The desktop (ported from scripts/buildDesktop.jsx): everything happens on Matt's Mac, cut like the MISSING trailer.
 // FaceTime with Mandeep -> the Zoom invite lands -> sent to Mandeep on Discord -> Zoom: waiting, asleep, the interviewer joins.
 // The camera cuts land on each speaker's first word (not on the line's lead-in room), so they follow the talking.
-import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D } from '../api.js'
+import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D, wallpaper, menus, dockBar, light, MACF, GLASSD } from '../api.js'
 import { M as tm, D as td } from '../takes.js'
 import { discord, narrow, DC, DF, DB, DISCORD_ASSETS } from '../discord.js'
 
@@ -38,23 +38,19 @@ export function build() {
   G.K = 2
   const D = comp('mac · desktop', 3840, 2160, DUR, [0.3, 0.15, 0.5])
   const video = (src, name, x, y, w, h, r) => masked(D, src, name, x, y, w, h, r)
-  const win = (n, x, y, w, h, col, dark) => { const L = [rect(D, n + ' shadow', x, y + 14, w + 26, h + 26, [0.06, 0.03, 0.1], null, 26), rect(D, n, x, y, w, h, col, dark ? [0.3, 0.3, 0.33] : [0.8, 0.8, 0.82], 14, 1)]; L[0].opacity.setValue(70); L[0].blur = 70
-    ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => L.push(dot(D, n + ' light ' + i, x - w / 2 + 24 + i * 21, y - h / 2 + 22, 13, c))); return L }
+  const win = (n, x, y, w, h, col, dark) => { const L = [rect(D, n + ' shadow', x, y + 30, w + 10, h + 10, [0, 0, 0], null, 26), rect(D, n, x, y, w, h, col, dark ? [0.3, 0.3, 0.33] : [0.8, 0.8, 0.82], 14, 1)]; L[0].opacity.setValue(70); L[0].blur = 70
+    ;[0, 1, 2].forEach((i) => L.push(light(D, n + ' light ' + i, x - w / 2 + 24 + i * 21, y - h / 2 + 22, i))); return L }
   // wallpaper
-  rect(D, 'wallpaper', 960, 540, 1920, 1080, [0.36, 0.17, 0.62])
-  path(D, 'wallpaper wave 1', [[[-1100, -700], [1100, -700], [1100, -120], [300, 60], [-420, -220], [-1100, 180]]], 960, 540, [0.86, 0.42, 0.66], null, 0, true)
-  path(D, 'wallpaper wave 2', [[[-1100, 700], [1100, 700], [1100, 120], [420, 330], [-260, 110], [-1100, 420]]], 960, 540, [0.2, 0.11, 0.43], null, 0, true)
-  adj(D, 'wallpaper blur').blur = 150
+  wallpaper(D)
   // menu bar, the clock, folders, dock
-  rect(D, 'menu bar', 960, -86, 2300, 228, [0.12, 0.07, 0.2]).opacity.setValue(55)
-  icon(D, 'logos/apple_white.svg', 'apple', 26, 14, 17); for (let i = 0, mx = 50, ms = ['Finder', 'File', 'Edit', 'View', 'Go', 'Window', 'Help']; i < ms.length; i++) { text(D, 'menu ' + ms[i], ms[i], mx, 20, 15, WHITE, i ? FONT : FONTB); mx += ms[i].length * 8.2 + 24 }
+  rect(D, 'menu bar', 960, -85.5, 2300, 228, GLASSD).opacity.setValue(42)
+  menus(D, ['Finder', 'File', 'Edit', 'View', 'Go', 'Window', 'Help'])
   // one layer per digit so nothing jumps sideways. It runs 3:00 to 3:47 in the CLOCK shot, faster and faster
-  text(D, 'clock date', 'Thu 17 Dec', 1824, 20, 15, WHITE, FONT, 'r'); text(D, 'clock pm', 'PM', 1890, 20, 15, WHITE, FONT, 'r'); text(D, 'clock colon', ':', 1842, 19, 15, WHITE, FONT, 'c')
+  text(D, 'clock date', 'Thu 17 Dec', 1824, 19, 14, WHITE, MACF, 'r'); text(D, 'clock pm', 'PM', 1890, 19, 14, WHITE, MACF, 'r'); text(D, 'clock colon', ':', 1842, 18, 14, WHITE, MACF, 'c')
   const RUN = CLOCK + 0.45, STOP = ASLEEP - 0.4, minuteAt = (t) => (t < DISC ? 178 : t < ZOOM ? 179 : t < RUN ? 180 : 180 + Math.min(47, 1 + Math.floor(46 * Math.pow(Math.min(1, (t - RUN) / (STOP - RUN)), 2.6) + 0.001)))
-  ;[['clock hour', 1835.5], ['clock tens', 1849], ['clock ones', 1858]].forEach(([n, x], d) => { const L = text(D, n, '0', x, 20, 15, WHITE, FONT, 'c'); L.text.str.expression = (t) => { const mn = minuteAt(Math.floor(t * F) / F + 0.001); return String([Math.floor(mn / 60), Math.floor((mn % 60) / 10), mn % 10][d]) } })
+  ;[['clock hour', 1835.5], ['clock tens', 1849], ['clock ones', 1858]].forEach(([n, x], d) => { const L = text(D, n, '0', x, 19, 14, WHITE, MACF, 'c'); L.text.str.expression = (t) => { const mn = minuteAt(Math.floor(t * F) / F + 0.001); return String([Math.floor(mn / 60), Math.floor((mn % 60) / 10), mn % 10][d]) } })
   ;['launch video', 'cheatingkit', 'log', 'invoices'].forEach((f, i) => { rect(D, 'folder tab ' + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(D, 'folder ' + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(D, 'folder name ' + i, f, 1862, 298 + i * 112, 14, WHITE, FONTB, 'c') })
-  rect(D, 'dock', 960, 1026, 520, 84, [0.75, 0.68, 0.85], WHITE, 22, 1).opacity.setValue(38)
-  ;['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude'].forEach((a, i) => logo(D, a, 'app ' + a, 750 + i * 84, 1026, 62))
+  dockBar(D)
 
   // --- the mess on the desktop, as in MISSING: windows piled behind the call
   const PAPER = [0.98, 0.98, 0.98], TAB = [0.87, 0.87, 0.89]

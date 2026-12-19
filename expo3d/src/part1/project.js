@@ -1,7 +1,7 @@
 // PART 1: every scene in story order, and the master that cuts them together (from scripts/buildPart1.jsx).
 // A scene that is ported to the web builds its own comps; one that isn't yet plays as a stand-in: its Effectcraft render
 // (public/part1/standin/<slug>.mp4, low res, no sound) at its real length, with its real lines on top.
-import { comp, project, tkVox, G, sfx } from './api.js'
+import { comp, project, tkVox, G, sfx, DESK_ASSETS } from './api.js'
 import { addSlabs } from './slabs.js'
 import { preload, video, Prop } from './engine.js'
 import TIMELINE from '../part1_timeline_export.json'
@@ -77,7 +77,7 @@ const EDIT = {
 
 export async function buildProject() {
   project.clear()
-  await preload([...new Set(Object.values(PORTED).flatMap((m) => m.ASSETS || []))])
+  await preload([...new Set([...DESK_ASSETS, ...Object.values(PORTED).flatMap((m) => m.ASSETS || [])])])
   const built = {}
   for (const name of SCENES) { G.K = 1; G.DX = G.DY = 0; const before = new Set(project.keys()); built[name] = PORTED[name] ? PORTED[name].build() : standIn(name)
     built[name].children = [...project.keys()].filter((k) => !before.has(k) && k !== name && !k.startsWith('VOX · ')) }

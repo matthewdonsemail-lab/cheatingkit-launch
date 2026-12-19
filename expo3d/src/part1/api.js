@@ -74,7 +74,8 @@ export function icon(c, rel, name, x, y, size) { const src = image('assets/' + r
 export function masked(c, src, name, x, y, w, h, r) {
   const L = c.addSource(src, name); L.position.setValue(P2(x, y)); const s = Math.max(w / src.width, h / src.height) * G.K * 100; L.scale.setValue([s, s])
   const m = rect(c, name + ' shape', x, y, w, h, WHITE, null, r); m.moveBefore(L); L.setTrackMatte(m); return L }
-export function logo(c, n, name, x, y, size) { return n === 'finder' ? icon(c, 'logos/finder.png', name, x, y, size * 1.24) : masked(c, image('assets/logos/' + n + '.png'), name, x, y, size, size, size * 0.225) }
+const MACICON = { finder: 1, facetime: 1, mail: 1 }   // the real macOS icons (their own shape, with their own margin)
+export function logo(c, n, name, x, y, size) { return MACICON[n] ? icon(c, 'macos/' + n + '.png', name, x, y, size * 1.22) : masked(c, image('assets/logos/' + n + '.png'), name, x, y, size, size, size * 0.225) }
 export function cover(c, rel, w, h, fx, fy, zoom) {
   const src = foot(rel), L = c.addSource(src, rel.split('/').pop()), s = Math.max(w / src.width, h / src.height) * (zoom || 1)
   const hw = w / 2 / s, hh = h / 2 / s, x = Math.max(hw, Math.min(src.width - hw, fx * src.width)), y = Math.max(hh, Math.min(src.height - hh, fy * src.height))
@@ -82,30 +83,40 @@ export function cover(c, rel, w, h, fx, fy, zoom) {
 export function avatar(n, rel, fx, fy, zoom) { const nm = 'AVATAR · ' + n; if (find(nm)) return find(nm); const K0 = G.K; G.K = 1; const c = comp(nm, 320, 320, 20); cover(c, rel, 320, 320, fx, fy, zoom); G.K = K0; return c }
 
 // desk.jsx
-export const TL = [[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]], DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
-export function deskBase(c, clock, menus, skip) {
-  rect(c, 'wallpaper', 960, 540, 1920, 1080, [0.36, 0.17, 0.62])
-  path(c, 'wallpaper wave 1', [[[-1100, -700], [1100, -700], [1100, -120], [300, 60], [-420, -220], [-1100, 180]]], 960, 540, [0.86, 0.42, 0.66], null, 0, true)
-  path(c, 'wallpaper wave 2', [[[-1100, 700], [1100, 700], [1100, 120], [420, 330], [-260, 110], [-1100, 420]]], 960, 540, [0.2, 0.11, 0.43], null, 0, true)
-  adj(c, 'wallpaper blur').blur = 150
-  rect(c, 'menu bar', 960, 14, 1920, 28, [0.12, 0.07, 0.2]).opacity.setValue(55); icon(c, 'logos/apple_white.svg', 'apple', 26, 14, 17)
-  for (let i = 0, mx = 50; i < menus.length; i++) { text(c, 'menu ' + menus[i], menus[i], mx, 20, 15, WHITE, i ? FONT : FONTB); mx += menus[i].length * 8.2 + 24 }
-  text(c, 'clock', clock, 1890, 20, 15, WHITE, FONT, 'r')
-  const fo = ['launch video', 'cheatingkit', 'log', 'invoices']
-  for (let i = 0; i < 4; i++) { rect(c, 'folder tab ' + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(c, 'folder ' + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(c, 'folder name ' + i, fo[i], 1862, 298 + i * 112, 14, WHITE, FONTB, 'c') }
-  rect(c, 'dock', 960, 1026, 520, 84, [0.75, 0.68, 0.85], WHITE, 22, 1).opacity.setValue(38)
+// ---- the Mac desktop, in the look of PuruVJ/macos-web (MIT; vendored whole in expo3d/vendor/macos-web, its wallpaper and
+// app icons in assets/macos): the Ventura wallpaper (the dark one, as its dark scheme uses), the menu bar and the Dock in its
+// dark glass (theme.css: hsl(240,3%,11%) at 30% / 40%), its type (Inter 500, the app's name heavier), its traffic lights
+// (TrafficLights.svelte: #ff5f56 / #ffbd2e / #27c93f, each with its darker rim), its window shadow. Every position our shots
+// use (the Dock's icons, the clock, the windows) is unchanged.
+export const TL = [[1, 0.373, 0.337], [1, 0.741, 0.18], [0.153, 0.788, 0.247]], TLS = [[0.878, 0.267, 0.243], [0.871, 0.631, 0.137], [0.102, 0.671, 0.161]]
+export const DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
+export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png']
+export const MACF = 'Inter-Medium', MACB = 'Inter-SemiBold', GLASSD = [0.106, 0.106, 0.114]
+export function light(c, name, x, y, i) { return dot(c, name, x, y, 13, TL[i], TLS[i], 1) }
+export function wallpaper(c) { const src = image('assets/macos/ventura-1.webp'), L = c.addSource(src, 'wallpaper'); L.position.setValue(P2(960, 540)); const s = (1960 / src.width) * G.K * 100; L.scale.setValue([s, s]); return L }
+export function menus(c, list) { icon(c, 'logos/apple_white.svg', 'apple', 26, 14, 16); for (let i = 0, mx = 52; i < list.length; i++) { const f = i ? MACF : MACB; text(c, 'menu ' + list[i], list[i], mx, 19, 14, WHITE, f); mx += textWidth(list[i], 14, f) + 21 } }
+export function dockBar(c, skip) {
+  const d = rect(c, 'dock', 960, 1026, 520, 84, GLASSD, [0.62, 0.62, 0.66], 20, 1); d.opacity.setValue(46)
   for (let i = 0; i < 6; i++) if (DOCK[i] !== skip) logo(c, DOCK[i], 'app ' + DOCK[i], 750 + i * 84, 1026, 62)
+  dot(c, 'dock running', 750, 1062, 4, [0.85, 0.85, 0.87]); return d }
+export function deskBase(c, clock, list, skip) {
+  wallpaper(c)
+  rect(c, 'menu bar', 960, 14, 1920, 29, GLASSD).opacity.setValue(42); menus(c, list)
+  text(c, 'clock', clock, 1890, 19, 14, WHITE, MACF, 'r')
+  const fo = ['launch video', 'cheatingkit', 'log', 'invoices']
+  for (let i = 0; i < 4; i++) { rect(c, 'folder tab ' + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(c, 'folder ' + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(c, 'folder name ' + i, fo[i], 1862, 298 + i * 112, 13.5, WHITE, MACB, 'c') }
+  dockBar(c, skip)
 }
 // the whole Discord app as a window on the desktop (desk.jsx discordDesk())
 export function discordDesk(n, app3840, dur, clock) { G.K = 2; G.DX = G.DY = 0; const c = comp(n, 3840, 2160, dur); deskBase(c, clock, ['Discord', 'File', 'Edit', 'View', 'Window', 'Help']); shadow(c, 'discord', 960, 508, 1560, 877); pane(c, app3840, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14); rect(c, 'discord edge', 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1); return c }
 // a Chrome window on the desktop (desk.jsx chrome())
-export function chrome(c, n, x, y, w, h, title, url) { const t = y - h / 2, l = x - w / 2; shadow(c, n, x, y, w, h); rect(c, n, x, y, w, h, [0.125, 0.165, 0.165], [0.3, 0.33, 0.33], 14, 1); for (let i = 0; i < 3; i++) dot(c, n + ' light ' + i, l + 24 + i * 21, t + 22, 13, TL[i])
+export function chrome(c, n, x, y, w, h, title, url) { const t = y - h / 2, l = x - w / 2; shadow(c, n, x, y, w, h); rect(c, n, x, y, w, h, [0.125, 0.165, 0.165], [0.3, 0.33, 0.33], 14, 1); for (let i = 0; i < 3; i++) light(c, n + ' light ' + i, l + 24 + i * 21, t + 22, i)
   rect(c, n + ' tab', l + 220, t + 26, 240, 36, [0.235, 0.28, 0.275], null, 10); text(c, n + ' tab text', title, l + 120, t + 29, 15, WHITE); rect(c, n + ' bar', x, t + 64, w - 2, 44, [0.235, 0.28, 0.275]); rect(c, n + ' address', x, t + 64, w - 240, 32, [0.125, 0.165, 0.165], null, 16); text(c, n + ' url', url, l + 142, t + 69.5, 15.5, WHITE) }
 // open strokes (buildClaudeCode line())
 export function line(c, name, pts, x, y, col, w) { return path(c, name, pts, x, y, null, col, w / (G.K || 1), false) }
 // a child that keeps its place when parented (AE keeps the world position when you set a parent)
 export function parentTo(child, parent) { const a = child.position.v, b = parent.position.v; child.parent = parent; child.position.setValue([a[0] - b[0], a[1] - b[1]]); return child }
-export function shadow(c, n, x, y, w, h) { const s = rect(c, n + ' shadow', x, y + 16, w + 26, h + 26, [0.05, 0.02, 0.08], null, 28); s.opacity.setValue(72); s.blur = 75; return s }
+export function shadow(c, n, x, y, w, h) { const s = rect(c, n + ' shadow', x, y + 34, w + 10, h + 10, [0, 0, 0], null, 28); s.opacity.setValue(62); s.blur = 80; return s }
 // a comp shown through a rounded window. (cx, cy) = the point of the comp, in its own px, that sits in the middle. s = desktop px per comp px
 export function pane(c, src, n, x, y, w, h, cx, cy, s, r) {
   const L = c.addSource(src, n); L.collapse = true; L.anchor.setValue([cx, cy]); L.position.setValue(P2(x, y)); L.scale.setValue([s * G.K * 100, s * G.K * 100])
