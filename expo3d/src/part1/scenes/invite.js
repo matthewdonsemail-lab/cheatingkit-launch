@@ -1,7 +1,7 @@
 // 1. The YC invite (ported from scripts/buildYC.jsx). Matt alone at his Mac: the notification lands, he clicks it, Gmail
 // opens and YC invites us to an interview. We cut between the words and his face. Gmail is laid out on the pixels of
 // reference/gmail_yc.png. Comps: chrome · gmail (4K) -> shared screen (4K desktop) -> looking · Matt -> YC · master.
-import { sfx, G, F, WHITE, BLACK, FONT, FONTB, P2, comp, rect, dot, path, text, textBox, textWidth, icon, masked, avatar, span, pointer, deskBase, shadow, pane, smooth, tkCam, tkVox, tkLen, tkPre, foot, CLOSE_M } from '../api.js'
+import { sfx, G, F, WHITE, BLACK, FONT, FONTB, P2, comp, rect, dot, path, text, textBox, textWidth, icon, masked, avatar, span, pointer, deskBase, shadow, pane, smooth, tkCam, tkVox, tkLen, tkPre, foot, CLOSE_M, macWin } from '../api.js'
 import { M as tm } from '../takes.js'
 export { CLOSE_M }
 
@@ -20,16 +20,12 @@ export function build() {
   const fit = (n, s, x, y, w, col, f) => { const L = text(D, n, s, x, y, 20, col, f || GF), q = textBox(L).width; L.text.size = (20 * G.K * w * G.K) / q; return L }
   const measure = (s, like) => textWidth(s, like, AR) / G.K
   const gi = (n, x, y, z) => icon(D, 'gmail/g_' + n + '.svg', 'gm ' + n, x, y, z || 15)
-  // --- Chrome: tabs and address bar
-  G.DY = 0; rect(D, 'tabs', 960, 50, 1920, 44, [0.125, 0.165, 0.165]); const tl = [[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]]; for (let i = 0; i < 3; i++) dot(D, 'light ' + i, 22 + i * 21, 50, 13, tl[i])
-  rect(D, 'toolbar', 960, 95, 1920, 46, [0.235, 0.28, 0.275]); rect(D, 'address', 960, 95, 1560, 34, [0.125, 0.165, 0.165], null, 17)
-  const tab = (x, on, s) => { const a = [text(D, 'tab ' + s + x, s, x - 76, 57, 14.5, WHITE, GF)]; if (on) { const t = rect(D, 'tab on ' + x, x, 54, 230, 38, [0.235, 0.28, 0.275], null, 10); t.moveAfter(a[0]); a.push(t) } return a }
-  const t1 = tab(220, 1, 'CheatingKit'), t1b = tab(220, 0, 'CheatingKit'), t2 = tab(455, 1, 'Your Y Combinator A...'), u1 = text(D, 'url 1', 'cheatingkit.com', 212, 101, 15.5, WHITE, GF), u2 = text(D, 'url 2', 'mail.google.com/mail/u/0/#inbox', 212, 101, 15.5, WHITE, GF)
-  span(t1.concat([u1]), 0, CLICK); span(t1b.concat(t2, [u2]), CLICK); span(icon(D, 'gmail/gmail_app.png', 'tab gmail', 366, 52, 17), CLICK)
+  // the browser's frame (Safari's toolbar and tabs) is laid over the window on the desktop (tools/macplates.mjs); the page starts
+  // 130.4 px down this picture, where that frame's tab bar ends (86 desktop px under the window's top, at 0.84)
   // --- the page he was on: the real landing page (cheatingkit-frontend at 1920 x 963 css px, 2x), until the click to Gmail
-  const pgI = foot('cheatingkit/landing_fullscreen.png'), pgL = D.addSource(pgI, 'site screenshot'); pgL.position.setValue(P2(960, 599)); const pgS = (962 * G.K / pgI.height) * 100; pgL.scale.setValue([pgS, pgS]); span(pgL, 0, CLICK)
+  const pgI = foot('cheatingkit/landing_fullscreen.png'), pgL = D.addSource(pgI, 'site screenshot'); pgL.position.setValue(P2(960, 611.4)); const pgS = (962 * G.K / pgI.height) * 100; pgL.scale.setValue([pgS, pgS]); span(pgL, 0, CLICK)
   // --- Gmail, pixel for pixel
-  G.DY = 118 * G.K; const n0 = D.layers.length
+  G.DY = 130.4 * G.K; const n0 = D.layers.length
   rect(D, 'gm page', 960, 481, 1920, 962, [0.973, 0.98, 0.992]); rect(D, 'gm card', 1035, 505, 1686, 914, WHITE, null, 14); gi('menu', 27, 24, 18); icon(D, 'gmail/gmail_lockup.png', 'gmail logo', 86, 24, 80)
   rect(D, 'gm search', 462, 24, 540, 36, [0.914, 0.933, 0.965], null, 18); gi('search', 210, 23, 19); fit('gm search text', 'Search mail', 233, 29, 64, G2); gi('tune', 711, 23, 18); gi('help-outline', 1658, 24, 19); gi('settings-outline', 1694, 24, 19)
   path(D, 'gm spark', [[[0, -8], [2, -2], [8, 0], [2, 2], [0, 8], [-2, 2], [-8, 0], [-2, -2]]], 1729, 24, [0.22, 0.45, 0.95], null, 0, true); rect(D, 'gm upgrade', 1794, 24, 81, 30, [0.76, 0.87, 1], null, 15); fit('gm upgrade text', 'Upgrade', 1773, 28, 42, [0, 0.11, 0.21], GB); gi('apps', 1859, 24, 19)
@@ -60,9 +56,9 @@ export function build() {
   mark('highlight invite', NX, NW, 211.5, SORRY + 0.3); mark('highlight stood out', UX, UW, 211.5, UNF + 0.25)
   // --- the notification and the mouse, on the desktop
   G.DY = 0; const WS = 0.84, WX = 960, WY = 512, gx = (x) => WX + (x - 960) * WS, gy = (y) => WY + (y - 554) * WS   // Chrome px -> desktop px
-  const S = comp('shared screen', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 10 Dec  2:16 PM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14)
-  const ns = rect(S, 'note shadow', 1650, 112, 480, 116, [0.05, 0.02, 0.08], null, 22); ns.opacity.setValue(45); ns.blur = 60
-  const nl = [ns, rect(S, 'note', 1650, 100, 470, 104, [0.16, 0.14, 0.2], [0.36, 0.33, 0.42], 18, 1), icon(S, 'gmail/gmail_app.png', 'note gmail', 1466, 100, 54), text(S, 'note 1', 'Y Combinator', 1512, 93, 24, WHITE, FONTB), text(S, 'note 2', 'Your Y Combinator Application', 1512, 122, 20, [0.82, 0.8, 0.87]), text(S, 'note 3', 'now', 1866, 91, 16, [0.65, 0.63, 0.7], FONT, 'r')]
+  const S = comp('shared screen', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 10 Dec  2:16 PM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 10.75)
+  span(macWin(S, 'browser_gmail_pre', 'safari frame', WX, WY, 1920 * WS), 0, CLICK); span(macWin(S, 'browser_gmail', 'safari frame · gmail', WX, WY, 1920 * WS), CLICK)   // the real Safari frame
+  const nl = [macWin(S, 'note_yc', 'note', 1650, 100, 470)]   // the real macOS banner (tools/macplates.mjs)
   for (const L of nl) { const v = L.position.v; L.position.setValueAtTime(0, [v[0] + 1100, v[1]]); L.position.setValueAtTime(NOTE, [v[0] + 1100, v[1]]); L.position.setValueAtTime(NOTE + 0.35, [v[0], v[1]]); L.position.ease(1); L.position.ease(2) }
   span(nl, 0, CLICK)
   pointer(S, [[0, 1100, 640], [PUNCH, 1100, 640], [CLICK - 0.15, 1640, 112], [CLICK + 0.2, 1640, 112], [FACE1, 900, 420], [DUR, 900, 420]], 1.25)

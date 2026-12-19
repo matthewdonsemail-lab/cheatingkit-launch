@@ -31,9 +31,37 @@
    "w": 1500,
    "h": 860
   },
+  "browser_gmail_pre": {
+   "w": 1612.8,
+   "h": 883.68
+  },
+  "browser_gmail": {
+   "w": 1612.8,
+   "h": 883.68
+  },
   "facetime_frame": {
    "w": 560,
    "h": 780
+  },
+  "note_yc": {
+   "w": 470,
+   "h": 104
+  },
+  "note_mail": {
+   "w": 470,
+   "h": 104
+  },
+  "sticky_blue": {
+   "w": 330,
+   "h": 230
+  },
+  "sticky_yellow": {
+   "w": 330,
+   "h": 170
+  },
+  "ring_facetime": {
+   "w": 460,
+   "h": 96
   }
  }
 }

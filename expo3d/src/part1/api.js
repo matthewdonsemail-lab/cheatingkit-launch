@@ -44,7 +44,10 @@ export const out4 = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 4)
 // the mac pointer: tip at the position. keys: [time, x, y]
 export function pointer(c, keys, size) {   // the macOS arrow; over a button (resting where it was moved to, to click) it turns into the pointing hand
   const z = size || 1, pts = [[0, 0], [0, 21], [4.9, 16.6], [8.2, 24], [11.7, 22.5], [8.5, 15.2], [15, 15.2]].map((p) => [p[0] * z, p[1] * z])
-  const L = path(c, 'pointer', [pts], 0, 0, [0, 0, 0], WHITE, 2.2 * z, true); keys.forEach((k) => L.position.setValueAtTime(k[0], P2(k[1], k[2]))); L.position.keys.forEach((k) => (k[2] = 'ease'))
+  // the real macOS arrow and pointing hand (assets/macos/cursors, from ful1e5/apple_cursor, vector), each pinned on its hot
+  // spot: the arrow's tip, the hand's fingertip; the arrow stands 24 px tall, as the traced one did
+  const cur = (rel, name, hx, hy) => { const src = image('assets/macos/cursors/' + rel), l = c.addSource(src, name), sc = ((24 * z) / 162) * (256 / src.width) * G.K * 100; l.anchor.setValue([(hx / 256) * src.width, (hy / 256) * src.height]); l.scale.setValue([sc, sc]); return l }
+  const L = cur('left_ptr.svg', 'pointer', 84.1, 48.56); void pts; keys.forEach((k) => L.position.setValueAtTime(k[0], P2(k[1], k[2]))); L.position.keys.forEach((k) => (k[2] = 'ease'))
   // a hand, not a ruler: each move bows to one side (a curve about 12% of its length, the side alternating), starts quickly,
   // overshoots the target a touch and settles back onto it. Near-instant keys (under 0.06 s) are still jumps.
   const K = keys.map((k) => [k[0], P2(k[1], k[2])]), ease = (u) => { const e = 1 - Math.pow(1 - u, 3.2); return e + Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.035 * u }
@@ -55,7 +58,7 @@ export function pointer(c, keys, size) {   // the macOS arrow; over a button (re
   // the pointing hand (hot spot on the fingertip), white with a black outline like macOS; it shows while the pointer rests
   // on a target it moved to (every rest but the first), from 0.06 s before it arrives
   const hp = [[0, 0], [2.6, 0], [3.4, 0.9], [3.4, 8.6], [5.6, 8.1], [7.4, 8.8], [8, 9.7], [10, 9.6], [11.2, 10.6], [11.6, 11.3], [13.3, 11.4], [14.4, 12.6], [14.4, 19], [12.6, 23.2], [12.2, 26.4], [3.3, 26.4], [2.4, 23], [-2, 17.6], [-3.6, 14.4], [-3.4, 12.6], [-1.8, 12], [-0.8, 12.6], [-0.8, 0.9]].map((p) => [p[0] * z, p[1] * z])
-  const H = path(c, 'pointer hand', [hp], 0, 0, WHITE, [0, 0, 0], 1.5 * z, true); H.position.expression = (t) => L.position.at(t)
+  const H = cur('hand2.svg', 'pointer hand', 98.16, 40.44); void hp; H.position.expression = (t) => L.position.at(t)
   const same = (i) => i + 1 < K.length && Math.hypot(K[i + 1][1][0] - K[i][1][0], K[i + 1][1][1] - K[i][1][1]) < 0.5
   const rest = K.map((_, i) => { let j = i; while (j > 0 && same(j - 1)) j--; return j > 0 })   // a rest that came after a move
   const on = (t) => { let i = 0; while (i < K.length - 1 && K[i + 1][0] <= t + 0.06) i++; return rest[i] && (same(i) || i === K.length - 1) }
@@ -94,8 +97,8 @@ export const DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
 // bar, a title bar for the other apps, a bare frame for the FaceTime call), each at the exact size a scene uses, with its
 // traffic lights, rim and shadow; our content goes inside. PLATE: desktop px per point, device px per point, the margin
 // round a window (points), as that tool wrote them (assets/macos/win/plates.json)
-export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom', 'facetime_frame'], PLATE = { Z: 86 / 80, D: 4, M: 70 }
-export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png', ...WINS.map((w) => `assets/macos/win/${w}.png`)]
+export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom', 'facetime_frame', 'note_yc', 'note_mail', 'ring_facetime', 'sticky_blue', 'sticky_yellow', 'browser_gmail_pre', 'browser_gmail'], PLATE = { Z: 86 / 80, D: 4, M: 70 }
+export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png', ...WINS.map((w) => `assets/macos/win/${w}.png`), 'assets/macos/folder.dark.png', 'assets/macos/cursors/left_ptr.svg', 'assets/macos/cursors/hand2.svg']
 // a real window, w wide (desktop px), its middle at (x, y)
 export function macWin(c, id, name, x, y, w) { const src = image(`assets/macos/win/${id}.png`), L = c.addSource(src, name); L.position.setValue(P2(x, y)); const s = ((w + 2 * PLATE.M * PLATE.Z) * G.K * 100) / src.width; L.scale.setValue([s, s]); return L }
 export const MACF = 'Inter-Medium', MACB = 'Inter-SemiBold', GLASSD = [0.106, 0.106, 0.114]
@@ -106,12 +109,14 @@ export function dockBar(c, skip) {
   const d = rect(c, 'dock', 960, 1026, 520, 84, GLASSD, [0.62, 0.62, 0.66], 20, 1); d.opacity.setValue(46)
   for (let i = 0; i < 6; i++) if (DOCK[i] !== skip) logo(c, DOCK[i], 'app ' + DOCK[i], 750 + i * 84, 1026, 62)
   dot(c, 'dock running', 750, 1062, 4, [0.85, 0.85, 0.87]); return d }
+// a desktop folder: Apple's own generic folder icon (lgarron/folderify's GenericFolderIcon.BigSur.dark, MIT), its name under it
+export function folder(c, i, name, x, y) { return [icon(c, 'macos/folder.dark.png', 'folder ' + i, x, y, 78), text(c, 'folder name ' + i, name, x, y + 47, 13.5, WHITE, MACB, 'c')] }
 export function deskBase(c, clock, list, skip) {
   wallpaper(c)
   rect(c, 'menu bar', 960, 14, 1920, 29, GLASSD).opacity.setValue(42); menus(c, list)
   text(c, 'clock', clock, 1890, 19, 14, WHITE, MACF, 'r')
   const fo = ['launch video', 'cheatingkit', 'log', 'invoices']
-  for (let i = 0; i < 4; i++) { rect(c, 'folder tab ' + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(c, 'folder ' + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(c, 'folder name ' + i, fo[i], 1862, 298 + i * 112, 13.5, WHITE, MACB, 'c') }
+  for (let i = 0; i < 4; i++) folder(c, i, fo[i], 1862, 252 + i * 112)
   dockBar(c, skip)
 }
 // the whole Discord app as a window on the desktop (desk.jsx discordDesk())

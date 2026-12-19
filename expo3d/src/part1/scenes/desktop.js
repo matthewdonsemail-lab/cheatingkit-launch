@@ -1,7 +1,7 @@
 // 2-3. The desktop (ported from scripts/buildDesktop.jsx): everything happens on Matt's Mac, cut like the MISSING trailer.
 // FaceTime with Mandeep -> the Zoom invite lands -> sent to Mandeep on Discord -> Zoom: waiting, asleep, the interviewer joins.
 // The camera cuts land on each speaker's first word (not on the line's lead-in room), so they follow the talking.
-import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D, wallpaper, menus, dockBar, macWin, MACF, GLASSD } from '../api.js'
+import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D, wallpaper, menus, dockBar, macWin, folder, MACF, GLASSD } from '../api.js'
 import { M as tm, D as td } from '../takes.js'
 import { discord, narrow, DC, DF, DB, DISCORD_ASSETS } from '../discord.js'
 
@@ -50,7 +50,7 @@ export function build() {
   text(D, 'clock date', 'Thu 17 Dec', 1824, 19, 14, WHITE, MACF, 'r'); text(D, 'clock pm', 'PM', 1890, 19, 14, WHITE, MACF, 'r'); text(D, 'clock colon', ':', 1842, 18, 14, WHITE, MACF, 'c')
   const RUN = CLOCK + 0.45, STOP = ASLEEP - 0.4, minuteAt = (t) => (t < DISC ? 178 : t < ZOOM ? 179 : t < RUN ? 180 : 180 + Math.min(47, 1 + Math.floor(46 * Math.pow(Math.min(1, (t - RUN) / (STOP - RUN)), 2.6) + 0.001)))
   ;[['clock hour', 1835.5], ['clock tens', 1849], ['clock ones', 1858]].forEach(([n, x], d) => { const L = text(D, n, '0', x, 19, 14, WHITE, MACF, 'c'); L.text.str.expression = (t) => { const mn = minuteAt(Math.floor(t * F) / F + 0.001); return String([Math.floor(mn / 60), Math.floor((mn % 60) / 10), mn % 10][d]) } })
-  ;['launch video', 'cheatingkit', 'log', 'invoices'].forEach((f, i) => { rect(D, 'folder tab ' + i, 1848, 228 + i * 112, 30, 12, [0.32, 0.68, 0.93], null, 4); rect(D, 'folder ' + i, 1862, 254 + i * 112, 66, 48, [0.42, 0.77, 0.98], null, 7); text(D, 'folder name ' + i, f, 1862, 298 + i * 112, 14, WHITE, FONTB, 'c') })
+  ;['launch video', 'cheatingkit', 'log', 'invoices'].forEach((f, i) => folder(D, i, f, 1862, 252 + i * 112))
   dockBar(D)
 
   // --- the mess on the desktop, as in MISSING: windows piled behind the call
@@ -65,16 +65,14 @@ export function build() {
   ;[['yo', 1752, 520, 1], ['you about?', 1718, 570, 1], ['2 mins', 1252, 630, 0], ['interview is at 3', 1692, 700, 1], ['calling you now', 1290, 760, 0]].forEach((b, i) => { const bw = b[0].length * 10.5 + 32, x = b[3] ? 1782 - bw / 2 : 1222 + bw / 2
     rect(D, 'bubble ' + i, x, b[2], bw, 38, b[3] ? [0.04, 0.52, 1] : [0.91, 0.91, 0.93], null, 19); text(D, 'bubble text ' + i, b[0], x, b[2] + 7, 19, b[3] ? WHITE : BLACK, FONT, 'c') })
   rect(D, 'imessage box', 1500, 930, 520, 40, WHITE, [0.82, 0.82, 0.84], 20, 1.5); text(D, 'imessage', 'iMessage', 1262, 937, 18, [0.7, 0.7, 0.72])
-  rect(D, 'sticky blue', 560, 890, 330, 230, [0.68, 0.77, 0.98]); ['LAUNCH', '- film the intro', '- record the demo', '- post it'].forEach((s, i) => text(D, 'sticky blue ' + i, s, 412, 816 + i * 34, 22, BLACK, i ? FONT : FONTB))
-  rect(D, 'sticky yellow', 1640, 1000, 330, 170, [0.99, 0.96, 0.6]); ['TO DO', '- find clients', '- buy Claude'].forEach((s, i) => text(D, 'sticky yellow ' + i, s, 1492, 954 + i * 34, 22, BLACK, i ? FONT : FONTB))
+  macWin(D, 'sticky_blue', 'sticky blue', 560, 890, 330); ['LAUNCH', '- film the intro', '- record the demo', '- post it'].forEach((s, i) => text(D, 'sticky blue ' + i, s, 412, 816 + i * 34, 22, BLACK, i ? FONT : FONTB))
+  macWin(D, 'sticky_yellow', 'sticky yellow', 1640, 1000, 330); ['TO DO', '- find clients', '- buy Claude'].forEach((s, i) => text(D, 'sticky yellow ' + i, s, 1492, 954 + i * 34, 22, BLACK, i ? FONT : FONTB))
 
   // --- 1. FaceTime: it rings with your own camera under it, then the caller's phone fills the window
   const CX = 1530, CW = 460, HD = [0.155, 0.15, 0.155]
   const rs = rect(D, 'ring shadow', CX, 330, CW + 30, 560, [0.05, 0.02, 0.08], null, 26); rs.opacity.setValue(70); rs.blur = 70
-  span([rs, rect(D, 'ring camera back', CX, 355, CW, 430, HD), video(MCAM, 'ring my camera', CX, 355, CW, 430, 0), rect(D, 'ring header', CX, 94, CW, 96, HD)], 0, CALL)
-  span([dot(D, 'ring avatar', CX - 190, 94, 56, [0.95, 0.75, 0.86]), text(D, 'ring avatar text', 'M', CX - 190, 104, 28, BLACK, FONTB, 'c'), text(D, 'ring name', 'Mandeep', CX - 148, 87, 23, WHITE, FONTB), text(D, 'ring kind', 'FaceTime', CX - 148, 115, 20, [0.85, 0.85, 0.87]),
-    rect(D, 'ring split', CX + 96, 94, 1.5, 96, [0.5, 0.5, 0.52]), rect(D, 'ring split 2', CX + 163, 94, 134, 1.5, [0.5, 0.5, 0.52]), text(D, 'accept', 'Accept', CX + 150, 78, 21, [0.62, 0.93, 0.7], FONTB, 'c'), text(D, 'decline', 'Decline', CX + 150, 126, 21, [0.95, 0.52, 0.56], FONTB, 'c')], 0, ACCEPT)
-  for (let i = 0; i < 2; i++) span([path(D, 'chevron ' + i, [[[-5, -3], [0, 3], [5, -3]]], CX + 212, 71 + i * 48, null, WHITE, 2), rect(D, 'chevron line ' + i, CX + 196, 70 + i * 48, 1.5, 28, [0.45, 0.45, 0.47])], 0, ACCEPT)
+  span([rs, rect(D, 'ring camera back', CX, 355, CW, 430, HD), video(MCAM, 'ring my camera', CX, 355, CW, 430, 0)], 0, CALL); span([rect(D, 'ring header', CX, 94, CW, 96, HD)], ACCEPT, CALL)
+  span([macWin(D, 'ring_facetime', 'ring banner', CX, 94, CW)], 0, ACCEPT)   // the real macOS incoming-call banner
   span([text(D, 'connecting name', 'Mandeep', CX, 90, 25, WHITE, FONTB, 'c'), text(D, 'connecting', 'connecting...', CX, 120, 19, [0.9, 0.9, 0.92], FONT, 'c')], ACCEPT, CALL)
   const VX = 1090, VY = 575, VW = 560, VH = 780, fs = rect(D, 'call shadow', VX, VY + 16, VW + 34, VH + 34, [0.05, 0.02, 0.08], null, 30); fs.opacity.setValue(75); fs.blur = 80
   fs.opacity.setValue(0)   // the frame carries the shadow
@@ -84,7 +82,7 @@ export function build() {
     rect(D, 'call cam', VX - 37, VY + 330, 17, 13, HD, null, 3), path(D, 'call cam lens', [[[0, -2], [6, -6], [6, 6], [0, 2]]], VX - 27, VY + 330, HD, null, 0, true), path(D, 'call end', [[[-7, -7], [7, 7]], [[7, -7], [-7, 7]]], VX + 44, VY + 330, null, WHITE, 3))
   fw.push(video(MCALL, 'matt in the corner', VX + 184, VY + 270, 160, 196, 14), rect(D, 'corner edge', VX + 184, VY + 270, 160, 196, null, [0.3, 0.3, 0.32], 14, 1)); span(fw, CALL, DISC)
   // --- 2. the invite lands
-  span([rect(D, 'mail push', 1650, 96, 470, 104, GLASS, [0.36, 0.33, 0.42], 18, 1), logo(D, 'mail', 'mail push icon', 1466, 96, 60), text(D, 'mail push 1', 'Your Zoom interview is booked', 1512, 90, 22, WHITE, FONTB), text(D, 'mail push 2', 'Today at 3:00 PM', 1512, 117, 19, [0.78, 0.76, 0.84])], MAIL, MAC)
+  span([macWin(D, 'note_mail', 'mail push', 1650, 96, 470)], MAIL, MAC)   // the real macOS banner (tools/macplates.mjs)
   const mw = win('mail', 1010, 540, 1000, 700, LITE); mw.push(text(D, 'mail subject', 'Your Zoom interview is booked', 560, 290, 38, BLACK, FONTB), dot(D, 'mail avatar', 586, 356, 52, [0.5, 0.6, 0.62]), text(D, 'mail from', 'Interviewer', 626, 350, 22, BLACK, FONTB), text(D, 'mail to', 'to me', 626, 376, 18, GREY), text(D, 'mail body 1', 'Hi Matthew,', 560, 446, 25, BLACK), text(D, 'mail body 2', 'Looking forward to hearing about the agency.', 560, 484, 25, BLACK))
   mw.push(rect(D, 'mail invite', 1010, 640, 900, 200, WHITE, [0.85, 0.85, 0.88], 14, 1), text(D, 'mail when', 'Today, 3:00 PM', 600, 600, 30, BLACK, FONTB), text(D, 'mail where', 'Zoom meeting', 600, 634, 22, GREY), logo(D, 'zoom', 'mail zoom logo', 1400, 612, 62))
   const jb = rect(D, 'join button', 750, 690, 300, 58, ZBLUE, null, 12), jt = text(D, 'join text', 'Join Zoom Meeting', 750, 698, 24, WHITE, FONTB, 'c')
@@ -120,7 +118,7 @@ export function build() {
   span([video(fMattZ, 'zoom matt sleeping', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep sleeping', 1320, 530, 690, 460, 14), text(D, 'zoom still waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ASLEEP, JOIN)
   span([video(fMattZ, 'zoom matt', 600, 345, 560, 330, 14), video(fManZ, 'zoom mandeep', 1320, 345, 560, 330, 14), video(fInt, 'zoom interviewer', 960, 715, 620, 365, 14)], JOIN)
   span([rect(D, 'joined', 400, 860, 330, 44, [0.05, 0.05, 0.06], null, 10), text(D, 'joined text', 'Interviewer joined', 400, 867, 20, WHITE, FONT, 'c')], JOIN, JOIN + 1.8)
-  pointer(D, [[0, 1690, 330], [ACCEPT - 0.75, 1690, 330], [ACCEPT - 0.1, 1696, 74], [CALL - 0.034, 1696, 74], [CALL, 1500, 520], [MAIL + 0.4, 1500, 520], [MAIL + 0.95, 1640, 110], [MAC, 1640, 110], [MAC + 0.4, 1120, 560], [CLICK - 0.08, 768, 692], [DISC, 768, 692], [DISC + 0.1, 1120, 730], [ZOOM, 1120, 730], [ZOOM + 0.1, 1560, 800], [DUR, 1560, 800]], 1.25)
+  pointer(D, [[0, 1690, 330], [ACCEPT - 0.75, 1690, 330], [ACCEPT - 0.1, 1727, 84], [CALL - 0.034, 1727, 84], [CALL, 1500, 520], [MAIL + 0.4, 1500, 520], [MAIL + 0.95, 1640, 110], [MAC, 1640, 110], [MAC + 0.4, 1120, 560], [CLICK - 0.08, 768, 692], [DISC, 768, 692], [DISC + 0.1, 1120, 730], [ZOOM, 1120, 730], [ZOOM + 0.1, 1560, 800], [DUR, 1560, 800]], 1.25)
 
   // the cuts: [start, end, from [x, y, width], to [x, y, width]] in desktop px, a slow drift inside each.
   // FaceTime cuts land on the first word of each line (W2..W5), not on the lead-in room before it

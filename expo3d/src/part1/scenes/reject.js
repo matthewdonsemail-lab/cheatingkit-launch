@@ -2,7 +2,7 @@
 // email open. Slow push into the call, then into the shared screen; tight across the email, each line closer; silent cuts
 // between our faces (lit by the email, reflected on them); then Matt: "Fuck 'em. Fuck 'em. I don't give a fuck, me."
 // The Gmail is the invite's (invite.js), with the rejection in it.
-import { whoosh, G, WHITE, sfx, camWhooshes, filmCam, comp, rect, dot, text, textBox, icon, masked, avatar, deskBase, shadow, pane, pointer, discordDesk, tkCam, tkVox, tkLen, film, span, FIT_M, FIT_D, CLOSE_M, CLOSE_D } from '../api.js'
+import { whoosh, G, WHITE, sfx, camWhooshes, filmCam, comp, rect, dot, text, textBox, icon, masked, avatar, deskBase, shadow, pane, pointer, discordDesk, tkCam, tkVox, tkLen, film, span, FIT_M, FIT_D, CLOSE_M, CLOSE_D, macWin } from '../api.js'
 import { discord, DC, DISCORD_ASSETS } from '../discord.js'
 import { M as tm, D as td } from '../takes.js'
 export const ASSETS = ['assets/team/matthew_avatar.jpg', 'assets/team/mandeep_avatar.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`),
@@ -19,11 +19,8 @@ export function build() {
   G.K = 2; G.DX = G.DY = 0; const D = comp('chrome · gmail · rejection', 3840, 2160, DUR + 0.5, [1, 1, 1])
   const fit = (n, s, x, y, w, col, f) => { const L = text(D, n, s, x, y, 20, col, f || GF), q = textBox(L).width; L.text.size = (20 * G.K * w * G.K) / q; return L }
   const gi = (n, x, y, z) => icon(D, 'gmail/g_' + n + '.svg', 'gm ' + n, x, y, z || 15)
-  rect(D, 'tabs', 960, 50, 1920, 44, [0.125, 0.165, 0.165]); [[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(D, 'light ' + i, 22 + i * 21, 50, 13, c))
-  rect(D, 'toolbar', 960, 95, 1920, 46, [0.235, 0.28, 0.275]); rect(D, 'address', 960, 95, 1560, 34, [0.125, 0.165, 0.165], null, 17)
-  const tt = text(D, 'tab', 'Your Y Combinator A...', 144, 57, 14.5, WHITE, GF), ton = rect(D, 'tab on', 220, 54, 230, 38, [0.235, 0.28, 0.275], null, 10); ton.moveAfter(tt); icon(D, 'gmail/gmail_app.png', 'tab gmail', 131, 52, 17)
-  text(D, 'url', 'mail.google.com/mail/u/0/#inbox', 212, 101, 15.5, WHITE, GF)
-  G.DY = 118 * G.K
+  // the browser's frame is the real Safari one, laid over the window on the desktop; the page starts where its tab bar ends
+  G.DY = 130.4 * G.K
   rect(D, 'gm page', 960, 481, 1920, 962, [0.973, 0.98, 0.992]); rect(D, 'gm card', 1035, 505, 1686, 914, WHITE, null, 14); gi('menu', 27, 24, 18); icon(D, 'gmail/gmail_lockup.png', 'gmail logo', 86, 24, 80)
   rect(D, 'gm search', 462, 24, 540, 36, [0.914, 0.933, 0.965], null, 18); gi('search', 210, 23, 19); fit('gm search text', 'Search mail', 233, 29, 64, G2); gi('tune', 711, 23, 18); gi('help-outline', 1658, 24, 19); gi('settings-outline', 1694, 24, 19); gi('apps', 1859, 24, 19)
   masked(D, avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), 'gm me', 1895, 24, 24, 24, 12)
@@ -42,7 +39,7 @@ export function build() {
   // --- Matt's desktop with Chrome on the email: what he shares
   G.DY = 0; const WS = 0.84, WX = 960, WY = 512, gx = (x) => WX + (x - 960) * WS, gy = (y) => WY + (y - 554) * WS
   const S = comp('shared screen · rejection', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 7 Jan  9:58 AM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'])
-  shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14); pointer(S, [[0, 1180, 700], [DUR, 1180, 700]], 1.25)
+  pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 10.75); macWin(S, 'browser_gmail', 'safari frame', WX, WY, 1920 * WS); pointer(S, [[0, 1180, 700], [DUR, 1180, 700]], 1.25)
   // --- the call: both cameras, Matt's screen shared (listening footage long enough never to loop)
   G.K = 1; const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   const WIDE = [tkCam('Matt · rejection call', 1920, 1080, DUR + 0.5, FIT_M, [tm('14_46_00'), 44, 44 + DUR + 1], []), tkCam('Mandeep · rejection call', 1920, 1080, DUR + 0.5, FIT_D, [td('17_23_46_05'), 16, 16 + DUR + 1], [])]
