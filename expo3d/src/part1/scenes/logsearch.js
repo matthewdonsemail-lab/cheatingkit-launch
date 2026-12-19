@@ -19,7 +19,7 @@ export const DUR = 9.0
 //   ['shot', kind, card?] a hard cut to another camera angle (src/logkit/film.ts: wide, follow, close, high, orbit, side, pull)
 // the beats (src/logkit/film.ts has the motion; these are the flashes and the sound cues): 'pop' a card lands, 'push' / 'pull'
 // a camera move (its length), 'land' a carry lands, 'flash'
-export const LOGFILM = [[0, 'flash', 0.12], [0.1, 'pop'], [1.1, 'pop'], [1.4, 'pull', 0.25], [1.65, 'pop'], [1.9, 'pop'], [3.1, 'push', 0.3], [3.4, 'land'], [4.85, 'pull', 0.3], [5.1, 'pop'], [5.35, 'pop'], [5.6, 'pop'], [5.85, 'pull', 0.4], [6.0, 'pops'], [7.4, 'push', 0.3], [7.5, 'land'], [7.6, 'pull', 0.4], [7.75, 'pops'], [8.35, 'push', 0.4], [8.6, 'flash', 0.12]]
+export const LOGFILM = [[0.35, 'pop'], [1.35, 'pull', 0.45], [2.75, 'push', 0.3], [3.1, 'pop'], [4.0, 'pull', 0.45], [5.2, 'push', 0.75], [6.8, 'pull', 1.1], [7.2, 'pop'], [7.6, 'pop']]
 export function build() {
   const M = comp('LOG SEARCH · master', 1920, 1080, DUR, [0, 0, 0]); rect(M, 'under the app', 960, 540, 1920, 1080, [0, 0, 0])
   // the sound: a glitch on each flash, the clicks and the cards' pops as they reveal, a whoosh fitted to each move and drag

@@ -20,7 +20,7 @@ async function startWebGpu(canvas: HTMLCanvasElement, glassScene: Scene, frame: 
   const THREE = await import("three/webgpu");
   const { ThreeGlassRenderer } = await import("@liquid-dom/three");
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(film ? 1 : Math.min(window.devicePixelRatio, 2));   // film: the frame is 1920x1080 already
   await renderer.init();
   const made = world?.(THREE);
   const scene = made?.scene ?? new THREE.Scene();
@@ -85,7 +85,7 @@ async function startWebGl(canvas: HTMLCanvasElement, glassScene: Scene, frame: (
   const THREE = await import("three");
   const { WebglGlassRenderer } = await import("./webglGlass.ts");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(film ? 1 : Math.min(window.devicePixelRatio, 2));   // film: the frame is 1920x1080 already
   const made = world?.(THREE);
   const scene = made?.scene ?? new THREE.Scene();
   const camera = made?.camera ?? new THREE.PerspectiveCamera(50, 1, 0.1, 100);

@@ -463,7 +463,7 @@ async function filmCompose(): Promise<void> {
   const all = ((await (await fetch("/part1/logmap/film/cards.json")).json()) as { cards: MapCard[] }).cards;
   if (seq !== openSeq) return;
   // twice over: the film's infinite grid needs more tiles than there are cards (the copies are marked, and never found by words)
-  for (const [n, card] of [...all, ...all].entries()) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text; if (n >= all.length) slot.dataset.filmCopy = "1";   // its words, for the film to find it by (the content moves into the canvas host)
+  for (const [n, card] of all.entries()) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text; if (n >= all.length) slot.dataset.filmCopy = "1";   // its words, for the film to find it by (the content moves into the canvas host)
     loadObserver.observe(slot) }   // no app reveal: the film fades each card in itself, as a function of its time
   placeGlass();
 }
@@ -517,12 +517,6 @@ function easeLight(): void {
 window.addEventListener("pointermove", aimLight);
 
 const stop = await startGlassStage(canvas, glassScene, easeLight, placeGlass, (globalThis as { __filmWorld?: unknown }).__filmWorld as never);
-// film: a bare round piece of glass (the lens of iOS 26's tab bar) that the video slides over cards; in the same container,
-// so it fuses with a card it touches. __filmLens({ x, y, d }) places it (centre, diameter; d 0 hides it)
-const lensGroup = container.add(new Group()), lensGlass = lensGroup.add(new Glass({ cornerRadius: 999 }));
-lensGlass.width = 0; lensGlass.height = 0;
-const filmLens = (o: { x: number; y: number; d: number }) => { const d = Math.max(0, o.d); lensGlass.width = d; lensGlass.height = d; lensGlass.cornerRadius = d / 2; lensGroup.x = o.x - d / 2; lensGroup.y = o.y - d / 2; lensGroup.origin = { x: d / 2, y: d / 2 } };
-Object.assign(globalThis, { __filmLens: filmLens });
 Object.assign(globalThis, { __filmPlace: placeGlass, __filmOpen: openPlatform, __filmHome: showPlatforms, __filmCompose: filmCompose, __filmRipple: rippleCard, __filmReady: true });   // film: the launch video opens platforms and goes home   // film mode: the launch video re-places the cards every frame while it moves them
 Object.assign(globalThis, { setPlatformCount: (platform: string, count: number) => cards.find(({ card }) => card.brand.platform === platform)?.card.setCount(count) });
 
