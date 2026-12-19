@@ -41,7 +41,7 @@ export function build() {
   ;['calendar_2020q4', 'keep_2020q4v3', 'tasks_2021', 'contacts_2022'].forEach((n, i) => icon(D, 'gmail/' + n + '.png', 'gm rail ' + i, 1899, 69 + i * 42, 15))
   // --- Matt's desktop with Chrome on the email: what he shares
   G.DY = 0; const WS = 0.84, WX = 960, WY = 512, gx = (x) => WX + (x - 960) * WS, gy = (y) => WY + (y - 554) * WS
-  const S = comp('shared screen · rejection', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 7 Jan  9:58 AM', ['Chrome', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'])
+  const S = comp('shared screen · rejection', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 7 Jan  9:58 AM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help'])
   shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14); pointer(S, [[0, 1180, 700], [DUR, 1180, 700]], 1.25)
   // --- the call: both cameras, Matt's screen shared (listening footage long enough never to loop)
   G.K = 1; const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)

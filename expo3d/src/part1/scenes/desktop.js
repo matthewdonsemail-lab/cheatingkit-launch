@@ -1,7 +1,7 @@
 // 2-3. The desktop (ported from scripts/buildDesktop.jsx): everything happens on Matt's Mac, cut like the MISSING trailer.
 // FaceTime with Mandeep -> the Zoom invite lands -> sent to Mandeep on Discord -> Zoom: waiting, asleep, the interviewer joins.
 // The camera cuts land on each speaker's first word (not on the line's lead-in room), so they follow the talking.
-import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D, wallpaper, menus, dockBar, light, MACF, GLASSD } from '../api.js'
+import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, comp, rect, dot, path, text, icon, masked, logo, avatar, shadow, pane, span, press, pointer, adj, foot, typeOn, tkCam, tkClip, tkVox, tkLen, tkPre, tkPost, TK, FIT_M, FIT_D, wallpaper, menus, dockBar, macWin, MACF, GLASSD } from '../api.js'
 import { M as tm, D as td } from '../takes.js'
 import { discord, narrow, DC, DF, DB, DISCORD_ASSETS } from '../discord.js'
 
@@ -38,8 +38,9 @@ export function build() {
   G.K = 2
   const D = comp('mac · desktop', 3840, 2160, DUR, [0.3, 0.15, 0.5])
   const video = (src, name, x, y, w, h, r) => masked(D, src, name, x, y, w, h, r)
-  const win = (n, x, y, w, h, col, dark) => { const L = [rect(D, n + ' shadow', x, y + 30, w + 10, h + 10, [0, 0, 0], null, 26), rect(D, n, x, y, w, h, col, dark ? [0.3, 0.3, 0.33] : [0.8, 0.8, 0.82], 14, 1)]; L[0].opacity.setValue(70); L[0].blur = 70
-    ;[0, 1, 2].forEach((i) => L.push(light(D, n + ' light ' + i, x - w / 2 + 24 + i * 21, y - h / 2 + 22, i))); return L }
+  // a window: the library's real one (api.js macWin); the two shapes under it are kept, unseen, for the code that orders by them
+  const PLATES = { browser: 'browser_site' }
+  const win = (n, x, y, w, h, col) => { const pl = macWin(D, PLATES[n] || n, n + ' window', x, y, w), L = [rect(D, n + ' shadow', x, y, w, h, col, null, 12), rect(D, n, x, y, w, h, col, null, 12), pl]; L[0].opacity.setValue(0); L[1].opacity.setValue(0); return L }
   // wallpaper
   wallpaper(D)
   // menu bar, the clock, folders, dock
@@ -57,13 +58,10 @@ export function build() {
   win('terminal', 190, 360, 480, 520, [0.08, 0.08, 0.09], 1); ['~ % claude', 'Opus 5.5', '', '> fix the landing page'].forEach((s, i) => s && text(D, 'terminal ' + i, s, 20, 170 + i * 34, 19, i === 1 ? [0.85, 0.47, 0.34] : [0.8, 0.8, 0.8], MONO))
   win('notes', 170, 830, 560, 380, [0.96, 0.96, 0.95]); ['Launch video', 'FaceTime, then the Zoom interview.', 'Buy Claude. It says no.', 'We lose our minds.'].forEach((s, i) => text(D, 'notes ' + i, s, 40, 710 + i * 42, i ? 21 : 27, i ? GREY : BLACK, i ? FONT : FONTB))
   const LB = win('browser', 690, 470, 900, 820, PAPER); LB[0].shape.round.v = LB[1].shape.round.v = 0   // square corners on the browser
-  rect(D, 'browser tabs', 690, 82, 898, 44, TAB, null, 0); rect(D, 'browser tab', 480, 86, 230, 34, PAPER, null, 8); text(D, 'browser tab text', 'CheatingKit', 400, 92, 16, BLACK)
-  ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(D, 'browser light ' + i, 264 + i * 21, 82, 13, c))
-  rect(D, 'browser bar', 690, 124, 840, 34, [0.93, 0.93, 0.94], null, 17); text(D, 'browser url', 'cheatingkit.com', 300, 130, 16, GREY)
   // the real landing page (cheatingkit-frontend at 1199 x 979 css px, 1.5x), under the URL bar, clipped to the window
   const sImg = foot('cheatingkit/landing_window.png'), sL = D.addSource(sImg, 'site screenshot'), sS = ((898 * G.K) / sImg.width) * 100; sL.scale.setValue([sS, sS]); sL.position.setValue(P2(690, 147 + (sImg.height * sS) / 100 / G.K / 2))
   const sM = rect(D, 'site screenshot matte', 690, 470, 900, 820, WHITE); sL.moveBefore(LB[1]); sM.moveBefore(sL); sL.setTrackMatte(sM)
-  win('messages', 1500, 620, 600, 700, WHITE); rect(D, 'messages top', 1500, 292, 598, 44, [0.95, 0.95, 0.96], null, 12); for (let i = 0; i < 3; i++) dot(D, 'messages light ' + i, 1224 + i * 21, 292, 13, [0.8, 0.8, 0.82]); text(D, 'messages to', 'To: Mandeep', 1440, 299, 18, GREY)
+  win('messages', 1500, 620, 600, 700, WHITE); text(D, 'messages to', 'To: Mandeep', 1440, 330, 18, GREY)
   ;[['yo', 1752, 520, 1], ['you about?', 1718, 570, 1], ['2 mins', 1252, 630, 0], ['interview is at 3', 1692, 700, 1], ['calling you now', 1290, 760, 0]].forEach((b, i) => { const bw = b[0].length * 10.5 + 32, x = b[3] ? 1782 - bw / 2 : 1222 + bw / 2
     rect(D, 'bubble ' + i, x, b[2], bw, 38, b[3] ? [0.04, 0.52, 1] : [0.91, 0.91, 0.93], null, 19); text(D, 'bubble text ' + i, b[0], x, b[2] + 7, 19, b[3] ? WHITE : BLACK, FONT, 'c') })
   rect(D, 'imessage box', 1500, 930, 520, 40, WHITE, [0.82, 0.82, 0.84], 20, 1.5); text(D, 'imessage', 'iMessage', 1262, 937, 18, [0.7, 0.7, 0.72])
@@ -116,7 +114,7 @@ export function build() {
   const dsh = shadow(D, 'discord', 960, 508, 1560, 877), dp = pane(D, C, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14), de = rect(D, 'discord edge', 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1)
   dp.startTime = DISC; dp.inPoint = DISC; dp.outPoint = ZOOM; span([dsh, dp, de], DISC, ZOOM)
   // --- 4. Zoom: waiting, asleep, then the interviewer's box
-  const zw = win('zoom', 960, 545, 1500, 860, [0.1, 0.1, 0.11], 1); zw.push(text(D, 'zoom title', 'Zoom Meeting', 960, 142, 18, WHITE, FONTB, 'c'), rect(D, 'zoom bar', 960, 940, 1500, 60, [0.14, 0.14, 0.15], null, 12), rect(D, 'zoom leave', 1640, 940, 92, 38, REDB, null, 10), text(D, 'zoom leave text', 'Leave', 1640, 947, 18, WHITE, FONTB, 'c')); span(zw, ZOOM)
+  const zw = win('zoom', 960, 545, 1500, 860, [0.1, 0.1, 0.11], 1); zw.push(rect(D, 'zoom bar', 960, 940, 1500, 60, [0.14, 0.14, 0.15], null, 12), rect(D, 'zoom leave', 1640, 940, 92, 38, REDB, null, 10), text(D, 'zoom leave text', 'Leave', 1640, 947, 18, WHITE, FONTB, 'c')); span(zw, ZOOM)
   span([video(fMattZ, 'zoom matt waiting', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep waiting', 1320, 530, 690, 460, 14), text(D, 'zoom waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ZOOM, ASLEEP)
   span([video(fMattZ, 'zoom matt sleeping', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep sleeping', 1320, 530, 690, 460, 14), text(D, 'zoom still waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ASLEEP, JOIN)
   span([video(fMattZ, 'zoom matt', 600, 345, 560, 330, 14), video(fManZ, 'zoom mandeep', 1320, 345, 560, 330, 14), video(fInt, 'zoom interviewer', 960, 715, 620, 365, 14)], JOIN)

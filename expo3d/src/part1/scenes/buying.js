@@ -51,7 +51,7 @@ export function build() {
   stage3d(s3, 'screen', [{ src: ui, at: () => ({ pos: [960, 540, 0], anchor: [1920, 1350], scale: 100 }) }], cam)
   camWhooshes(s3, stageCam(cam), 0, DUR, { gain: 0.8 })   // a whoosh on each swing of the camera
   // first the desktop, with the checkout open in Chrome
-  const OPEN = 1.2; G.K = 2; const BD = comp('mac · buying', 3840, 2160, OPEN + 0.1); deskBase(BD, 'Thu 17 Dec  2:20 PM', ['Chrome', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); chrome(BD, 'browser', 960, 505, 1560, 900, 'Upgrade - Claude', 'claude.ai/upgrade')
+  const OPEN = 1.2; G.K = 2; const BD = comp('mac · buying', 3840, 2160, OPEN + 0.1); deskBase(BD, 'Thu 17 Dec  2:20 PM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); chrome(BD, 'browser', 960, 505, 1560, 900, 'Upgrade - Claude', 'claude.ai/upgrade')
   const bp = pane(BD, ui, 'checkout', 960, 548, 1558, 812, 1920, 1350, 0.78, 12); bp.stretch = 400; bp.outPoint = OPEN + 0.1; G.K = 1
   const P = comp('buying · picture', 1920, 1080, DUR + OPEN, [0, 0, 0]), bo = P.addSource(BD, 'open checkout'); bo.outPoint = OPEN; film(bo, [[0, OPEN, [960, 540, 1920], [880, 500, 1500]]])
   const b3 = P.addSource(s3, 'buying 3D'); b3.startTime = OPEN; b3.inPoint = OPEN; b3.outPoint = DUR + OPEN

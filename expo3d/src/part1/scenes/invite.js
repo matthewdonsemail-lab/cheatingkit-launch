@@ -60,7 +60,7 @@ export function build() {
   mark('highlight invite', NX, NW, 211.5, SORRY + 0.3); mark('highlight stood out', UX, UW, 211.5, UNF + 0.25)
   // --- the notification and the mouse, on the desktop
   G.DY = 0; const WS = 0.84, WX = 960, WY = 512, gx = (x) => WX + (x - 960) * WS, gy = (y) => WY + (y - 554) * WS   // Chrome px -> desktop px
-  const S = comp('shared screen', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 10 Dec  2:16 PM', ['Chrome', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14)
+  const S = comp('shared screen', 3840, 2160, DUR + 0.5); deskBase(S, 'Thu 10 Dec  2:16 PM', ['Safari', 'File', 'Edit', 'View', 'History', 'Bookmarks', 'Window', 'Help']); shadow(S, 'chrome', WX, WY, 1920 * WS, 1052 * WS); pane(S, D, 'chrome', WX, WY, 1920 * WS, 1052 * WS, 1920, 1108, WS / 2, 14)
   const ns = rect(S, 'note shadow', 1650, 112, 480, 116, [0.05, 0.02, 0.08], null, 22); ns.opacity.setValue(45); ns.blur = 60
   const nl = [ns, rect(S, 'note', 1650, 100, 470, 104, [0.16, 0.14, 0.2], [0.36, 0.33, 0.42], 18, 1), icon(S, 'gmail/gmail_app.png', 'note gmail', 1466, 100, 54), text(S, 'note 1', 'Y Combinator', 1512, 93, 24, WHITE, FONTB), text(S, 'note 2', 'Your Y Combinator Application', 1512, 122, 20, [0.82, 0.8, 0.87]), text(S, 'note 3', 'now', 1866, 91, 16, [0.65, 0.63, 0.7], FONT, 'r')]
   for (const L of nl) { const v = L.position.v; L.position.setValueAtTime(0, [v[0] + 1100, v[1]]); L.position.setValueAtTime(NOTE, [v[0] + 1100, v[1]]); L.position.setValueAtTime(NOTE + 0.35, [v[0], v[1]]); L.position.ease(1); L.position.ease(2) }

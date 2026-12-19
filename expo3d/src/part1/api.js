@@ -90,7 +90,13 @@ export function avatar(n, rel, fx, fy, zoom) { const nm = 'AVATAR · ' + n; if (
 // use (the Dock's icons, the clock, the windows) is unchanged.
 export const TL = [[1, 0.373, 0.337], [1, 0.741, 0.18], [0.153, 0.788, 0.247]], TLS = [[0.878, 0.267, 0.243], [0.871, 0.631, 0.137], [0.102, 0.671, 0.161]]
 export const DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
-export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png']
+// the windows: the real ones of Renovamen/playground-macos (MIT; vendored whole in expo3d/vendor/playground-macos), captured
+// by expo3d/tools/macplates.mjs at the exact size each scene uses (its frame, traffic lights, title bar, Safari's toolbar, its
+// shadow). PLATE: zoom, device px per css px, the margin round a window (css px), as that tool wrote them (plates.json)
+export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom'], PLATE = { Z: 86 / 64, D: 4, M: 70 }
+export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png', ...WINS.map((w) => `assets/macos/win/${w}.png`)]
+// a real window, w wide (desktop px), its middle at (x, y)
+export function macWin(c, id, name, x, y, w) { const src = image(`assets/macos/win/${id}.png`), L = c.addSource(src, name); L.position.setValue(P2(x, y)); const s = ((w + 2 * PLATE.M * PLATE.Z) * G.K * 100) / src.width; L.scale.setValue([s, s]); return L }
 export const MACF = 'Inter-Medium', MACB = 'Inter-SemiBold', GLASSD = [0.106, 0.106, 0.114]
 export function light(c, name, x, y, i) { return dot(c, name, x, y, 13, TL[i], TLS[i], 1) }
 export function wallpaper(c) { const src = image('assets/macos/ventura-1.webp'), L = c.addSource(src, 'wallpaper'); L.position.setValue(P2(960, 540)); const s = (1960 / src.width) * G.K * 100; L.scale.setValue([s, s]); return L }
@@ -110,8 +116,7 @@ export function deskBase(c, clock, list, skip) {
 // the whole Discord app as a window on the desktop (desk.jsx discordDesk())
 export function discordDesk(n, app3840, dur, clock) { G.K = 2; G.DX = G.DY = 0; const c = comp(n, 3840, 2160, dur); deskBase(c, clock, ['Discord', 'File', 'Edit', 'View', 'Window', 'Help']); shadow(c, 'discord', 960, 508, 1560, 877); pane(c, app3840, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14); rect(c, 'discord edge', 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1); return c }
 // a Chrome window on the desktop (desk.jsx chrome())
-export function chrome(c, n, x, y, w, h, title, url) { const t = y - h / 2, l = x - w / 2; shadow(c, n, x, y, w, h); rect(c, n, x, y, w, h, [0.125, 0.165, 0.165], [0.3, 0.33, 0.33], 14, 1); for (let i = 0; i < 3; i++) light(c, n + ' light ' + i, l + 24 + i * 21, t + 22, i)
-  rect(c, n + ' tab', l + 220, t + 26, 240, 36, [0.235, 0.28, 0.275], null, 10); text(c, n + ' tab text', title, l + 120, t + 29, 15, WHITE); rect(c, n + ' bar', x, t + 64, w - 2, 44, [0.235, 0.28, 0.275]); rect(c, n + ' address', x, t + 64, w - 240, 32, [0.125, 0.165, 0.165], null, 16); text(c, n + ' url', url, l + 142, t + 69.5, 15.5, WHITE) }
+export function chrome(c, n, x, y, w, h, title, url) { return macWin(c, 'browser_claude', n, x, y, w) }   // (the plate carries its address: claude.ai/upgrade)
 // open strokes (buildClaudeCode line())
 export function line(c, name, pts, x, y, col, w) { return path(c, name, pts, x, y, null, col, w / (G.K || 1), false) }
 // a child that keeps its place when parented (AE keeps the world position when you set a parent)
