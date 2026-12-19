@@ -94,7 +94,6 @@ export function build() {
   const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   const MSG = ['yo join this', 'zoom.us/j/000-000-000'], m1at = DISC + 0.15, e1 = m1at + MSG[0].length / 20, e2 = e1 + 0.2 + MSG[1].length / 26, S1 = e1 + 0.12, S2 = e2 + 0.12
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord · invite · ui', 3840, 2160, ZOOM - DISC + 0.5, DC.base); discord(C, 1080, false, aMatt, aMan)
-  ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))
   rect(C, 'dms cover', 1000, 745, 1020, 720, DC.chat)
   const T0 = -DISC   // C runs from DISC: comp time = desktop time - DISC
   const scroll = (t) => (t >= S2 + T0 ? -29 : 0) + (t >= S1 + T0 ? -90 : 0), msg = (Ls) => { const K = G.K; Ls.forEach((L) => { for (const X of [L, L.matte].filter(Boolean)) { const p = X.position.v; X.position.expression = (t) => [p[0], p[1] + scroll(t) * K] } }) }   // in comp px (K = 2); an avatar's round mask moves with it
@@ -110,8 +109,8 @@ export function build() {
   typeOn(t1, m1at + T0, 20); typeOn(t2, e1 + 0.2 + T0, 26); span(hint, 0, 0.18); span(t1, 0, S1 + T0); span(t2, S1 + T0, S2 + T0); span(narrow(text(C, 'box hint 2', 'Message @Mandeep', 559, 1150, 20, DC.dim, DF)), S2 + T0)
   // the window on the desktop (as discordDesk lays it out)
   G.K = 2; G.DX = G.DY = 0
-  const dsh = shadow(D, 'discord', 960, 508, 1560, 877), dp = pane(D, C, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14), de = rect(D, 'discord edge', 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1)
-  dp.startTime = DISC; dp.inPoint = DISC; dp.outPoint = ZOOM; span([dsh, dp, de], DISC, ZOOM)
+  const dp = pane(D, C, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 10.75), de = macWin(D, 'frame_discord', 'discord frame', 960, 508, 1560)   // its real macOS frame and lights
+  dp.startTime = DISC; dp.inPoint = DISC; dp.outPoint = ZOOM; span([dp, de], DISC, ZOOM)
   // --- 4. Zoom: waiting, asleep, then the interviewer's box
   const zw = win('zoom', 960, 545, 1500, 860, [0.1, 0.1, 0.11], 1); zw.push(rect(D, 'zoom bar', 960, 940, 1500, 60, [0.14, 0.14, 0.15], null, 12), rect(D, 'zoom leave', 1640, 940, 92, 38, REDB, null, 10), text(D, 'zoom leave text', 'Leave', 1640, 947, 18, WHITE, FONTB, 'c')); span(zw, ZOOM)
   span([video(fMattZ, 'zoom matt waiting', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep waiting', 1320, 530, 690, 460, 14), text(D, 'zoom waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ZOOM, ASLEEP)

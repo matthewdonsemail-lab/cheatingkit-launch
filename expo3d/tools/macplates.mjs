@@ -29,6 +29,11 @@ const LIST = [
   { id: 'browser_gmail_pre', kind: 'safari', w: 1612.8, h: 883.68, dark: 0, host: 'cheatingkit.com', tabs: [{ t: 'CheatingKit', fav: '#54d483', on: 1 }, { t: 'Start Page', star: 1 }], body: 'transparent' },
   { id: 'browser_gmail', kind: 'safari', w: 1612.8, h: 883.68, dark: 0, host: 'mail.google.com', tabs: [{ t: 'CheatingKit', fav: '#54d483' }, { t: 'Your Y Combinator Application', img: 'gmail/gmail_app.png', on: 1 }], body: 'transparent' },
   { id: 'facetime_frame', kind: 'frame', w: 560, h: 780, dark: 1 },
+  // app windows whose own picture draws their top bar (Discord's dark strip, Claude's): the frame alone, see-through, with
+  // the lights where that app puts them; Zoom: a titled window, see-through under its title bar
+  { id: 'frame_discord', kind: 'frame', w: 1560, h: 877, dark: 1, lx: 12, ly: 9 },
+  { id: 'frame_claude', kind: 'frame', w: 1240, h: 760, dark: 1, lx: 18, ly: 16 },
+  { id: 'zoom_window', kind: 'app', w: 1600, h: 900, dark: 1, title: 'Zoom Meeting', body: 'transparent' },
   // notification banners (macOS Sonoma, dark): the app's real icon, its title, the body, the time
   { id: 'note_yc', kind: 'note', w: 470, h: 104, icon: 'gmail/gmail_app.png', title: 'Y Combinator', body: 'Your Y Combinator Application', time: 'now' },
   { id: 'note_mail', kind: 'note', w: 470, h: 104, icon: 'macos/mail.png', title: 'Your Zoom interview is booked', body: 'Today at 3:00 PM', time: 'now' },
@@ -72,7 +77,7 @@ function html(w) {
   if (w.kind === 'app') inside = `
     <div class="tb" style="height:28px;background:${dk ? 'linear-gradient(#3d3d3f,#363638)' : 'linear-gradient(#ececec,#e2e2e2)'}">${lights(9, 8)}<div class="title">${w.title}</div></div>
     <div style="height:${ch - 28}px;background:${w.body}"></div>`
-  if (w.kind === 'frame') inside = `${lights(12, 12)}`
+  if (w.kind === 'frame') inside = `${lights(w.lx ?? 12, w.ly ?? 12)}`
   if (w.kind === 'sticky') inside = `<div style="height:15px;background:${w.top};border-bottom:.5px solid rgba(0,0,0,.08)"></div><div style="height:${ch - 15}px;background:${w.body}"></div>`
   // a banner is its own material, not a window: no lights, no title bar, its own corners (16 pt) and shadow
   if (w.kind === 'note') inside = `<div class="ban"><img class="ico" src="${pic(w.icon)}"><div class="txt"><b>${w.title}</b><span>${w.body}</span></div><i class="tm">${w.time}</i></div>`

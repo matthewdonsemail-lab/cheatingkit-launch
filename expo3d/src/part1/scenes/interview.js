@@ -1,7 +1,7 @@
 // 4. The interview (ported from scripts/buildInterview.jsx): the Zoom call full screen, gallery view, and the camera cuts
 // to whoever is talking (the interviewer bottom centre). Pauses are left in on purpose: the silences are the joke.
 // Cuts and the active-speaker frame land on each speaker's first word, not on the lead-in room before it.
-import { G, WHITE, FONT, FONTB, camWhooshes, filmCam, comp, rect, dot, text, masked, span, film, tkCam, tkVox, tkLen, tkPre, FIT_M, FIT_D, deskBase, shadow, pane } from '../api.js'
+import { G, WHITE, FONT, FONTB, camWhooshes, filmCam, comp, rect, dot, text, masked, span, film, tkCam, tkVox, tkLen, tkPre, FIT_M, FIT_D, deskBase, shadow, pane, macWin } from '../api.js'
 import { M as tm, D as td, realAt, tkPost } from '../takes.js'
 import CAPS from '../captions.json'
 export const ASSETS = ['assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`)]
@@ -44,8 +44,7 @@ export function build() {
   const SRC = { M: tkCam('Matt · interview', 1280, 720, DUR, FIT_M, [LISTEN.M, 0, 4.8, 'seamless'], lines('M')), D: tkCam('Mandeep · interview', 1280, 720, DUR, FIT_D, [LISTEN.D, 0, 40, 'seamless'], lines('D')), I: tkCam('Interviewer · interview', 1280, 720, DUR, FIT_M, [LISTEN.I, 0, 5.2, 'seamless'], lines('I')) }
   // Zoom, gallery view, full screen on Matt's Mac (desktop px, K = 2)
   G.K = 2; const Z = comp('zoom · interview', 3840, 2160, DUR, [0.1, 0.1, 0.11])
-  rect(Z, 'zoom', 960, 540, 1920, 1080, [0.1, 0.1, 0.11]); rect(Z, 'zoom top', 960, 22, 1920, 44, [0.14, 0.14, 0.15]); text(Z, 'zoom title', 'Zoom Meeting', 960, 29, 18, WHITE, FONTB, 'c')
-  ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(Z, 'light ' + i, 24 + i * 21, 22, 13, c))
+  rect(Z, 'zoom', 960, 540, 1920, 1080, [0.1, 0.1, 0.11]);    // its title bar and lights are the real macOS window's, laid over it on the desktop
   rect(Z, 'zoom bar', 960, 1052, 1920, 56, [0.14, 0.14, 0.15]); ['Mute', 'Stop Video', 'Participants', 'Chat', 'Share Screen', 'Record', 'Reactions'].forEach((b, i) => text(Z, 'bar ' + b, b, 420 + i * 170, 1060, 16, [0.85, 0.85, 0.87], FONT, 'c'))
   rect(Z, 'zoom end', 1820, 1052, 92, 36, [1, 0.27, 0.23], null, 8); text(Z, 'zoom end text', 'End', 1820, 1059, 17, WHITE, FONTB, 'c')
   const TW = 840, TH = 472, TILE = { M: [500, 300], D: [1420, 300], I: [960, 790] }, NAME = { M: 'Matt', D: 'Mandeep', I: 'Interviewer' }
@@ -58,7 +57,7 @@ export function build() {
   // openings back from the DMs start on the whole desktop. WS = desktop px per Zoom px; wz maps a Zoom framing onto the desktop
   const WX = 960, WY = 548, WW = 1600, WS = WW / 1920, wz = (v) => [WX + (v[0] - 960) * WS, WY + (v[1] - 540) * WS, v[2] * WS]
   G.K = 2; const DK = comp('mac · zoom', 3840, 2160, DUR); deskBase(DK, 'Thu 17 Dec  3:02 PM', ['zoom.us', 'Meeting', 'Edit', 'View', 'Window', 'Help'])
-  shadow(DK, 'zoom', WX, WY, WW, WW * 9 / 16); pane(DK, Z, 'zoom', WX, WY, WW, WW * 9 / 16, 1920, 1080, WW / 3840, 14); rect(DK, 'zoom edge', WX, WY, WW, WW * 9 / 16, null, [0.3, 0.3, 0.33], 14, 1)
+  pane(DK, Z, 'zoom', WX, WY, WW, WW * 9 / 16, 1920, 1080, WW / 3840, 10.75); macWin(DK, 'zoom_window', 'zoom frame', WX, WY, WW)   // the real macOS window
   G.K = 1; const M = comp('INTERVIEW · master', 1920, 1080, DUR, [0, 0, 0]), L = M.addSource(DK, 'desktop')
   const SH = [[0, WORD[0], [960, 540, 1920], [960, 540, 1840]]]
   SEQ.forEach((s, i) => { const w = s[0], c0 = TILE[w], a = WORD[i], b = i + 1 < SEQ.length ? WORD[i + 1] : DUR

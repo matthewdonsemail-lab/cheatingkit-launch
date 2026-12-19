@@ -97,7 +97,7 @@ export const DOCK = ['finder', 'facetime', 'mail', 'discord', 'zoom', 'claude']
 // bar, a title bar for the other apps, a bare frame for the FaceTime call), each at the exact size a scene uses, with its
 // traffic lights, rim and shadow; our content goes inside. PLATE: desktop px per point, device px per point, the margin
 // round a window (points), as that tool wrote them (assets/macos/win/plates.json)
-export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom', 'facetime_frame', 'note_yc', 'note_mail', 'ring_facetime', 'sticky_blue', 'sticky_yellow', 'browser_gmail_pre', 'browser_gmail'], PLATE = { Z: 86 / 80, D: 4, M: 70 }
+export const WINS = ['browser_claude', 'browser_site', 'terminal', 'notes', 'messages', 'mail', 'zoom', 'facetime_frame', 'note_yc', 'note_mail', 'ring_facetime', 'sticky_blue', 'sticky_yellow', 'browser_gmail_pre', 'browser_gmail', 'frame_discord', 'frame_claude', 'zoom_window'], PLATE = { Z: 86 / 80, D: 4, M: 70 }
 export const DESK_ASSETS = ['assets/macos/ventura-1.webp', 'assets/macos/finder.png', 'assets/macos/facetime.png', 'assets/macos/mail.png', ...WINS.map((w) => `assets/macos/win/${w}.png`), 'assets/macos/folder.dark.png', 'assets/macos/cursors/left_ptr.svg', 'assets/macos/cursors/hand2.svg']
 // a real window, w wide (desktop px), its middle at (x, y)
 export function macWin(c, id, name, x, y, w) { const src = image(`assets/macos/win/${id}.png`), L = c.addSource(src, name); L.position.setValue(P2(x, y)); const s = ((w + 2 * PLATE.M * PLATE.Z) * G.K * 100) / src.width; L.scale.setValue([s, s]); return L }
@@ -120,7 +120,7 @@ export function deskBase(c, clock, list, skip) {
   dockBar(c, skip)
 }
 // the whole Discord app as a window on the desktop (desk.jsx discordDesk())
-export function discordDesk(n, app3840, dur, clock) { G.K = 2; G.DX = G.DY = 0; const c = comp(n, 3840, 2160, dur); deskBase(c, clock, ['Discord', 'File', 'Edit', 'View', 'Window', 'Help']); shadow(c, 'discord', 960, 508, 1560, 877); pane(c, app3840, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 14); rect(c, 'discord edge', 960, 508, 1560, 877, null, [0.3, 0.3, 0.33], 14, 1); return c }
+export function discordDesk(n, app3840, dur, clock) { G.K = 2; G.DX = G.DY = 0; const c = comp(n, 3840, 2160, dur); deskBase(c, clock, ['Discord', 'File', 'Edit', 'View', 'Window', 'Help']); pane(c, app3840, 'discord', 960, 508, 1560, 877, 1920, 1080, 1560 / 3840, 10.75); macWin(c, 'frame_discord', 'discord frame', 960, 508, 1560); return c }   // its real macOS frame and lights
 // a Chrome window on the desktop (desk.jsx chrome())
 export function chrome(c, n, x, y, w, h, title, url) { return macWin(c, 'browser_claude', n, x, y, w) }   // (the plate carries its address: claude.ai/upgrade)
 // open strokes (buildClaudeCode line())

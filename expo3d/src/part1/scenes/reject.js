@@ -44,7 +44,6 @@ export function build() {
   G.K = 1; const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   const WIDE = [tkCam('Matt · rejection call', 1920, 1080, DUR + 0.5, FIT_M, [tm('14_46_00'), 44, 44 + DUR + 1], []), tkCam('Mandeep · rejection call', 1920, 1080, DUR + 0.5, FIT_D, [td('17_23_46_05'), 16, 16 + DUR + 1], [])]
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord share · ui', 3840, 2160, DUR + 0.5, DC.base); discord(C, 1080, true, aMatt, aMan, WIDE, S)
-  ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))
   G.K = 1; G.DX = G.DY = 0; const CD = discordDesk('mac · discord share', C, DUR + 0.5, 'Thu 7 Jan  9:59 AM'); G.K = 1; G.DX = G.DY = 0
   const SX = 960 + (1195 * 2 - 1920) * 0.40625, SY = 488, SWD = 1190 * 2 * 0.40625   // where the shared screen sits on the desktop
   // --- our faces, reading it in silence, lit by the email and with it reflected on them; Matt's line after the drop

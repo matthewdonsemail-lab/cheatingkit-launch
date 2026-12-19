@@ -39,7 +39,6 @@ function build(b) {
   const [clock, msgs] = BEATS[b], n = msgs.length, hm = clock.match(/(\d+):(\d+) (AM|PM)$/), stamps = msgs.map((_, i) => `${hm[1]}:${String(+hm[2] + Math.floor(i / 3)).padStart(2, '0')} ${hm[3]}`), DUR = LEAD + n * EACH + HOLD, times = msgs.map((_, i) => LEAD + i * EACH)
   const aMatt = avatar('Matt', 'assets/team/matthew_avatar.jpg', 0.52, 0.55, 1.15), aMan = avatar('Mandeep', 'assets/team/mandeep_avatar.jpg', 0.45, 0.52, 1.35)
   G.K = 2; G.DX = 0; G.DY = -218; const C = comp('discord dms ' + b + ' · ui', 3840, 2160, DUR + 0.2, DC.base); discord(C, 1080, false, aMatt, aMan)
-  ;[[1, 0.37, 0.34], [1, 0.74, 0.18], [0.16, 0.78, 0.25]].forEach((c, i) => dot(C, 'light ' + i, 24 + i * 25, 129, 15, c))
   // an ongoing conversation: the start-of-history block is covered, the messages stack up from the message box
   rect(C, 'dms cover', 1000, 745, 1020, 720, DC.chat)
   // laid out bottom-up: a new author starts a group (avatar, name, time, line); the same author again adds a line under it
