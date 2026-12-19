@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes — Chat UI Recreation</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#090909;--panel:#101010;--panel2:#171717;--line:#242424;
+    --muted:#777;--text:#e8e8e8;--soft:#bdbdbd;--blue:#263cff;
+    --green:#00c878;--purple:#7775ff;--yellow:#d6b21b;
+  }
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px}
+  button{font:inherit;color:inherit;border:0;background:none}
+  .app{height:100vh;width:100vw;display:flex;padding:6px 7px 6px 0;gap:0;background:#090909}
+  .rail{width:79px;flex:0 0 79px;display:flex;align-items:center;flex-direction:column;padding-top:51px;gap:11px}
+  .brand{width:20px;height:28px;background:#172cff;border-radius:2px;margin-bottom:1px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:900;transform:skew(-8deg)}
+  .railbtn{width:39px;height:40px;border-radius:10px;display:grid;place-items:center;color:#a4a4a4;cursor:pointer}
+  .railbtn.active{background:#242424;color:#eee}
+  .railbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .rail-spacer{flex:1}
+  .shell{height:calc(100vh - 12px);flex:1;min-width:0;border:1px solid #262626;border-radius:17px;display:flex;overflow:hidden;background:#0c0c0c;box-shadow:0 0 0 1px rgba(255,255,255,.012)}
+  .sidebar{width:339px;flex:0 0 339px;border-right:1px solid #292929;background:#101010;padding:28px 17px 12px 20px;display:flex;flex-direction:column;min-height:0}
+  .sidehead{display:flex;align-items:center;justify-content:space-between;padding:0 12px 22px 10px}
+  h1{font-family:"Arial Narrow",Impact,sans-serif;font-stretch:condensed;font-size:30px;line-height:1;margin:0;letter-spacing:-1.1px;font-weight:800}
+  .headtools{display:flex;gap:5px}
+  .tiny{width:29px;height:29px;border:1px solid #222;border-radius:4px;background:#181818;color:#999;display:grid;place-items:center}
+  .tiny svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .newrow{height:39px;display:flex;align-items:center;margin:0 5px 22px 0;background:#191919;border-radius:3px;padding:0 12px;gap:10px;color:#eee;font-weight:650}
+  .newrow svg{width:17px;height:17px;stroke:#ddd;fill:none;stroke-width:1.5}
+  .newrow .keys{margin-left:auto;display:flex;gap:5px;color:#aaa;font-size:11px}
+  .key{background:#222;border-radius:3px;padding:4px 6px;line-height:1}
+  .newrow .edit{height:39px;margin-right:-12px;margin-left:3px;padding:0 10px;border-left:1px solid #2b2b2b;color:#cfcfcf;font-weight:600}
+  .section{color:#bdbdbd;font-weight:600;margin:0 0 7px 12px;display:flex;align-items:center;gap:5px}
+  .chev{font-size:15px;color:#888;font-weight:400}
+  .pinned{margin-bottom:22px}
+  .chatrow{height:35px;display:flex;align-items:center;padding:0 13px 0 12px;color:#d6d6d6;font-weight:620;white-space:nowrap;gap:8px}
+  .chatrow .dot{font-size:10px;color:#999;width:8px}
+  .chatrow .name{overflow:hidden;text-overflow:ellipsis;flex:1}
+  .chatrow .meta{font-size:12px;color:#8b8b8b;font-weight:500}
+  .agents-head{margin:0 0 11px 12px;color:#aaa;display:flex;align-items:center;gap:6px}
+  .count{margin-left:auto;background:#161b62;color:#6d76ff;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-size:12px}
+  .add{color:#888;font-size:18px;margin-right:2px}
+  .device{height:36px;display:flex;align-items:center;padding:0 11px;gap:8px;color:#ddd;font-weight:650;background:#191919;border-radius:18px 18px 0 0;margin:0 0 9px}
+  .statusdot{width:6px;height:6px;border-radius:50%;background:#00bd72}
+  .connected{margin-left:auto;color:#00c878;font-size:12px;font-weight:600}
+  .plus{font-size:19px;color:#888}
+  .agent{height:59px;border:1px solid #242424;border-radius:11px;margin:0 8px 7px 7px;display:flex;align-items:center;padding:0 7px;gap:11px;background:linear-gradient(120deg,#1d1d1d,#141414);position:relative}
+  .agent.selected{border-color:#646b9c;box-shadow:inset 0 0 0 1px rgba(110,120,180,.12)}
+  .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:0 0 34px;background:radial-gradient(circle at 35% 30%,#d66d4d,#7d2c20 60%,#301b1a);border:1px solid #a75b48;color:#eee;font-size:15px}
+  .avatar.blue{background:radial-gradient(circle at 35% 30%,#6c82ff,#1024c8 65%,#080e52);border-color:#455bff}
+  .agentinfo{min-width:0;display:flex;flex-direction:column;gap:4px}
+  .agentname{font-weight:700;color:#e0e0e0}
+  .agentcount{font-size:12px;color:#8e8e8e}
+  .agent-chevron{margin-left:auto;color:#888}
+  .task{height:39px;display:flex;align-items:center;padding:0 12px 0 30px;color:#9b9b9b;font-weight:600;white-space:nowrap;gap:8px}
+  .task .taskname{overflow:hidden;text-overflow:ellipsis;flex:1}
+  .task .state{font-size:12px;color:#8b8b8b;font-weight:600}
+  .task .state.working{color:#7778ff}.task .state.running{color:#7778ff}.task .state.need{color:#d6b21b}
+  .spinner{width:11px;height:11px;border:1.5px solid #3e458c;border-top-color:#8a8bff;border-radius:50%;display:inline-block;flex:0 0 11px}
+  .yellowdot{width:6px;height:6px;border-radius:50%;background:#d5b31b;flex:0 0 6px}
+  .showmore{color:#666;padding:7px 0 0 30px;font-size:12px}
+  .main{position:relative;flex:1;min-width:0;background:#0b0b0b;overflow:hidden}
+  .topbar{height:55px;display:flex;align-items:flex-start;padding:8px 9px;position:absolute;left:0;right:0;top:0;z-index:2}
+  .agent-pill{height:32px;border:1px solid #2a2a2a;border-radius:11px;background:#171717;display:flex;align-items:center;padding:0 11px 0 8px;gap:9px;font-weight:700;box-shadow:0 3px 10px #0008}
+  .agent-pill .avatar{width:17px;height:17px;flex-basis:17px;font-size:9px}
+  .window-tools{margin-left:auto;display:flex;align-items:center;gap:27px;padding:0 10px;color:#858585}
+  .window-tools .split{width:32px;height:32px;border:1px solid #353535;border-radius:8px;display:grid;place-items:center;background:#171717}
+  .window-tools svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5}
+  .thread{position:absolute;inset:55px 0 115px;overflow:hidden}
+  .scrollbar{position:absolute;right:0;top:382px;width:8px;height:343px;background:#252525;border-radius:8px}
+  .thread-inner{width:min(100%,1110px);margin:0 auto;padding:24px 0 0;position:relative;height:100%}
+  .userbubble{position:absolute;right:20px;max-width:520px;background:#1b1b1b;border-radius:7px;padding:8px 11px;color:#e4e4e4;font-weight:650;line-height:1.5}
+  .user1{top:0}.user2{top:383px}.user3{top:495px;right:20px;max-width:548px}
+  .worked{position:absolute;left:0;color:#777;font-size:12px;font-weight:650}
+  .worked.one{top:64px}.worked.two{top:447px}.worked.three{top:582px}
+  .answer{position:absolute;top:85px;left:0;right:15px;font-size:14px;line-height:1.52;color:#e6e6e6;font-weight:520}
+  .answer p{margin:0 0 12px}
+  .answer a{color:#f2f2f2;text-decoration:underline;font-weight:650}
+  .answer strong{font-weight:750}
+  code{font-family:Consolas,"SFMono-Regular",monospace;font-size:13px;background:#171717;border-radius:3px;padding:1px 4px;color:#ddd}
+  .stopped{position:absolute;top:606px;left:0;color:#8b8b8b;font-size:12px}
+  .stopped b{color:#8b8b8b;font-weight:500;margin-left:6px}
+  .composer{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(950px,calc(100% - 100px));height:130px;border:1px solid #414141;border-radius:13px;background:#171717;box-shadow:0 0 0 1px #0008;overflow:hidden}
+  .attachments{height:76px;padding:7px 11px;color:#8c8c8c;font-size:12px}
+  .attachhead{display:flex;align-items:center;gap:8px;height:20px}
+  .attachment{height:22px;display:flex;align-items:center;gap:8px;color:#d0d0d0;padding-left:0;font-size:12px}
+  .attachment .x{color:#777;font-size:15px}
+  .attachment svg{width:13px;height:13px;stroke:#888;fill:none;stroke-width:1.5}
+  .grab{position:absolute;left:50%;top:74px;transform:translateX(-50%);height:3px;width:27px;border-radius:5px;background:#555}
+  .compose-row{height:53px;border-top:1px solid #3a3a3a;display:flex;align-items:center;padding:0 10px 0 14px;gap:13px}
+  .compose-plus{font-size:27px;color:#aaa;font-weight:300;line-height:1}
+  .placeholder{color:#9a9a9a;font-size:15px;font-weight:600;flex:1}
+  .model{font-weight:700;color:#d4d4d4;white-space:nowrap}
+  .mode{color:#aaa;white-space:nowrap}
+  .mic{color:#aaa;font-size:17px}
+  .voice{width:36px;height:36px;border-radius:50%;background:#e4e4e4;color:#333;display:grid;place-items:center}
+  .voice svg{width:20px;height:20px;stroke:#333;fill:none;stroke-width:1.8}
+  .bottom-accent{position:absolute;left:5px;right:5px;bottom:0;height:2px;background:linear-gradient(90deg,#5637ff,#b522b7,#ff8a21)}
+  @media(max-width:900px){.sidebar{width:280px;flex-basis:280px}.thread-inner{padding-left:18px;padding-right:18px}.composer{width:calc(100% - 36px)}}
+  @media(max-width:650px){.rail{width:52px;flex-basis:52px}.sidebar{width:230px;flex-basis:230px;padding-left:10px;padding-right:8px}.thread-inner{padding-left:12px;padding-right:12px}.answer{font-size:12px}.composer{width:calc(100% - 20px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main navigation">
+    <div class="brand">⚡</div>
+    <button class="railbtn active" title="Chats"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v12H9l-5 3z"/></svg></button>
+    <button class="railbtn" title="Agents"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="2"/><path d="M9 7V4m6 3V4M8 12h.01M16 12h.01M9 16h6"/></svg></button>
+    <button class="railbtn" title="Activity"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 14l3-3 2 2 4-5"/></svg></button>
+    <button class="railbtn" title="Integrations"><svg viewBox="0 0 24 24"><path d="M8 4v5m8-5v5M6 9h12v4a6 6 0 0 1-12 0zM12 19v2"/></svg></button>
+    <button class="railbtn" title="Files"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5"/></svg></button>
+    <button class="railbtn" title="History"><svg viewBox="0 0 24 24"><path d="M7 4h11l2 2v14H7zM4 7v14h13"/></svg></button>
+    <div class="rail-spacer"></div>
+    <button class="railbtn" title="Notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+    <button class="railbtn" title="Settings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><path d="M4 13v-2l2-.7.7-1.7-1-1.8 1.5-1.5 1.8 1 1.7-.7L11.5 4h2l.7 2 1.7.7 1.8-1 1.5 1.5-1 1.8.7 1.7 2 .7v2l-2 .7-.7 1.7 1 1.8-1.5 1.5-1.8-1-1.7.7-.7 2h-2l-.7-2-1.7-.7-1.8 1-1.5-1.5 1-1.8-.7-1.7z"/></svg></button>
+  </nav>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidehead">
+        <h1>Chats</h1>
+        <div class="headtools">
+          <button class="tiny" title="Mark read"><svg viewBox="0 0 24 24"><path d="m4 12 4 4L19 5M10 16l2 2 8-9"/></svg></button>
+          <button class="tiny" title="Filter"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg></button>
+          <button class="tiny" title="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="newrow">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 3z"/></svg>
+        <span>New chat</span>
+        <div class="keys"><span class="key">CTRL</span><span class="key">N</span></div>
+        <span class="edit">EDI⌄</span>
+      </div>
+      <div class="pinned">
+        <div class="section">Pinned <span class="chev">⌄</span></div>
+        <div class="chatrow"><span class="dot">o</span><span class="name">Tweet likes and Hermes ...</span><span class="meta">Hermes · 1h</span></div>
+        <div class="chatrow"><span class="dot"></span><span class="name">Visual report of Kenned...</span><span class="meta">Hermes · 19d</span></div>
+        <div class="chatrow"><span class="dot"></span><span class="name">Summarize Discord con...</span><span class="meta">Hermes · 18d</span></div>
+        <div class="chatrow"><span class="dot"></span><span class="name">Grow open source repo ...</span><span class="meta">Hermes · 18d</span></div>
+      </div>
+      <div class="agents-head">Agents <span class="chev">⌄</span><span class="count">2</span><span class="add">⊞</span></div>
+      <div class="device"><span class="statusdot"></span><span>This device</span><span class="connected">Connected</span><span class="plus">+</span><span class="chev">⌃</span></div>
+      <div class="agent selected">
+        <div class="avatar">◉</div><div class="agentinfo"><span class="agentname">Editing Agent</span><span class="agentcount">1 chat</span></div>
+      </div>
+      <div class="agent">
+        <div class="avatar blue">✦</div><div class="agentinfo"><span class="agentname">Hermes</span><span class="agentcount">46 chats</span></div><span class="agent-chevron">⌃</span>
+      </div>
+      <div class="task"><span class="spinner"></span><span class="taskname">Open EffectCraft</span><span class="state working">Working</span></div>
+      <div class="task"><span class="taskname">Who is waiting on me</span><span class="state">17m</span></div>
+      <div class="task"><span class="taskname">Resume work on open issue an...</span><span class="state">1h</span></div>
+      <div class="task"><span class="taskname">Create issue for hook custom ...</span><span class="state">1h</span></div>
+      <div class="task"><span class="taskname">Spec @log mention handling a...</span><span class="state">1h</span></div>
+      <div class="task"><span class="spinner"></span><span class="taskname">Read latest issue in matt...</span><span class="state running">Running</span></div>
+      <div class="task"><span class="taskname">Find people talking about tru...</span><span class="state">10h</span></div>
+      <div class="task"><span class="yellowdot"></span><span class="taskname">Reverse engineer Aside...</span><span class="state need">Needs you</span></div>
+      <div class="showmore">Show more</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="agent-pill"><span class="avatar">◉</span>Editing Agent</div>
+        <div class="window-tools">
+          <span class="split"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM14 4v16"/></svg></span>
+          <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M8 8h8v8H8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </div>
+      </header>
+      <section class="thread">
+        <div class="thread-inner">
+          <div class="userbubble user1">give me the url for the pid server that runs it let me see it now</div>
+          <div class="worked one">Worked for 2m 27s</div>
+          <div class="answer">
+            <p>Here's the URL:</p>
+            <p><a href="#">http://127.0.0.1:8765/</a></p>
+            <p>A static server is running on port 8765 (pid 26340) serving the rebuilt page from<br>
+              <code>C:\Users\0\Videos\launch\relate\projectfiles\harnesses\hermes-desktop\chat-ui\</code>. Both the page and the bundled fonts return<br>
+              HTTP 200, and I've also opened it in the preview pane beside this chat.</p>
+            <p>What you're looking at: the Hermes desktop chat surface rebuilt as static HTML from the real source in <code>apps/desktop</code> (the <code>hermes-agent</code><br>
+              repo) – workspace frame, chat sidebar with the global nav, thread with reasoning/tool/code/artifact parts, and the composer card. Every<br>
+              named region keeps its actual <code>data-slot</code> name (<code>composer-dock</code>, <code>composer-root</code>, <code>composer-surface</code>, <code>composer-fade</code>, <code>composer-rich-</code><br>
+              input, <code>aui_assistant-message-root</code>, ...) and carries a <code>data-template</code> id with its placeholders filled, using the redesign's own tokens and<br>
+              the bundled Oswald/Mona Sans fonts.</p>
+          </div>
+          <div class="userbubble user2">the UI you build is literallynot the new 1.0.0 version of hermes?</div>
+          <div class="worked two">Worked for 1m 31s</div>
+          <div class="userbubble user3">I literally do not want any thing other than sample text no files being added into it<br>or anything literally 1:1 of the ui which this is not the windows ui</div>
+          <div class="worked three">Worked for 34s</div>
+          <div class="stopped">▣ <b>Response stopped</b></div>
+        </div>
+        <div class="scrollbar"></div>
+      </section>
+      <div class="composer">
+        <div class="attachments">
+          <div class="attachhead">› &nbsp; <span>⠿</span> 1 task running</div>
+          <div class="attachment"><span class="x">×</span><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8v8H8z"/></svg>index.html</div>
+          <div class="attachment"><span class="x">×</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/></svg>127.0.0.1:8765</div>
+        </div>
+        <div class="grab"></div>
+        <div class="compose-row">
+          <span class="compose-plus">+</span><span class="placeholder">Ask Hermes anything</span>
+          <span class="model">Subq Savant 1.4</span><span class="mode">Med⌄</span><span class="mic">♩⌄</span>
+          <span class="voice"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7v10M16 7v10M5 10v4M19 10v4"/></svg></span>
+        </div>
+        <div class="bottom-accent"></div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

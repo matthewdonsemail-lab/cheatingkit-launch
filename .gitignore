@@ -31,3 +31,7 @@ vendor/
 out/
 storyboard_part1/
 storyboard_part2/
+
+# EffectCraft projects kept in the repo (via LFS); autosaves and locks stay ignored
+!claudeCode.ecproj
+!effectcraft/*.ecproj
