@@ -5,7 +5,17 @@
 import { fileURLToPath } from 'node:url'
 const kit = (p) => fileURLToPath(new URL('./src/logkit/vendor/liquidDom/packages/' + p, import.meta.url))
 const toMap = { target: 'http://localhost:5191', changeOrigin: true, ws: true }
+// Media URLs in the code and data were written on the original Windows machine as /@fs/C:/Users/0/Videos/launch/relate/
+// claudeCode/<path>. On any machine, that prefix is served from this checkout's root (the folder above expo3d), so the
+// project renders wherever it is cloned.
+const ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/\\/g, '/').replace(/\/$/, '')
+const OLD = '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/'
+const portable = { name: 'portable-project-root', configureServer(server) { server.middlewares.use((req, _res, next) => {
+  const u = decodeURIComponent(req.url || '')
+  if (u.startsWith(OLD)) req.url = '/@fs' + (ROOT.startsWith('/') ? '' : '/') + ROOT + '/' + encodeURI(u.slice(OLD.length))
+  next() }) } }
 export default {
+  plugins: [portable],
   resolve: { dedupe: ['three'], alias: [
     { find: /^@liquid-dom\/layout\/(.+)$/, replacement: kit('layout/src/$1.ts') },
     { find: /^@liquid-dom\/layout$/, replacement: kit('layout/src/index.ts') },
