@@ -4,7 +4,9 @@
 //   ROOM[key] = [before, after]   the silence each line keeps around its words (from footage/rec/*.json), so it is never hard-cut
 export const M = (f) => `footage/rec/matt/WIN_20261218_${f}_Pro.mp4`
 export const D = (f) => `footage/rec/mandeep/MD_WIN_202612${f}_Pro.mp4`
-export const PROXY = (file) => file.replace(/^footage\/rec\/(matt|mandeep)\//, 'footage/proxies/').replace(/\.mp4$/, '_proxy.mp4')
+// what plays for a camera file: its proxy, or with ?upscaled=1 its 1920x1080 upscale (tools/upscale/upscale.py)
+const UPSCALED = typeof location !== 'undefined' && /[?&]upscaled=1/.test(location.search)
+export const PROXY = (file) => UPSCALED ? file.replace(/^footage\/rec\/(matt|mandeep)\//, 'footage/upscaled/') : file.replace(/^footage\/rec\/(matt|mandeep)\//, 'footage/proxies/').replace(/\.mp4$/, '_proxy.mp4')
 // the cameras' real sizes (proxies are half): layout always uses these, so swapping in the originals changes nothing
 export const SIZE = (file) => (/mandeep/.test(file) ? [1920, 1080] : [1280, 720])
 

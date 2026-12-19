@@ -154,11 +154,11 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Garry Chan' }
 // the mix: voices, effects and music each on a bus, all into a gentle glue compressor and then a limiter (the stacked moments,
 // like the meltdown's riser, never clip and never bury the voices)
-let MB = null, VB = null, FB = null, MU = null
+let MB = null, VB = null, FB = null, MU = null, MOUT = null
 function master() { if (!MB) { const glue = audio.createDynamicsCompressor(), lim = audio.createDynamicsCompressor(), out = audio.createGain()
     glue.threshold.value = -18; glue.knee.value = 8; glue.ratio.value = 2.5; glue.attack.value = 0.01; glue.release.value = 0.25
     lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1; out.gain.value = 1.15
-    glue.connect(lim).connect(out).connect(audio.destination); MB = glue } return MB }
+    glue.connect(lim).connect(out).connect(audio.destination); MB = glue; MOUT = out } return MB }
 function voiceBus() { if (!VB) { VB = audio.createGain(); VB.gain.value = 1; VB.connect(master()) } return VB }
 function fxBus() { if (!FB) { FB = audio.createGain(); FB.gain.value = 0.8; FB.connect(master()) } return FB }
 function musicBus() { if (!MU) { MU = audio.createGain(); MU.gain.value = 0.9; MU.connect(master()) } return MU }
@@ -264,3 +264,24 @@ t = q.has('t') ? Math.max(0, Math.min(M.duration - 1e-3, +q.get('t'))) : PIECES[
 import { project } from './api.js'
 window.__project = project; window.__media = media; window.__R = R
 window.__seek = async (x) => { stop(); t = x; draw(); await media.settle(); draw(); return true }
+// export (tools/render.mjs): ?export hides the controls (label, sound button, timeline); __exportAudio plays the whole film once
+// from 0 in real time and records the final mix (after the limiter) as webm/opus, returned as base64; __frame(x) seeks to an
+// exact time and waits for the footage and the overlays (Part 2's shots, the Log cutaway) to draw that frame
+if (q.has('export')) { document.body.classList.add('export'); for (const id of ['lab', 'snd']) { const e = document.getElementById(id); if (e) e.style.display = 'none' } bar.style.display = 'none' }
+window.__duration = () => M.duration
+window.__exportAudio = async () => {
+  unlocked = true; await audio.resume(); master(); const dst = audio.createMediaStreamDestination(); MOUT.connect(dst)
+  const rec = new MediaRecorder(dst.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 320000 }), chunks = []
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data); rec.start(1000); await start(0)
+  await new Promise((ok) => { const iv = setInterval(() => { if (t >= M.duration - 0.06) { clearInterval(iv); ok() } }, 50) })
+  rec.stop(); await new Promise((ok) => (rec.onstop = ok)); stop()
+  const buf = new Uint8Array(await new Blob(chunks).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(bin) }
+// an overlay on screen at t that is still loading (a Part 2 shot's page, the Log cutaway's page): the frame waits for it
+const overlayAt = () => { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len); if (k >= 0) { const fr = frames.find((x) => x.id === P2[k].s.shot); return fr ? (fr.ready ? 'ready' : 'loading') : 'loading' }
+  const lp = logPiece(); if (lp) { const e = t - lp.at; if (e >= 0 && e <= logfilm.DUR) return logS && logS.ready ? 'ready' : 'loading' } return null }
+const raf2 = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))
+window.__frame = async (x) => {
+  await window.__seek(x); await raf2()
+  for (let i = 0; i < 300 && overlayAt() === 'loading'; i++) { await new Promise((ok) => setTimeout(ok, 100)); await window.__seek(x) }
+  if (overlayAt()) { await window.__seek(x); await raf2(); await new Promise((ok) => setTimeout(ok, 120)) }
+  await window.__seek(x); await raf2(); return true }
