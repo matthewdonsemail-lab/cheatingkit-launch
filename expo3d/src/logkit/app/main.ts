@@ -287,7 +287,10 @@ function placeGlassCards(): void {
     group.scaleY = pose.scaleY * squeeze;
     // film mode (the launch video drives this): an extra pose per card on top of its own (offset, scale, turn, depth), so
     // the cards can move through 3D while the glass still renders them; nothing happens unless globalThis.__filmPose is set
-    const film = (globalThis as { __filmPose?: (element: HTMLElement) => { dx: number; dy: number; sx: number; sy: number; rot: number; z: number } | null }).__filmPose?.(element);
+    const film = (globalThis as { __filmPose?: (element: HTMLElement) => { dx: number; dy: number; sx: number; sy: number; rot: number; z: number; w?: number; h?: number; r?: number; cOp?: number; cBlur?: number; cScale?: number } | null }).__filmPose?.(element);
+    if (film && film.w !== undefined && film.h !== undefined) {   // the container itself, morphing to another card's shape
+      group.x += (width - film.w) / 2; group.y += (height - film.h) / 2; glass.width = film.w; glass.height = film.h; group.origin = { x: film.w / 2, y: film.h / 2 }; if (film.r !== undefined) glass.cornerRadius = film.r;
+    }
     if (film) {
       group.x += film.dx;
       group.y += film.dy;
@@ -326,6 +329,8 @@ function placeGlassCards(): void {
       html.scaleY = look.scale;
       html.blur = look.blur;
       html.opacity = waiting.has(element) ? 0 : look.opacity;
+      // film: the content's own fade, blur and scale, from the video's pose (so the film is a pure function of its time)
+      if (film && film.cOp !== undefined) { html.opacity = film.cOp; html.blur = film.cBlur ?? 0; html.scaleX = html.scaleY = film.cScale ?? 1 }
     }
   }
 }
@@ -458,7 +463,7 @@ async function filmCompose(): Promise<void> {
   const all = ((await (await fetch("/part1/logmap/film/cards.json")).json()) as { cards: MapCard[] }).cards;
   if (seq !== openSeq) return;
   for (const card of all) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text;   // its words, for the film to find it by (the content moves into the canvas host)
-    waiting.add(slot); const glass = glassOf.get(slot); if (glass) waitingRoom.add(glass.group); loadObserver.observe(slot); revealObserver.observe(slot) }
+    loadObserver.observe(slot) }   // no app reveal: the film fades each card in itself, as a function of its time
   placeGlass();
 }
 

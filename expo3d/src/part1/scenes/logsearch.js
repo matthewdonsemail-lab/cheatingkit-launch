@@ -17,21 +17,18 @@ export const DUR = 9.0
 //   top bends the card under it (the app's three.js glass shader), then let go; ['tap', text] press and click a card (the light ring, the ripple); ['flash', s];
 //   ['cam', text or null, scale, s] Part 2's exponential push onto a card (or back out), with a focus pull
 //   ['shot', kind, card?] a hard cut to another camera angle (src/logkit/film.ts: wide, follow, close, high, orbit, side, pull)
-export const LOGFILM = [[0, 'flash', 0.14], [0.05, 'reveal'],
-  [0, 'shot', 'wide'], [1.6, 'shot', 'follow', 'claude did it', 3.0], [1.95, 'tap', 'claude did it'], [2.6, 'shot', 'high'],
-  [3.3, 'orbit', 3.0], [3.3, 'shot', 'orbit'], [3.3, 'flash', 0.08], [5.0, 'shot', 'follow', 'physical log product', 3.4], [6.3, 'shot', 'side'],
-  [7.6, 'shot', 'pull', 'Hermes-log'], [7.6, 'flash', 0.08], [8.6, 'flash', 0.12]]
+// the beats (src/logkit/film.ts has the motion; these are the flashes and the sound cues): 'pop' a card lands, 'push' / 'pull'
+// a camera move (its length), 'land' a carry lands, 'flash'
+export const LOGFILM = [[0, 'flash', 0.12], [0.1, 'pop'], [1.1, 'pop'], [2.0, 'pull', 0.55], [2.25, 'pop'], [2.5, 'pop'], [3.15, 'push', 0.45], [3.95, 'land'],
+  [4.4, 'pull', 0.5], [4.55, 'pop'], [4.75, 'pop'], [4.9, 'pop'], [5.8, 'pull', 1.1], [6.0, 'pops'], [7.45, 'push', 0.55], [8.6, 'flash', 0.12], [8.6, 'pull', 0.4]]
 export function build() {
   const M = comp('LOG SEARCH · master', 1920, 1080, DUR, [0, 0, 0]); rect(M, 'under the app', 960, 540, 1920, 1080, [0, 0, 0])
   // the sound: a glitch on each flash, the clicks and the cards' pops as they reveal, a whoosh fitted to each move and drag
-  for (const [at, kind, a, b2, c2, mv] of LOGFILM) {
-    if (kind === 'flash') synthSfx(M, 'glitch:0.15', at, 0.6)
-    else if (kind === 'open' || kind === 'tap') { sfx(M, 'click', at, 0.32, 0, 0.9); if (kind === 'open') for (let i = 0; i < 6; i++) synthSfx(M, 'pop', at + 0.35 + i * 0.07, 0.35, { pan: (i % 3 - 1) * 0.5 }) }
-    else if (kind === 'home' || kind === 'reveal') for (let i = 0; i < 8; i++) synthSfx(M, 'pop', at + 0.25 + i * 0.07, 0.3, { pan: (i % 2 ? 0.4 : -0.4) })
-    else if (kind === 'drag') whoosh(M, at + mv * 0.5, mv, 0.4, { pan: -0.4, panTo: 0.4 })
-    else if (kind === 'orbit') { whoosh(M, at + 0.4, 0.8, 0.45, { pan: -0.5, panTo: 0.5 }); whoosh(M, at + a - 0.4, 0.8, 0.4, { pan: 0.5, panTo: -0.5 }) }
-    else if (kind === 'over') { whoosh(M, at + 0.25, 0.5, 0.4, { pan: -0.4, panTo: 0.3 }); synthSfx(M, 'glitch:0.15', at + c2 - 0.1, 0.4) }
-    else if (kind === 'cam') whoosh(M, at + c2 * 0.5, c2, 0.5)
-    else if (kind === 'shot' && at > 0) { synthSfx(M, 'impact', at, 0.35); whoosh(M, at + 0.12, 0.3, 0.35, { pan: (at * 7 % 2) - 1 }) } }
+  for (const [at, kind, a] of LOGFILM) {
+    if (kind === 'flash') synthSfx(M, 'glitch:0.15', at, 0.5)
+    else if (kind === 'pop') synthSfx(M, 'pop', at + 0.12, 0.55)
+    else if (kind === 'pops') for (let i = 0; i < 5; i++) synthSfx(M, 'pop', at + i * 0.09, 0.3, { pan: (i % 2 ? 0.4 : -0.4) })
+    else if (kind === 'land') synthSfx(M, 'land:good', at, 0.6)
+    else if (kind === 'push' || kind === 'pull') whoosh(M, at + a * 0.5, a, 0.45) }
   return M
 }

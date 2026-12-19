@@ -2,7 +2,8 @@
 // drawing code (the lower thirds, the profilers) fills with fillRect, so here it fills as a round rect of radius ~0.
 { const P = CanvasRenderingContext2D.prototype, rr = P.roundRect; P.fillRect = function (x, y, w, h) { const r = new Path2D(); r.roundRect(x, y, w, h, 0.01); this.fill(r) }; P.rect = function (x, y, w, h) { rr.call(this, x, y, w, h, 0.01) } }
 // Part 1, played straight through in story order, like Part 2's ?script view. The label top left says which shot you're on.
-//   ?shot=N  start at shot N (1-based)      ← →  previous / next shot      r  back to the start      click or any key: sound on
+//   ?t=S  open at exact time S (the address follows the playhead)   ?shot=N  start at shot N   ← →  shot   shift ← →  a second
+//   , .  a frame   space  play / pause   r  the start   the timeline along the bottom: click or drag to any time   click or any key: sound on
 //   window.__seek(t) renders exactly master time t (for capture)
 import { Renderer, Media, soundsIn, videosAt, FPS } from './engine.js'
 import { buildProject, PIECES } from './project.js'
@@ -40,7 +41,7 @@ function draw() {
   // park each coming clip on (within a frame of) the frame it starts on, not where it will be a second later
   try { R.drawComp(ctx, M, t); if (playing) { const first = new Map(); for (let ahead = 0.04; ahead <= 1.2; ahead += 0.04) videosAt(M, t + ahead, (l, st) => { if (!first.has(l.id)) first.set(l.id, [l, st]) }); for (const [l, st] of first.values()) media.prime(l, st) } } catch (e) { $('#err').textContent = e.stack } media.sweep()
   const i = shotAt(t), p = PIECES[i], standIn = P.scenes.find((s) => s.name === p.comp)?.standIn
-  $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  r restart`
+  $('#lab').textContent = `SHOT ${i + 1} of ${PIECES.length} · ${p.label}${standIn ? ' (old render)' : ''}   ← →  space  , .  r`
   caption(); transition(shotOverlay()); logOverlay()
 }
 // Part 2's shots (its WebGPU reel, index.html?shot=<id>), on the steps that are shots: a page laid exactly over the picture,
@@ -126,7 +127,7 @@ function logPointer(type, x, y, buttons = 0) { const d = logFr.contentDocument, 
 function logGlide(from, to, ms, buttons) { const t0 = performance.now(); const step = () => { const u = Math.min(1, (performance.now() - t0) / ms), k = u * u * (3 - 2 * u); logPointer('pointermove', from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k, buttons); if (u < 1) requestAnimationFrame(step) }; step() }
 function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
   if (e < -5 || e > logfilm.DUR) { logBox.style.display = 'none'; if (e > logfilm.DUR + 3 || e < -15) logS = null; return }
-  if (!logS || e < logS.last - 0.3) logLoad()
+  if (!logS) logLoad()   // loaded once: the page is a pure function of its time, so seeking anywhere in it is exact
   logS.last = e; const S = logS; if (e < 0 || !S.ready) { logBox.style.display = 'none'; return }
   const r = cv.getBoundingClientRect(), k = r.width / 1920; Object.assign(logBox.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
   const d = logFr.contentDocument, w = logFr.contentWindow
@@ -198,7 +199,6 @@ async function start(from) {
     for (const [a, b] of P.mutes || []) { if (b <= t0) continue; const wa = Math.max(now0 + 0.001, a0 + (a - t0)), wb = a0 + (b - t0); vb.setValueAtTime(1, Math.max(now0, wa - 0.012)); vb.linearRampToValueAtTime(0, wa); vb.setValueAtTime(0, wb); vb.linearRampToValueAtTime(1, wb + 0.03) } }
   if (unlocked) { music(t0, gen); music2(t0, gen) }
   const tick = () => { if (!playing) return; t = t0 + Math.max(0, now() - a0); if (t >= M.duration) { t = 0; start(0); return } draw(); requestAnimationFrame(tick) }; requestAnimationFrame(tick)
-  history.replaceState(null, '', `?shot=${shotAt(from) + 1}`)
 }
 // the score: Beethoven's 5th, I. Allegro con brio (LPO), under all of Part 1 from its first bar at 0:00. It sits at MUSIC_UP
 // and drops to MUSIC_DOWN under every line (0.2 s ramps), so it drives the gaps and never fights the talking
@@ -236,12 +236,32 @@ const go = (i) => start(PIECES[(i + PIECES.length) % PIECES.length].at)
 const first = Math.max(0, Math.min(PIECES.length - 1, (+q.get('shot') || 1) - 1))
 const unlock = () => { if (unlocked) return; unlocked = true; $('#snd').remove(); start(t) }
 addEventListener('pointerdown', unlock)
+// the timeline: the whole film along the bottom, a tick at every shot, the playhead; click or drag anywhere to go to that exact
+// time. Keys: space play / pause, , and . a frame back / on (paused), shift + arrows a second, arrows a shot, r the start.
+// ?t=<seconds> opens at that exact time
+const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:16px;right:16px;bottom:10px;height:30px;z-index:20;cursor:pointer;user-select:none'
+bar.innerHTML = '<div id="tlTrack" style="position:absolute;left:0;right:0;top:12px;height:6px;background:rgba(250,250,250,0.18)"></div><div id="tlFill" style="position:absolute;left:0;top:12px;height:6px;background:#54d483"></div><div id="tlHead" style="position:absolute;top:4px;width:2px;height:22px;background:#fafafa"></div><div id="tlTime" style="position:absolute;right:0;top:-18px;font:700 13px Helvetica,Arial,sans-serif;color:#fafafa;background:rgba(12,12,12,0.7);padding:1px 6px"></div>'
+document.body.appendChild(bar)
+PIECES.forEach((p) => { const k = document.createElement('div'); k.style.cssText = `position:absolute;top:8px;width:1px;height:14px;background:rgba(250,250,250,0.45);left:${(100 * p.at / M.duration).toFixed(3)}%`; k.title = p.label; bar.appendChild(k) })
+const fmt = (x) => { const m = Math.floor(x / 60), s2 = x - m * 60, f = Math.floor((x % 1) * 30); return `${m}:${String(Math.floor(s2)).padStart(2, '0')}.${String(f).padStart(2, '0')}` }
+const showTime = () => { const u = Math.max(0, Math.min(1, t / M.duration)); $('#tlFill').style.width = (u * 100).toFixed(3) + '%'; $('#tlHead').style.left = `calc(${(u * 100).toFixed(3)}% - 1px)`; $('#tlTime').textContent = `${fmt(t)} / ${fmt(M.duration)}  ·  shot ${shotAt(t) + 1}${playing ? '' : '  ·  paused'}` }
+const timeAt = (ev) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(M.duration - 1e-3, ((ev.clientX - r.left) / r.width) * M.duration)) }
+let scrubbing = false
+bar.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); scrubbing = true; bar.setPointerCapture(ev.pointerId); stop(); t = timeAt(ev); draw(); showTime() })
+bar.addEventListener('pointermove', (ev) => { if (!scrubbing) return; t = timeAt(ev); draw(); showTime() })
+bar.addEventListener('pointerup', (ev) => { if (!scrubbing) return; scrubbing = false; t = timeAt(ev); if (unlocked) start(t); else { draw(); showTime() } })
+setInterval(showTime, 100)
+// the address holds the exact time (?t=), so a reload or a link lands on that frame, not the start of its shot
+let urlT = -1; setInterval(() => { const x = Math.round(t * 100) / 100; if (x !== urlT) { urlT = x; history.replaceState(null, '', `?t=${x}`) } }, 250)
 addEventListener('keydown', (e) => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
-  if (!unlocked) { unlocked = true; $('#snd').remove(); if (!d && e.key !== 'r') return start(t) }
-  if (e.key === 'r' || e.key === 'R') { e.preventDefault(); go(0) } else if (d) { e.preventDefault(); go(shotAt(t) + d) }
+  if (!unlocked) { unlocked = true; $('#snd').remove(); if (!d && e.key !== 'r' && e.key !== ' ') return start(t) }
+  if (e.key === ' ') { e.preventDefault(); if (playing) { stop(); draw() } else start(t) }
+  else if (e.key === ',' || e.key === '.') { e.preventDefault(); stop(); t = Math.max(0, Math.min(M.duration - 1e-3, t + (e.key === '.' ? 1 : -1) / 30)); draw(); media.settle().then(draw) }
+  else if (d && e.shiftKey) { e.preventDefault(); const x = Math.max(0, Math.min(M.duration - 1e-3, t + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1))); if (playing) start(x); else { t = x; draw() } }
+  else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); go(0) } else if (d) { e.preventDefault(); go(shotAt(t) + d) }
 })
-t = PIECES[first].at; start(t)   // plays silently until the first click / key (browsers block sound until then)
+t = q.has('t') ? Math.max(0, Math.min(M.duration - 1e-3, +q.get('t'))) : PIECES[first].at; start(t)   // plays silently until the first click / key (browsers block sound until then)
 import { project } from './api.js'
 window.__project = project; window.__media = media
 window.__seek = async (x) => { stop(); t = x; draw(); await media.settle(); draw(); return true }

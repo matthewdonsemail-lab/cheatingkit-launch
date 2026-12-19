@@ -1,7 +1,7 @@
-// The Log cutaway (Part 1, cutaway 3): a cut sequence of our own, made of Log's cards in their liquid glass (Log's map app
-// code, copied into src/logkit from logClean: its card, glass and effect machinery, not its screens), in a three.js world
-// of ours, which the glass bends. player.js gives it the time in the cutaway (globalThis.__filmT) and the plan
-// (globalThis.__plan = scenes/logsearch.js LOGFILM).
+// The Log cutaway (Part 1, cutaway 3): a face-on dark UI reel of Log's cards in their liquid glass (Log's map app code,
+// copied into src/logkit from logClean: its card, glass and effect machinery, not its screens), over a three.js world of ours,
+// which the glass bends. Every value is a pure function of the time in the cutaway (globalThis.__filmT, from player.js),
+// so the timeline can go to any exact frame. The beats are below (after onetake's UI reels).
 //   - the cards fly in out of the depth, staggered, onto a curved wall, and reveal as they land (their own reveal); later
 //     they open into a turning ring and close back
 //   - the shots: several camera angles, hard cuts between them ('shot' moves): a low tilted wide, close-ups that lock onto a
@@ -19,53 +19,58 @@ const REST_Z = 10, FOV = 40, PX = H / (2 * REST_Z * Math.tan((FOV / 2) * Math.PI
 const g = globalThis as any;
 const plan = () => (g.__plan || []) as any[];
 
-// ---- where every card is, in 3D
-type Placed = { pos: any; turn: number; el: HTMLElement };
-function layout(THREE: any, t: number, slots: HTMLElement[]): Placed[] {
-  const P = plan(), ob = P.find((m) => m[1] === "orbit"), o0 = ob ? ob[0] : 1e9, o1 = ob ? ob[0] + ob[2] : 1e9;
-  const ring = exIO(seg(t, o0, o0 + 0.9)) * (1 - exIO(seg(t, o1 - 0.9, o1))), rv = (P.find((m) => m[1] === "reveal") || [0])[0], N = slots.length;
-  return slots.map((el, i) => {
-    const col = i % 4, row = Math.floor(i / 4), ang = (col - 1.5) * 0.4, R = 13;
-    const wall = new THREE.Vector3(Math.sin(ang) * R, (1 - row) * 1.95 + (col % 2 ? 0.35 : -0.35), REST_Z - Math.cos(ang) * R - 1);
-    const a = (i / Math.max(1, N)) * Math.PI * 2 + (t - o0) * 0.5, orbit = new THREE.Vector3(Math.sin(a) * 3.8, ((i % 3) - 1) * 0.8, Math.cos(a) * 3.8 - 1.5);
-    // flying in: each from deep behind its place, one after another
-    const fly = exOut(seg(t, rv + 0.12 * i, rv + 0.12 * i + 0.9)), pos = wall.lerp(orbit, ring).add(new THREE.Vector3(0, -1.5 * (1 - fly), -40 * (1 - fly)));
-    return { pos, turn: -ang * (1 - ring) + a * ring + (1 - fly) * 0.6, el } });
-}
-// a card's facing (its normal) and a point on it
-const normalOf = (THREE: any, p: Placed) => new THREE.Vector3(Math.sin(p.turn), 0, Math.cos(p.turn));
+// ---- the beat sheet (after onetake's UI reels: references in scenes/logsearch.js). Face-on, small cards on a big dark ground,
+// one card doing one thing per beat, each beat born from a part of the one before; every value a pure function of time, so
+// any frame can be sought exactly. Defocus follows speed: a card blurs while it moves fast and is sharp at rest.
+// Keyframes are [time, x, y, scale, opacity] in screen px from the middle; between them an exponential in-out (or a back
+// ease where marked 'b'), so moves start and land soft.
+type K = [number, number, number, number, number, string?];
+const backOut = (u: number, k = 1.6) => { u = Math.max(0, Math.min(1, u)); return 1 + (k + 1) * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2) };
+function track(keys: K[], t: number) { if (t <= keys[0][0]) return keys[0]; for (let i = 1; i < keys.length; i++) { const a = keys[i - 1], b = keys[i]; if (t < b[0]) { const u = (t - a[0]) / (b[0] - a[0]), e = b[5] === "b" ? backOut(u) : exIO(u); return [t, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e, a[4] + (b[4] - a[4]) * Math.min(1, b[5] === "b" ? u * 1.6 : e)] as K } } return keys[keys.length - 1] }
+// who's who (public/part1/logmap/film/cards.json, found by their words)
+const WHO: Record<string, string> = { usage: "claude usage at 100%", twice: "used it like twice", broke: "who broke the database", did: "claude did it", diss: "diss track", refused: "refused so that", person: "Hermes-log", tw0: "physical log product", tw1: "money from yc", tw2: "attention economy", tw3: "great little model", tw4: "never been a reason" };
+// the tracks, per card (x, y in px from the middle of the frame, before the camera)
+const OFF = 0, GONE: K = [0, 0, 0, 0.6, 0];
+const TRACKS = (size: (k: string) => { w: number; h: number }): Record<string, K[]> => { const hu = size("usage").h, ht = size("twice").h, hb = size("broke").h
+  const wall = (i: number): [number, number] => [((i % 4) - 1.5) * 560, (Math.floor(i / 4) - 1) * 300];
+  return {
+    usage: [[0.1, 0, 0, 0.62, 0], [0.55, 0, 0, 1, 1, "b"], [2.0, 0, -(ht + 18) / 2, 1, 1], [2.55, -430, -(ht + 18) / 2 - 40, 0.82, 1], [5.8, -430, -(ht + 18) / 2 - 40, 0.82, 1], [6.5, ...wall(0), 0.55, 1], [9, ...wall(0), 0.55, 1]],
+    twice: [[1.1, 0, 0, 0.9, 0], [1.55, 0, (hu + 18) / 2, 1, 1, "b"], [2.0, 0, (hu + 18) / 2, 1, 1], [2.55, -430, (hu + 18) / 2 * 0.82 - 40 + 10, 0.82, 1], [5.8, -430, 60, 0.82, 1], [6.55, ...wall(1), 0.55, 1], [9, ...wall(1), 0.55, 1]],
+    broke: [[2.25, 470, -60, 0.6, 0], [2.7, 430, -(hb + 18) / 2 - 20, 0.92, 1, "b"], [5.8, 430, -(hb + 18) / 2 - 20, 0.92, 1], [6.6, ...wall(2), 0.55, 1], [9, ...wall(2), 0.55, 1]],
+    did: [[2.5, 470, 60, 0.6, 0], [2.95, 430, (hb + 18) / 2 - 10, 0.92, 1, "b"], [3.35, 430, (hb + 18) / 2 - 10, 0.92, 1], [3.75, 430, (hb + 18) / 2 - 10, 0.92, 0], [9, 430, 0, 0.92, 0]],
+    person: [[3.55, 430, (hb + 18) / 2 - 10, 0.75, 0], [3.95, 0, 0, 1, 1], [4.4, 0, 0, 1, 1], [4.9, -560, 20, 0.7, 1], [5.8, -560, 20, 0.7, 1], [6.65, ...wall(3), 0.55, 1], [9, ...wall(3), 0.55, 1]],
+    tw0: [[4.55, 620, 40, 0.7, 0], [5.0, 40, 0, 1.05, 1, "b"], [5.8, 40, 0, 1.05, 1], [6.7, ...wall(4), 0.55, 1], [9, ...wall(4), 0.55, 1]],
+    tw1: [[4.75, 700, -260, 0.55, 0], [5.15, 560, -230, 0.62, 0.85, "b"], [5.8, 560, -230, 0.62, 0.85], [6.75, ...wall(5), 0.55, 1], [9, ...wall(5), 0.55, 1]],
+    tw2: [[4.9, 700, 260, 0.55, 0], [5.3, 560, 250, 0.62, 0.85, "b"], [5.8, 560, 250, 0.62, 0.85], [6.8, ...wall(6), 0.55, 1], [9, ...wall(6), 0.55, 1]],
+    tw3: [[6.0, ...wall(7), 0.4, 0], [6.85, ...wall(7), 0.55, 1], [9, ...wall(7), 0.55, 1]],
+    tw4: [[6.05, ...wall(8), 0.4, 0], [6.9, ...wall(8), 0.55, 1], [9, ...wall(8), 0.55, 1]],
+    diss: [[6.1, ...wall(9), 0.4, 0], [6.95, ...wall(9), 0.55, 1], [9, ...wall(9), 0.55, 1]],
+    refused: [[6.15, ...wall(10), 0.4, 0], [7.0, ...wall(10), 0.55, 1], [9, ...wall(10), 0.55, 1]],
+  } };
+// the camera: [time, x, y, zoom] (zoom 1 = the frame as laid out); a slow creep at rest, the push through "claude did it"
+// and back, the pull back to the wall (the payoff), the push back in on "who broke the database", out again
+const CAM: [number, number, number, number, string?][] = [[0, 0, 0, 1], [3.15, 0, 0, 1.05], [3.6, 430, 70, 2.6], [3.95, 0, 0, 1.08], [5.8, 0, 0, 1.12], [6.9, 0, 0, 0.82], [7.45, 0, 0, 0.84], [8.0, ...[(2 - 1.5) * 560, -300], 1.75] as any, [8.6, (2 - 1.5) * 560, -300, 1.8], [9.0, 0, 0, 0.9]];
+function camAt(t: number) { let a = CAM[0]; for (let i = 1; i < CAM.length; i++) { const b = CAM[i]; if (t < b[0]) { const u = exIO((t - a[0]) / (b[0] - a[0])); return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, z: a[3] + (b[3] - a[3]) * u } } a = b } return { x: a[1], y: a[2], z: a[3] } }
+// the container morph: "claude did it" grows into the person card's shape as the camera goes through it
+function morphOf(t: number, from: { w: number; h: number }, to: { w: number; h: number }) { const u = exIO(seg(t, 3.35, 3.75)); return { w: from.w + (to.w - from.w) * u, h: from.h + (to.h - from.h) * u } }
 
-// ---- the shots: [at, 'shot', kind, card text?] (see scenes/logsearch.js); the camera of the shot at time t
-function shotCamera(THREE: any, t: number, placed: Placed[]) {
-  const shots = plan().filter((m) => m[1] === "shot"); let cur = shots[0]; for (const s of shots) if (t >= s[0]) cur = s;
-  const k = t - (cur ? cur[0] : 0), find = (txt: string) => placed.find((p) => (p.el.dataset.filmText || "").includes(txt)), kind = cur ? cur[2] : "wide";
-  let pos = new THREE.Vector3(0, 0, REST_Z), look = new THREE.Vector3(0, 0, -3), roll = 0, focus: Placed | null = null, dof = 0.6;
-  if (kind === "wide") { const d = exOut(Math.min(1, k / 1.6)); pos.set(-2.2 + 1.6 * d, -1.4 + 0.9 * d, REST_Z + 6 - 5 * d); look.set(0.4, 0.3, -3); roll = -0.09 + 0.05 * d; dof = 0.35 }
-  else if (kind === "follow" || kind === "close") { const p = find(cur[3]); if (p) { const n = normalOf(THREE, p), side = new THREE.Vector3(n.z, 0, -n.x), slide = kind === "follow" ? (k - 0.5) * 0.9 : 0, near = cur[4] ?? 3.2
-      pos = p.pos.clone().add(n.multiplyScalar(near)).add(side.multiplyScalar(slide - 0.4)).add(new THREE.Vector3(0, 0.35, 0)); look = p.pos.clone().add(new THREE.Vector3(slide * 0.4, 0, 0)); roll = 0.04 * Math.sin(k * 1.3); focus = p; dof = 1 } }
-  else if (kind === "high") { pos.set(1.5 - k * 0.8, 9.5, REST_Z - 4 - k * 0.6); look.set(0, 0, -3.5); roll = 0.12; dof = 0.5 }
-  else if (kind === "orbit") { const yaw = k * 0.55 - 0.6; pos.set(Math.sin(yaw) * 8.6, -0.9 + Math.sin(k * 0.8) * 0.5, Math.cos(yaw) * 8.6 - 1.5); look.set(0, 0.3, -1.5); roll = -0.1 * Math.cos(k * 0.7); dof = 0.7
-    let best = Infinity; for (const p of placed) { const d = p.pos.distanceTo(pos); if (d < best) { best = d; focus = p } } }
-  else if (kind === "side") { pos.set(6.2 - k * 0.9, 0.7, 5.5 - k * 0.5); look.set(-2.5, 0.1, -4); roll = 0.06; dof = 0.45 }   // the middle of the frame sharp, the near and far ends of the wall soft
-  else if (kind === "pull") { const p = find(cur[3]), u = exIO(seg(k, 0.55, 1.25)); if (p) { const n = normalOf(THREE, p); pos = p.pos.clone().add(n.multiplyScalar(2.6)).lerp(new THREE.Vector3(0, 0.5, REST_Z + 5), u); look = p.pos.clone().lerp(new THREE.Vector3(0, 0, -3), u); focus = u < 0.5 ? p : null; dof = 1 - u } }
-  // a small handheld drift on every shot
-  pos.add(new THREE.Vector3(Math.sin(t * 2.1) * 0.03, Math.cos(t * 1.7) * 0.025, 0));
-  return { pos, look, roll, focus, dof, cutAge: k };
-}
-
-// ---- each frame: lay the cards out, film them, pose their glass, and say what is in focus
+// ---- each frame: every card's pose from the tracks and the camera; speed sets the defocus
 const camState: { focus: { x: number; y: number; w: number; h: number } | null; dof: number; cutAge: number } = { focus: null, dof: 0, cutAge: 9 };
-function shoot(THREE: any, camera: any, t: number) {
-  const slots = [...document.querySelectorAll<HTMLElement>(".cardGrid .cardSlot")].filter((x) => x.offsetParent !== null), placed = layout(THREE, t, slots), c = shotCamera(THREE, t, placed);
-  camera.position.copy(c.pos); camera.up.set(Math.sin(c.roll), Math.cos(c.roll), 0); camera.lookAt(c.look); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-  const poses = new Map<HTMLElement, any>(); let focusRect = null;
-  for (const p of placed) { const r = p.el.getBoundingClientRect(), hx = r.left + r.width / 2, hy = r.top + r.height / 2
-    const a = p.pos.clone().project(camera), b = p.pos.clone().add(new THREE.Vector3(1, 0, 0)).project(camera), behind = a.z > 1
-    const sx = ((a.x + 1) / 2) * W, sy = ((1 - a.y) / 2) * H, scale = behind ? 0.0001 : Math.hypot((b.x - a.x) / 2 * W, (b.y - a.y) / 2 * H) / PX
-    const toCam = Math.atan2(camera.position.x - p.pos.x, camera.position.z - p.pos.z), facing = Math.abs(Math.cos(p.turn - toCam))
-    poses.set(p.el, { dx: sx - hx, dy: sy - hy, sx: scale * (0.3 + 0.7 * facing), sy: scale, rot: -c.roll, z: -camera.position.distanceTo(p.pos) })
-    if (c.focus === p) focusRect = { x: sx, y: sy, w: r.width * scale * (0.3 + 0.7 * facing), h: r.height * scale } }
-  camState.focus = focusRect; camState.dof = c.dof; camState.cutAge = c.cutAge;
+function shoot(_THREE: any, camera: any, t: number) {
+  const slots = [...document.querySelectorAll<HTMLElement>(".cardGrid .cardSlot")].filter((x) => x.offsetParent !== null);
+  const by: Record<string, HTMLElement> = {}; for (const [k, words] of Object.entries(WHO)) { const el = slots.find((x) => (x.dataset.filmText || "").includes(words)); if (el) by[k] = el }
+  const size = (k: string) => { const el = by[k]; return el ? { w: el.offsetWidth, h: el.offsetHeight } : { w: 420, h: 120 } }, tracks = TRACKS(size);
+  const screen = (k: string, tt: number) => { const p = track(tracks[k], tt), c = camAt(tt); return { x: W / 2 + (p[1] - c.x) * c.z, y: H / 2 + (p[2] - c.y) * c.z, s: p[3] * c.z, op: p[4] } };
+  const poses = new Map<HTMLElement, any>();
+  for (const [k, el] of Object.entries(by)) { if (!tracks[k]) continue; const now = screen(k, t), was = screen(k, t - 1 / 60), speed = Math.hypot(now.x - was.x, now.y - was.y) + Math.abs(now.s - was.s) * 300
+    const r = el.getBoundingClientRect(), blur = Math.min(14, speed * 0.55) + (1 - now.op) * 10
+    const pose: any = { dx: now.x - (r.left + r.width / 2), dy: now.y - (r.top + r.height / 2), sx: Math.max(0.0001, now.s * (now.op > 0.01 ? 1 : 0)), sy: Math.max(0.0001, now.s * (now.op > 0.01 ? 1 : 0)), rot: 0, z: now.s, cOp: now.op, cBlur: blur, cScale: 1 }
+    if (k === "did") { const m = morphOf(t, size("did"), size("person")); pose.w = m.w; pose.h = m.h }
+    poses.set(el, pose) }
+  // everything not in the sheet stays out of sight
+  for (const el of slots) if (!poses.has(el)) poses.set(el, { dx: 0, dy: 0, sx: 0.0001, sy: 0.0001, rot: 0, z: -1, cOp: 0 });
+  camera.position.set(0, 0, REST_Z); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+  camState.focus = null; camState.dof = 0; camState.cutAge = 9;
   g.__filmPose = (el: HTMLElement) => poses.get(el) ?? null; g.__filmPlace?.();
 }
 
@@ -115,3 +120,5 @@ document.body.appendChild(post);
 document.documentElement.dataset.kitTheme = "dark";
 g.__filmCompose = true;   // main.ts: no platform screen; our composition instead
 await import("./app/main.ts");
+// mount every card once, now (the beats only pose them, so any time can be drawn straight away)
+await g.__filmCompose?.();
