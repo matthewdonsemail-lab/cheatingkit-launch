@@ -457,7 +457,8 @@ async function filmCompose(): Promise<void> {
   cardGrid.replaceChildren(); grid.hidden = true; cardGrid.hidden = false; cardGrid.classList.add("filmComposition");
   const all = ((await (await fetch("/part1/logmap/film/cards.json")).json()) as { cards: MapCard[] }).cards;
   if (seq !== openSeq) return;
-  for (const card of all) { const slot = addGlassCard(renderCard(card), cardGrid); waiting.add(slot); const glass = glassOf.get(slot); if (glass) waitingRoom.add(glass.group); loadObserver.observe(slot); revealObserver.observe(slot) }
+  for (const card of all) { const el = renderCard(card), text = el.textContent ?? "", slot = addGlassCard(el, cardGrid); slot.dataset.filmText = text;   // its words, for the film to find it by (the content moves into the canvas host)
+    waiting.add(slot); const glass = glassOf.get(slot); if (glass) waitingRoom.add(glass.group); loadObserver.observe(slot); revealObserver.observe(slot) }
   placeGlass();
 }
 

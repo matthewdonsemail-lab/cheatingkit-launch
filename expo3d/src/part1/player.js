@@ -112,7 +112,7 @@ logBox.append(logFr, logFlash); document.body.appendChild(logBox)
 let logS = null
 const logPiece = () => PIECES.find((p) => p.comp === 'LOG SEARCH · master')
 const exIO = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2)
-function logLoad() { logS = { ready: false, done: new Set(), last: -1e9, rects: new Map(), pt: { x: 960, y: 900 } }; const S = logS; logFr.src = '/logfilm.html?r=' + Date.now()
+function logLoad() { logS = { ready: false, done: new Set(), last: -1e9, rects: new Map(), pt: { x: 960, y: 900 } }; const S = logS; logFr.src = '/logfilm.html?film&r=' + Date.now()
   logFr.onload = () => { const d = logFr.contentDocument, w = logFr.contentWindow, st = d.createElement('style'); st.textContent = '*{cursor:none!important}'; d.head.appendChild(st)
     w.__plan = logfilm.LOGFILM
     setTimeout(() => (S.ready = true), 1200) } }
@@ -136,7 +136,7 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
     else if (kind === 'home') w.__filmHome && w.__filmHome()
     else if (kind === 'move') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 500, 0); S.pt = c } }
     else if (kind === 'open') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => logPointer('pointerdown', c.x, c.y, 1), 130); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 240) } else w.__filmOpen && w.__filmOpen(m[2] === 'X' ? 'twitter' : m[2].toLowerCase()) }
-    else if (kind === 'tap' && w.__filmRipple) { const el = logFind(m[2]); const slot = el && el.closest('.cardSlot'); if (slot) w.__filmRipple(slot) }
+    else if (kind === 'tap' && w.__filmRipple) { const slot = [...d.querySelectorAll('.cardSlot')].find((x) => (x.dataset.filmText || '').includes(m[2])); if (slot) w.__filmRipple(slot) }
     else if (kind === 'tap') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => { logPointer('pointerdown', c.x, c.y, 1); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 110) }, 130) } }
     else if (kind === 'over') { const a = logFind(m[2]), b = logFind(m[3]); if (a && b) { const c = logCenter(a), o = logCenter(b), T = m[4] * 1000, t0 = performance.now()
         logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, o, 450, 1)
