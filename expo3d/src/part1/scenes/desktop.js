@@ -84,7 +84,7 @@ export function build() {
   // --- 2. the invite lands
   span([macWin(D, 'note_mail', 'mail push', 1650, 96, 470)], MAIL, MAC)   // the real macOS banner (tools/macplates.mjs)
   // the invite's sender avatar is the interviewer's photo (projectfiles/interview.jpg)
-  const mw = win('mail', 1010, 540, 1000, 700, LITE); mw.push(text(D, 'mail subject', 'Your Zoom interview is booked', 560, 290, 38, BLACK, FONTB), masked(D, avatar('Interviewer', 'assets/team/interviewer.jpg', 0.435, 0.42, 2.3), 'mail avatar', 586, 356, 52, 52, 26), text(D, 'mail from', 'Interviewer', 626, 350, 22, BLACK, FONTB), text(D, 'mail to', 'to me', 626, 376, 18, GREY), text(D, 'mail body 1', 'Hi Matthew,', 560, 446, 25, BLACK), text(D, 'mail body 2', 'Looking forward to hearing about the agency.', 560, 484, 25, BLACK))
+  const mw = win('mail', 1010, 540, 1000, 700, LITE); mw.push(text(D, 'mail subject', 'Your Zoom interview is booked', 560, 290, 38, BLACK, FONTB), masked(D, avatar('Interviewer', 'assets/team/interviewer.jpg', 0.435, 0.42, 2.3), 'mail avatar', 586, 356, 52, 52, 26), text(D, 'mail from', 'Garry Chan', 626, 350, 22, BLACK, FONTB), text(D, 'mail to', 'to me', 626, 376, 18, GREY), text(D, 'mail body 1', 'Hi Matthew,', 560, 446, 25, BLACK), text(D, 'mail body 2', 'Looking forward to hearing about the agency.', 560, 484, 25, BLACK))
   { const av = D.layers.find((l) => l.name === 'mail avatar'); av.startTime = MAIL - 1; av.inPoint = 0; av.outPoint = DUR + 1 }   // (the avatar's own comp runs 20 s; the mail opens later, so its clock starts with it)
   mw.push(rect(D, 'mail invite', 1010, 640, 900, 200, WHITE, [0.85, 0.85, 0.88], 14, 1), text(D, 'mail when', 'Today, 3:00 PM', 600, 600, 30, BLACK, FONTB), text(D, 'mail where', 'Zoom meeting', 600, 634, 22, GREY), logo(D, 'zoom', 'mail zoom logo', 1400, 612, 62))
   const jb = rect(D, 'join button', 750, 690, 300, 58, ZBLUE, null, 12), jt = text(D, 'join text', 'Join Zoom Meeting', 750, 698, 24, WHITE, FONTB, 'c')
@@ -118,7 +118,7 @@ export function build() {
   span([video(fMattZ, 'zoom matt waiting', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep waiting', 1320, 530, 690, 460, 14), text(D, 'zoom waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ZOOM, ASLEEP)
   span([video(fMattZ, 'zoom matt sleeping', 600, 530, 690, 460, 14), video(fManZ, 'zoom mandeep sleeping', 1320, 530, 690, 460, 14), text(D, 'zoom still waiting', 'Waiting for the host', 960, 850, 26, [0.75, 0.75, 0.78], FONT, 'c')], ASLEEP, JOIN)
   span([video(fMattZ, 'zoom matt', 600, 345, 560, 330, 14), video(fManZ, 'zoom mandeep', 1320, 345, 560, 330, 14), video(fInt, 'zoom interviewer', 960, 715, 620, 365, 14)], JOIN)
-  span([rect(D, 'joined', 400, 860, 330, 44, [0.05, 0.05, 0.06], null, 10), text(D, 'joined text', 'Interviewer joined', 400, 867, 20, WHITE, FONT, 'c')], JOIN, JOIN + 1.8)
+  span([rect(D, 'joined', 400, 860, 330, 44, [0.05, 0.05, 0.06], null, 10), text(D, 'joined text', 'Garry Chan joined', 400, 867, 20, WHITE, FONT, 'c')], JOIN, JOIN + 1.8)
   pointer(D, [[0, 1690, 330], [ACCEPT - 0.75, 1690, 330], [ACCEPT - 0.1, 1727, 84], [CALL - 0.034, 1727, 84], [CALL, 1500, 520], [MAIL + 0.4, 1500, 520], [MAIL + 0.95, 1640, 110], [MAC, 1640, 110], [MAC + 0.4, 1120, 560], [CLICK - 0.08, 768, 692], [DISC, 768, 692], [DISC + 0.1, 1120, 730], [ZOOM, 1120, 730], [ZOOM + 0.1, 1560, 800], [DUR, 1560, 800]], 1.25)
 
   // the cuts: [start, end, from [x, y, width], to [x, y, width]] in desktop px, a slow drift inside each.

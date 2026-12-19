@@ -47,7 +47,7 @@ export function build() {
   rect(Z, 'zoom', 960, 540, 1920, 1080, [0.1, 0.1, 0.11]);    // its title bar and lights are the real macOS window's, laid over it on the desktop
   rect(Z, 'zoom bar', 960, 1052, 1920, 56, [0.14, 0.14, 0.15]); ['Mute', 'Stop Video', 'Participants', 'Chat', 'Share Screen', 'Record', 'Reactions'].forEach((b, i) => text(Z, 'bar ' + b, b, 420 + i * 170, 1060, 16, [0.85, 0.85, 0.87], FONT, 'c'))
   rect(Z, 'zoom end', 1820, 1052, 92, 36, [1, 0.27, 0.23], null, 8); text(Z, 'zoom end text', 'End', 1820, 1059, 17, WHITE, FONTB, 'c')
-  const TW = 840, TH = 472, TILE = { M: [500, 300], D: [1420, 300], I: [960, 790] }, NAME = { M: 'Matt', D: 'Mandeep', I: 'Interviewer' }
+  const TW = 840, TH = 472, TILE = { M: [500, 300], D: [1420, 300], I: [960, 790] }, NAME = { M: 'Matt', D: 'Mandeep', I: 'Garry Chan' }
   for (const k in TILE) { const p = TILE[k]; rect(Z, 'tile back ' + k, p[0], p[1], TW, TH, [0.05, 0.05, 0.06], null, 10); masked(Z, SRC[k], 'tile ' + NAME[k], p[0], p[1], TW, TH, 10)
     const nw = NAME[k].length * 10 + 24; rect(Z, 'name back ' + k, p[0] - TW / 2 + 12 + nw / 2, p[1] + TH / 2 - 24, nw, 30, [0, 0, 0], null, 4); text(Z, 'name ' + k, NAME[k], p[0] - TW / 2 + 24, p[1] + TH / 2 - 17, 17, WHITE, FONT) }
   // the speaker's tile gets Zoom's active-speaker frame, while they talk

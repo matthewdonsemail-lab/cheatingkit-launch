@@ -151,7 +151,7 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
   w.__filmT = e; logFr.style.transform = `scale(${k})` }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
-const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }
+const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Garry Chan' }
 // the mix: voices, effects and music each on a bus, all into a gentle glue compressor and then a limiter (the stacked moments,
 // like the meltdown's riser, never clip and never bury the voices)
 let MB = null, VB = null, FB = null, MU = null
