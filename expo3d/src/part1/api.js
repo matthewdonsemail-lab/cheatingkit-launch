@@ -147,11 +147,22 @@ export function film(L, shots, ease = smooth) {
 
 // takes.jsx: one clip filling a w x h comp: fx, fy = the point of the source to centre (0-1), zoom 1 = just covers
 export function camVideo(file) { const [w, h] = SIZE(file); return video(file, '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + PROXY(file), w, h) }
+// the interviewer, swapped (Google Flow, composited over a backdrop by tools/swap_composite.py): a clip whose range lies inside
+// one of his source ranges (footage/swap/interviewer/manifest.json) plays the swapped clip instead, at the same moment.
+// SWAP_DONE lists the clips that are made; ?noswap=1 shows the original footage
+export const SWAPS = [['int1', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 34.96, 40.24], ['intQ1', 'footage/rec/matt/WIN_20261218_14_31_57_Pro.mp4', 108.79, 114.79],
+  ['intQ2', 'footage/rec/matt/WIN_20261218_14_31_57_Pro.mp4', 121.09, 126.59], ['intQ3', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 88.63, 92.45],
+  ['intQ4', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 95.5, 102.26], ['intQ5', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 117.72, 124.608],
+  ['intBye', 'footage/rec/matt/WIN_20261218_14_35_06_Pro.mp4', 146.73, 155.32], ['listen_loop', 'footage/rec/matt/WIN_LISTEN_int.mp4', 0, 5.2]]
+export const SWAP_DONE = ['intQ3']
+const NOSWAP = typeof location !== 'undefined' && /[?&]noswap=1/.test(location.search)
+const swapFor = (file, a, b) => NOSWAP ? null : SWAPS.find(([k, f, i, o]) => SWAP_DONE.includes(k) && f === file && a >= i - 0.05 && b <= o + 0.05)
 export function tkClip(c, file, at, a, b, fit) {
-  const src = camVideo(file), L = c.addSource(src, file.split('/').pop()), z = fit || {}, s = Math.max(c.width / src.width, c.height / src.height) * (z.zoom || 1)
+  const sw = swapFor(file, a, b), rel = sw && `footage/swap/interviewer/final/${sw[0]}.mp4`
+  const src = sw ? video(rel, '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + rel, 1280, 720) : camVideo(file), L = c.addSource(src, sw ? sw[0] + ' (swapped)' : file.split('/').pop()), z = fit || {}, s = Math.max(c.width / src.width, c.height / src.height) * (z.zoom || 1)
   const hw = c.width / 2 / s, hh = c.height / 2 / s, x = Math.max(hw, Math.min(src.width - hw, (z.fx ?? 0.5) * src.width)), y = Math.max(hh, Math.min(src.height - hh, (z.fy ?? 0.45) * src.height))
   L.anchor.setValue([x, y]); L.position.setValue([c.width / 2, c.height / 2]); L.scale.setValue([s * 100, s * 100])
-  L.startTime = at - a; L.inPoint = Math.max(0, at); L.outPoint = at + (b - a); return L }
+  L.startTime = at - (sw ? a - sw[2] : a); L.inPoint = Math.max(0, at); L.outPoint = at + (b - a); return L }
 // CAM: what a camera shows, no sound. fill = [file, a, b] looped (listening), or [file, source time at 0]; lines = [[at, key]]
 export function tkCam(name, w, h, dur, fit, fill, lines, runOn = Infinity) {   // runOn: the most a take keeps running after its line, then the listening fill
   // a change of clip inside a tile (a take coming in, going back to listening) is a very short dissolve, XF long, never a jump
