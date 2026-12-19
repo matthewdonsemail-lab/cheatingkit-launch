@@ -112,8 +112,10 @@ logBox.append(logFr, logFlash); document.body.appendChild(logBox)
 let logS = null
 const logPiece = () => PIECES.find((p) => p.comp === 'LOG SEARCH · master')
 const exIO = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2)
-function logLoad() { logS = { ready: false, done: new Set(), last: -1e9, rects: new Map(), pt: { x: 960, y: 900 } }; const S = logS; logFr.src = '/logmap/?film=' + Date.now()
-  logFr.onload = () => { const d = logFr.contentDocument, st = d.createElement('style'); st.textContent = '*{cursor:none!important}'; d.head.appendChild(st); setTimeout(() => (S.ready = true), 1200) } }
+function logLoad() { logS = { ready: false, done: new Set(), last: -1e9, rects: new Map(), pt: { x: 960, y: 900 } }; const S = logS; logFr.src = '/logfilm.html?r=' + Date.now()
+  logFr.onload = () => { const d = logFr.contentDocument, w = logFr.contentWindow, st = d.createElement('style'); st.textContent = '*{cursor:none!important}'; d.head.appendChild(st)
+    w.__plan = logfilm.LOGFILM
+    setTimeout(() => (S.ready = true), 1200) } }
 // the element a text is in, and the card (glass slot) around it
 function logFind(text) { const d = logFr.contentDocument; if (!d) return null; const el = [...d.querySelectorAll('body *')].find((x) => x.children.length === 0 && (x.textContent || '').trim().includes(text)); if (!el) return null
   let c = el; while (c.parentElement && c.getBoundingClientRect().width < 160) c = c.parentElement; return c }
@@ -130,33 +132,23 @@ function logOverlay() { const p = logPiece(); if (!p) return; const e = t - p.at
   const d = logFr.contentDocument, w = logFr.contentWindow
   // the script: each move once, in order (a jump forward plays the ones passed at once)
   logfilm.LOGFILM.forEach((m, i) => { const [at, kind] = m; if (e < at || S.done.has(i)) return; S.done.add(i)
-    if (kind === 'home') d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) || w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    if (kind === 'reveal') w.__filmCompose && w.__filmCompose()
+    else if (kind === 'home') w.__filmHome && w.__filmHome()
     else if (kind === 'move') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 500, 0); S.pt = c } }
-    else if (kind === 'open' || kind === 'tap') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => { logPointer('pointerdown', c.x, c.y, 1); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 110) }, 130) } }
+    else if (kind === 'open') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => logPointer('pointerdown', c.x, c.y, 1), 130); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 240) } else w.__filmOpen && w.__filmOpen(m[2] === 'X' ? 'twitter' : m[2].toLowerCase()) }
+    else if (kind === 'tap' && w.__filmRipple) { const el = logFind(m[2]); const slot = el && el.closest('.cardSlot'); if (slot) w.__filmRipple(slot) }
+    else if (kind === 'tap') { const el = logFind(m[2]); if (el) { const c = logCenter(el); logGlide(S.pt, c, 120, 0); S.pt = c; setTimeout(() => { logPointer('pointerdown', c.x, c.y, 1); setTimeout(() => logPointer('pointerup', c.x, c.y, 0), 110) }, 130) } }
     else if (kind === 'over') { const a = logFind(m[2]), b = logFind(m[3]); if (a && b) { const c = logCenter(a), o = logCenter(b), T = m[4] * 1000, t0 = performance.now()
         logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, o, 450, 1)
         // then it circles over the card under it, so the glass keeps bending it, and is let go
         setTimeout(() => { const loop = () => { const k = (performance.now() - t0 - 450) / (T - 550); if (k >= 1) { logPointer('pointerup', o.x, o.y, 0); S.pt = o; return }
           logPointer('pointermove', o.x + Math.sin(k * Math.PI * 3) * 70, o.y + Math.sin(k * Math.PI * 2) * 28, 1); requestAnimationFrame(loop) }; loop() }, 460) } }
     else if (kind === 'drag') { const el = logFind(m[2]); if (el) { const c = logCenter(el), to = { x: c.x + m[3], y: c.y + m[4] }; logPointer('pointermove', c.x, c.y); logPointer('pointerdown', c.x, c.y, 1); logGlide(c, to, m[5] * 1000, 1); setTimeout(() => logPointer('pointerup', to.x, to.y, 0), m[5] * 1000 + 40); S.pt = to } } })
-  // the orbit: Discord's cards lift out of their grid into a ring turning in 3D, in the real app (its film pose hook: an
-  // offset, scale, turn and depth per card on top of its own), unfolding and folding back with an exponential ease
-  const ob = logfilm.LOGFILM.find((m) => m[1] === 'orbit'), o0 = ob ? ob[0] : 0, o1 = ob ? ob[0] + ob[2] : 0
-  if (ob && w.__filmPlace && e > o0 - 0.05 && e < o1 + 0.3) {
-    const slots = [...d.querySelectorAll('.cardGrid .cardSlot')], N = slots.length, blend = exIO(Math.min(1, (e - o0) / 0.8)) * (1 - exIO(Math.max(0, Math.min(1, (e - (o1 - 0.8)) / 0.8))))
-    w.__filmPose = (el) => { const i = slots.indexOf(el); if (i < 0 || blend <= 0) return null; const r = el.getBoundingClientRect(), nx = r.left + r.width / 2, ny = r.top + r.height / 2
-      const a = (i / N) * Math.PI * 2 + (e - o0) * 0.95, X = 640 * Math.sin(a), Z = 640 * Math.cos(a), Y = 150 * Math.cos(a) * 0.35, pr = 1600 / (1600 - Z)
-      const sx = pr * (0.5 + 0.5 * Math.abs(Math.cos(a))), sy = pr, tx = 960 + X * pr, ty = 520 + Y * pr
-      return { dx: (tx - nx) * blend, dy: (ty - ny) * blend, sx: 1 + (sx - 1) * blend, sy: 1 + (sy - 1) * blend, rot: -0.07 * Math.sin(a) * blend, z: Z * blend } }
-    w.__filmPlace() }
-  else if (w.__filmPose) { w.__filmPose = null; w.__filmPlace && w.__filmPlace() }
-  // the camera and the flashes
-  let cam = { s: 1, x: 960, y: 540 }, blur = 0, flash = 0
-  for (const m of logfilm.LOGFILM) { const [at, kind] = m; if (e < at) continue
-    if (kind === 'flash' && e < at + m[2]) flash = (e - at) < m[2] * 0.5 ? 0.9 : 0
-    if (kind === 'cam') { let tgt = { x: 960, y: 540 }; if (m[2]) { const key = m[2]; if (!S.rects.has(key)) { const el = logFind(key); if (el) S.rects.set(key, logCenter(el)) } tgt = S.rects.get(key) || tgt }
-      const u = Math.min(1, (e - at) / m[4]), q = exIO(u); cam = { s: cam.s + (m[3] - cam.s) * q, x: cam.x + (tgt.x - cam.x) * q, y: cam.y + (tgt.y - cam.y) * q }; blur = u < 1 ? 10 * Math.sin(Math.PI * u) : 0 } }
-  const Sc = k * cam.s; logFr.style.transform = `matrix(${Sc},0,0,${Sc},${k * 960 - Sc * cam.x},${k * 540 - Sc * cam.y})`; logFr.style.filter = blur > 0.3 ? `blur(${(blur * k).toFixed(2)}px)` : 'none'; logFlash.style.opacity = String(flash) }
+  // the page does the 3D (its camera moves the cards and the world together) from the cutaway's time; the flashes on top,
+  // and the backdrop flipping inverted on them and on the beats
+  let flash = 0, inv = false; for (const m of logfilm.LOGFILM) if (m[1] === 'flash' && e >= m[0] && e < m[0] + m[2]) { flash = (e - m[0]) < m[2] * 0.5 ? 0.9 : 0; inv = true }
+  if (e > 1.6 && Math.floor(e * 30) % 36 < 3) inv = !inv
+  w.__filmT = e; w.__filmInv = inv; logFr.style.transform = `scale(${k})`; logFlash.style.opacity = String(flash) }
 // subtitles, as in Part 2: the speaker's name in green, the words in white, near the bottom (a page overlay, never in a capture).
 // The chunk on screen is the one being said now (captions.json, timed to the real words); two people at once read "Both".
 const SPK = { Matt: 'Matthew', Mandeep: 'Mandeep', Interviewer: 'Interviewer' }
