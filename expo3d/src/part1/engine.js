@@ -223,7 +223,7 @@ export function videosAt(comp, t, fn) {
 export function soundsIn(comp, offset = 0, clipA = -Infinity, clipB = Infinity, out = [], k = 1) {
   for (const l of comp.layers) {
     const a = Math.max(l.inPoint, (clipA - offset) / k), b = Math.min(l.outPoint, (clipB - offset) / k); if (b <= a) continue
-    if (l.kind === 'sound') out.push({ key: l.key, url: l.src.url, at: offset + k * l.inPoint, from: offset + k * a, to: offset + k * b, src0: l.inPoint - l.startTime, gain: l.gain ?? 1, sfx: !!l.sfx, pan: l.pan || 0, panTo: l.panTo ?? null, rate: l.rate || 1 })
+    if (l.kind === 'sound') out.push({ key: l.key, url: l.src.url, at: offset + k * l.inPoint, end: offset + k * l.outPoint, from: offset + k * a, to: offset + k * b, src0: l.inPoint - l.startTime, gain: l.gain ?? 1, sfx: !!l.sfx, pan: l.pan || 0, panTo: l.panTo ?? null, rate: l.rate || 1 })
     else if (l.kind === 'comp') { const s = l.stretch ? l.stretch / 100 : 1; soundsIn(l.src, offset + k * l.startTime, offset + k * a, offset + k * b, out, k * s) }
   }
   return out

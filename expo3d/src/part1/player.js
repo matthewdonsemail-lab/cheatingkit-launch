@@ -138,7 +138,9 @@ async function start(from) {
     // off: how far into the layer we start; the file is read from src0 (where the layer begins in its file) + off
     const begin = Math.max(s.from, t0), off = begin - s.at, fileOff = s.src0 + off * rate, dur = Math.min(s.to - begin, (b.duration - fileOff) / rate), when = a0 + (begin - t0), end = when + dur
     pn.pan.setValueAtTime(s.pan || 0, when); if (s.panTo != null) pn.pan.linearRampToValueAtTime(s.panTo, end)
-    const fi = s.sfx ? 0.004 : FADE_IN, fo = s.sfx ? 0.03 : FADE_OUT_FOR[s.key] ?? FADE_OUT, lv = s.gain
+    // fades only at the sound's own ends: where a piece of the edit ends mid-line (a J-cut, the line running on into the next
+    // shot) the next piece carries it on, so no fade there (it was a dip in the first words of every Part 2 step)
+    const fi = s.sfx ? 0.004 : FADE_IN, fo = s.to < (s.end ?? s.to) - 1e-3 ? 0.004 : s.sfx ? 0.03 : FADE_OUT_FOR[s.key] ?? FADE_OUT, lv = s.gain
     if (dur <= 0.02) return
     g.gain.setValueAtTime(off < fi ? 0 : lv, when); if (off < fi) g.gain.linearRampToValueAtTime(lv, when + fi - off); g.gain.setValueAtTime(lv, Math.max(when + 0.01, end - fo)); g.gain.linearRampToValueAtTime(0, end)
     const late = Math.max(0, audio.currentTime - when); if (dur - late > 0.02) { src.start(when + late, fileOff + late * rate, (dur - late) * rate); voices.push(src) } }) }

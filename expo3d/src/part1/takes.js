@@ -29,7 +29,7 @@ export const TK = {
 export const P2 = {
   p2_0: [M('14_53_38'), 265.75, 272.15], p2_1: [M('14_53_38'), 272.65, 278.15], p2_2: [M('14_53_38'), 278.57, 289.75],
   p2_3: [M('14_53_38'), 290.41, 299.55], p2_4: [M('14_53_38'), 451.66, 462.40], p2_5: [M('14_53_38'), 463.43, 470.38],
-  p2_6: [M('14_53_38'), 470.79, 484.72], p2_7: [M('14_53_38'), 488.24, 500.06], p2_8: [M('14_53_38'), 505.86, 508.28],
+  p2_6: [M('14_53_38'), 470.79, 486.40], p2_7: [M('14_53_38'), 488.24, 500.06], p2_8: [M('14_53_38'), 505.86, 508.28],
   p2_9: [D('18_00_05_26'), 1.34, 7.79], p2_10: [M('14_53_38'), 518.35, 523.62], p2_12: [M('14_53_38'), 134.35, 138.90],
   p2_13: [D('18_00_05_26'), 9.61, 17.25], p2_14: [M('14_53_38'), 529.60, 534.90], p2_15: [D('18_00_05_26'), 20.09, 26.73],
   p2_16: [M('14_53_38'), 535.09, 543.71], p2_17: [M('14_53_38'), 318.94, 324.98], p2_18: [D('18_00_04_17'), 1.36, 8.97],
@@ -53,6 +53,9 @@ export const ROOM = { mRing: [0.3, 0.3], mdYo: [0.3, 0.35], inv1: [0.6, 1.2], in
   intQ5: [0.6, 1.2], mdA5: [0.6, 1.2], mBasic: [0.6, 0.5], mdShut: [0.25, 0.02], mdTrans: [0.6, 1.2], intBye: [0.6, 1.2],   // mBasic: Matt's ad-lib, right up to the shout
   mdRev: [0.6, 1.2], mdPlease: [0.6, 1.2], mJust: [0.6, 1.2], mdShout: [0.6, 1.2], mPaid: [0.6, 0.7], mClaude: [0.6, 1.02], mdClaude: [0.6, 1.2], mClaudeC: [0.6, 1.2], mdClaudeC: [0.6, 1.2],
   mFuck: [0.29, 1.2], mdWorth: [0.6, 1.2] }
+// Part 2's room after each line: 0.6 s (not the default 0.35), so the fade-out never starts on the tail of the last word
+// (AssemblyAI marks a final word's end early; with 0.35 s the fade began 0.1 s after it and clipped it)
+for (const k of Object.keys(P2)) ROOM[k] = ROOM[k] || [PRE, 0.6]
 export const tkPre = (k) => (ROOM[k] || [PRE])[0]
 export const tkPost = (k) => (ROOM[k] || [0, POST])[1]
 export const tkLen = (k) => TK[k][2] - TK[k][1] + tkPre(k) + tkPost(k)
