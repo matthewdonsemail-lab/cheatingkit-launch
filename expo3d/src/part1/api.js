@@ -2,7 +2,8 @@
 // Coordinates are layout px; G.K scales them to comp px and G.DX / G.DY offset them, exactly as in the .jsx scripts.
 import { Comp, Prop, image, video, FPS } from './engine.js'
 import { Stage } from './three_stage.js'
-import { TK, tkPre, tkPost, tkLen, PROXY, SIZE, LINE_AUDIO, FIT_M, FIT_D, CLOSE_M, CLOSE_D } from './takes.js'
+import { TRIM } from './trim_map.js'
+import { TK, tkPre, tkPost, tkLen, PROXY, PROXY_TRIM, SIZE, LINE_AUDIO, FIT_M, FIT_D, CLOSE_M, CLOSE_D } from './takes.js'
 export { FIT_M, FIT_D, CLOSE_M, CLOSE_D }
 export { FPS }
 export const G = { K: 1, DX: 0, DY: 0 }
@@ -146,7 +147,15 @@ export function film(L, shots, ease = smooth) {
 }
 
 // takes.jsx: one clip filling a w x h comp: fx, fy = the point of the source to centre (0-1), zoom 1 = just covers
-export function camVideo(file) { const [w, h] = SIZE(file); return video(file, '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + PROXY(file), w, h) }
+// a camera recording plays from its trimmed copy (footage/trim, only the stretches the film uses; trim_map.js) when there
+// is one, every recording time mapped into it (?untrimmed=1 plays the full-length files)
+const UNTRIM = typeof location !== 'undefined' && /[?&]untrimmed=1/.test(location.search)
+const trimTime = (segs) => (t) => { let best = segs[0], d = Infinity
+  for (const s of segs) { if (t >= s[0] && t <= s[1]) return s[2] + (t - s[0]); const e = t < s[0] ? s[0] - t : t - s[1]; if (e < d) { d = e; best = s } }
+  return best[2] + Math.max(0, Math.min(best[1] - best[0], t - best[0])) }
+export function camVideo(file) { const [w, h] = SIZE(file), segs = !UNTRIM && TRIM[file]
+  if (!segs) return video(file, '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + PROXY(file), w, h)
+  const v = video(file + '#trim', '/@fs/C:/Users/0/Videos/launch/relate/claudeCode/' + PROXY_TRIM(file), w, h); v.map = trimTime(segs); return v }
 // the interviewer, swapped (Google Flow, composited over a backdrop by tools/swap_composite.py): a clip whose range lies inside
 // one of his source ranges (footage/swap/interviewer/manifest.json) plays the swapped clip instead, at the same moment.
 // SWAP_DONE lists the clips that are made; ?noswap=1 shows the original footage

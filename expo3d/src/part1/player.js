@@ -6,7 +6,7 @@
 //   , .  a frame   space  play / pause   r  the start   the timeline along the bottom: click or drag to any time   click or any key: sound on
 //   window.__seek(t) renders exactly master time t (for capture)
 import { Renderer, Media, soundsIn, videosAt, FPS } from './engine.js'
-import { buildProject, PIECES } from './project.js'
+import { buildProject, PIECES, SIZZLE } from './project.js'
 import { FADE_IN, FADE_OUT, FADE_OUT_FOR } from './takes.js'
 import CAPS from './captions.json'
 
@@ -27,6 +27,7 @@ import { renderSynth } from './synth.js'   // Part 2's synthesized sound effects
 const buf = (url) => { if (!buffers.has(url)) buffers.set(url, url.startsWith('synth:') ? renderSynth(url).catch(() => null) : fetch(url).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b)).catch(() => null)); return buffers.get(url) }
 // the clock: the audio clock once sound is on, the page clock before
 import * as part2 from './scenes/part2.js'
+import * as sizzle from './scenes/sizzle.js'
 import * as logfilm from './scenes/logsearch.js'
 import { FlatShot } from '../flat.js'
 import { RDUR, WDUR, revealFx, wipeFx } from '../reveal.js'
@@ -46,18 +47,19 @@ function draw() {
 }
 // Part 2's shots (its WebGPU reel, index.html?shot=<id>), on the steps that are shots: a page laid exactly over the picture,
 // seeked to the shot's time with each frame. Two pages: the one showing, and the next shot loading behind it.
-const P2 = PIECES.map((p) => ({ p, s: p.comp === 'PART 2 · master' ? part2.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : null })).filter((x) => x.s && x.s.kind === 'shot')
-const frames = [0, 1].map(() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;border:0;z-index:5;display:none;background:#000;pointer-events:none'; document.body.appendChild(f); return { f, id: null, ready: false, busy: false } })
+const P2 = PIECES.map((p) => ({ p, s: p.comp === 'PART 2 · master' ? part2.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : p.comp === 'SIZZLE · master' ? sizzle.STEPS.find((x) => Math.abs(x.at - p.from) < 1e-3) : null })).filter((x) => x.s && x.s.kind === 'shot')
+const frames = (SIZZLE ? [0, 1, 2, 3, 4, 5] : [0, 1]).map(() => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;border:0;z-index:5;display:none;background:#000;pointer-events:none'; document.body.appendChild(f); return { f, id: null, ready: false, busy: false } })
 const load = (fr, id) => { if (fr.id === id) return; fr.id = id; fr.ready = false; fr.f.src = `/index.html?shot=${id}&play=0&t=0`
   fr.f.onload = () => { const w = fr.f.contentWindow; w.__noCap = true; w.__sfx = liveSfx; w.__grab = (c) => { fr.grabs = (fr.grabs || 0) + 1; if (fr.f.style.display === 'block') shotCv.getContext('2d').drawImage(c, 0, 0, 1920, 1080) }; const chk = () => (w.__ready ? (fr.ready = true) : setTimeout(chk, 100)); chk() } }
 function shotOverlay() { const k = P2.findIndex(({ p }) => t >= p.at - 1e-6 && t < p.at + p.len), r = cv.getBoundingClientRect()
-  const next = P2[k >= 0 ? k + 1 : P2.findIndex(({ p }) => p.at > t)]
-  if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); if (next) { const spare = frames.find((x) => x.id === next.s.shot) || frames[0]; load(spare, next.s.shot) } return false }
-  const { p, s } = P2[k]; let fr = frames.find((x) => x.id === s.shot); if (!fr) { fr = frames.find((x) => !next || x.id !== next.s.shot) || frames[0]; load(fr, s.shot) }
-  const other = frames.find((x) => x !== fr); if (next && next.s.shot !== s.shot) load(other, next.s.shot)
-  other.f.style.display = 'none'; Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  // the shot showing and the ones coming next (as many different shots as there are pages), each loaded into a page of its own
+  const up = []; for (let j = k >= 0 ? k : P2.findIndex(({ p }) => p.at > t); j >= 0 && j < P2.length && up.length < frames.length; j++) { const id = P2[j].s.shot; if (!up.includes(id)) up.push(id) }
+  for (const id of up) if (!frames.some((x) => x.id === id)) { const spare = frames.find((x) => !up.includes(x.id)); if (spare) load(spare, id) }
+  if (k < 0) { frames.forEach((x) => (x.f.style.display = 'none')); return false }
+  const { p, s } = P2[k], fr = frames.find((x) => x.id === s.shot); frames.forEach((x) => { if (x !== fr) x.f.style.display = 'none' }); if (!fr) return false
+  Object.assign(fr.f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
   if (!fr.ready) { fr.f.style.display = 'none'; return false }
-  fr.f.style.display = 'block'; const w = fr.f.contentWindow; w.__sfxForce = playing; w.__fxExtra = cutGlow(k, t - p.at, p.len); fr.want = part2.shotTime(s, (t - p.at) * 100 / (p.stretch || 100), w.__dur); if (!fr.busy && w.__seek) { fr.busy = true; const tt = fr.want; w.__seek(tt).finally(() => { fr.busy = false; fr.done = tt }) } return true }
+  fr.f.style.display = 'block'; const w = fr.f.contentWindow, e = (t - p.at) * 100 / (p.stretch || 100); w.__sfxForce = playing; w.__fxExtra = s.fx ? s.fx(t - p.at) : cutGlow(k, t - p.at, p.len); fr.want = s.time ? s.time(e, w.__dur) : part2.shotTime(s, e, w.__dur); if (!fr.busy && w.__seek) { fr.busy = true; const tt = fr.want; w.__seek(tt).finally(() => { fr.busy = false; fr.done = tt }) } return true }
 // the reel's glow on its cuts (main.js stepTr): coming into a shot, and going out of one into another shot, the bloom swells,
 // the grain rises and the exposure lifts, through the shot's own post chain
 function cutGlow(k, e, len) { const nx = P2[k + 1], cam = !nx || Math.abs(nx.p.at - (P2[k].p.at + len)) > 0.05, out = cam ? 0 : Math.min(1, Math.max(0, (e - (len - 0.45)) / 0.45)), inn = 1 - Math.min(1, Math.max(0, e / 0.3))
@@ -164,6 +166,10 @@ function voiceBus() { if (!VB) { VB = audio.createGain(); VB.gain.value = 1; VB.
 function fxBus() { if (!FB) { FB = audio.createGain(); FB.gain.value = 0.8; FB.connect(master()) } return FB }
 function musicBus() { if (!MU) { MU = audio.createGain(); MU.gain.value = 0.9; MU.connect(master()) } return MU }
 const LINES = soundsIn(M).filter((s) => CAPS[s.key])
+const STEMS = /[?&]rawlines=1/.test(location.search) ? null : ['matthew', 'mandeep', 'interviewer'].map((n) => `/part1/stems/${n}.m4a`)
+// the sizzle page (sizzle.html): its own voice track is already enhanced; Part 2 plays the enhanced stems, shifted from the full
+// film's timeline (Part 2's first line, p2_0, is 164.724 s into the stems) to where Part 2 sits here, from its first line on
+const P2_0 = SIZZLE ? soundsIn(M).find((s) => s.key === 'p2_0' && !s.sfx) : null, STEM_SHIFT = P2_0 ? P2_0.at - 164.72391904761906 : 0, STEM_FROM = P2_0 ? P2_0.from : 0
 // curses in the subtitles get the slab too: an ink box, green type scrambling, a deep green extrusion behind it
 const SLABCSS = 'display:inline-block;background:#0c0c0c;color:#54d483;font-family:"NotoSans-Bold",sans-serif;padding:0 .22em;margin:0 .08em;line-height:1.15;box-shadow:.05em .03em 0 #143322,.1em .06em 0 #143322,.15em .09em 0 #143322,.2em .12em 0 #143322;text-shadow:none'
 const SCR = '#$£*'
@@ -171,7 +177,7 @@ const slabbed = (str) => str.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 function caption() {
   const r = cv.getBoundingClientRect(); Object.assign(capEl.style, { top: `${r.top + (r.height * 955) / 1080}px`, left: `${r.left + r.width / 2}px`, fontSize: `${(r.width * 36) / 1920}px` })
   // u: time into the line's sound file (a line can start partway in)
-  const on = []; for (const s of LINES) { if (t < s.from || t >= s.to) continue; const u = t - s.at + s.src0, c = CAPS[s.key].chunks.find((c) => u >= c[0] && u < c[1]); if (c && !on.some((x) => x[0] === CAPS[s.key].who && x[1] === c[2])) on.push([CAPS[s.key].who, c[2]]) }   // the same line twice (its tail running into the next piece) is one
+  const on = []; for (const s of LINES) { if (t < s.from || t >= s.to) continue; const u = t - s.at + s.src0, c = CAPS[s.key].chunks.find((c) => u >= c[0] && u < c[1]); if (c && !on.some((x) => x[0] === (c[3] || CAPS[s.key].who) && x[1] === c[2])) on.push([c[3] || CAPS[s.key].who, c[2]]) }   // the same line twice (its tail running into the next piece) is one
   if (!on.length) { capEl.style.display = 'none'; return }
   const same = on.length > 1 && on.every((x) => x[1] === on[0][1]); capEl.style.display = ''
   capName.textContent = same ? 'Both' : SPK[on[0][0]] || on[0][0]; capText.innerHTML = slabbed(on[0][1])
@@ -181,7 +187,12 @@ async function start(from) {
   // after a jump the footage there isn't loaded yet: park every clip on its frame first (at most 1.5 s), so it never starts frozen and runs behind
   stop(); const gen = ++GEN; t = from; draw(); await Promise.race([media.settle(), new Promise((ok) => setTimeout(ok, 1500))]); if (gen !== GEN) return
   playing = true; media.setPlaying(true); if (unlocked) await audio.resume(); if (gen !== GEN) return; t0 = t; a0 = now() + 0.15; const T0 = t0, A0 = a0
-  if (unlocked) for (const s of soundsIn(M)) { if (s.to <= t0) continue; buf(s.url).then((b) => { if (!b || !playing || gen !== GEN) return; const t0 = T0, a0 = A0
+  // the voices: each speaker's cleaned track (Adobe Enhance Speech, from expo3d/tools/stems.py), the whole film long, in
+  // place of the raw lines (?rawlines=1 plays the raw lines again)
+  if (unlocked && STEMS) for (const url of STEMS) buf(url).then((b) => { if (!b || !playing || gen !== GEN) return
+    const src = audio.createBufferSource(); src.buffer = b; src.connect(voiceBus()); const late = Math.max(0, audio.currentTime - A0)
+    const st = Math.max(T0 + late, STEM_FROM); if (st - STEM_SHIFT < b.duration) { src.start(A0 + (st - T0), st - STEM_SHIFT); voices.push(src) } })
+  if (unlocked) for (const s of soundsIn(M)) { if (s.to <= t0 || (STEMS && !s.sfx && (!SIZZLE || s.from >= STEM_FROM - 1e-3))) continue; buf(s.url).then((b) => { if (!b || !playing || gen !== GEN) return; const t0 = T0, a0 = A0
     // lines go through the voice bus (it dips under the bleeps); every sound can sit left or right (pan, or a pan move to panTo)
     // and play faster and higher (rate)
     const src = audio.createBufferSource(), g = audio.createGain(), pn = audio.createStereoPanner(), rate = s.rate || 1; src.buffer = b; src.playbackRate.value = rate; src.connect(g).connect(pn).connect(s.sfx ? fxBus() : voiceBus())
@@ -206,12 +217,13 @@ const MUSIC = '/part1/music/beethoven5.m4a', MUSIC_AT = 0, MUSIC_UP = 0.55, MUSI
 function talkSpans() { const sp = soundsIn(M).filter((s) => !s.sfx).map((s) => [s.from, s.to]).sort((a, b) => a[0] - b[0]), out = []
   for (const s of sp) { const l = out[out.length - 1]; if (l && s[0] <= l[1] + 0.5) l[1] = Math.max(l[1], s[1]); else out.push([...s]) } return out }
 // Part 2's music (P.T. Adamczyk, "Never Looking Back", extended to 330 s: footage/music/part2): in from the title in shot 17, under every line (Part 2 is mostly voice, so it sits low and rises in the gaps), out at the end
-const MUSIC2 = '/part1/music/part2.m4a', M2_UP = 0.34, M2_DOWN = 0.06,   /* under a line about 15 dB below the voice (measured), in the gaps about level with it */ M2_IN = 2.5, M2_OUT = 2.5
+// now the 5th again (the same recording as Part 1 and the sizzle), carrying on from where the sizzle's bed stops (44.7 s into it)
+const MUSIC2 = '/part1/music/beethoven5.m4a', M2_FROM = 44.7, M2_UP = 0.34, M2_DOWN = 0.06,   /* under a line about 15 dB below the voice (measured), in the gaps about level with it */ M2_IN = 2.5, M2_OUT = 2.5
 // it starts in shot 17, on "introducing CheatingKit" (the finale's title marker), as the Beethoven goes under
 const m2Start = () => { const f = PIECES.find((p) => p.comp === 'FINALE · master'), F = f && P.scenes.find((c) => c.name === 'FINALE · master'), mk = F && F.markers && F.markers.find((m) => /introducing/.test(m[1]))
   return f && mk ? f.at + (mk[0] - f.from) * 100 / (f.stretch || 100) : (PIECES.find((p) => p.comp === 'PART 2 · master') || {}).at }
 async function music2(from, gen) { const st = m2Start(); if (st == null) return; const b = await buf(MUSIC2); if (!b || !playing || gen !== GEN) return
-  const start = st, end = M.duration, off = Math.max(0, from - start); if (from >= end || off >= b.duration) return
+  const start = st, end = M.duration, off = M2_FROM + Math.max(0, from - start); if (from >= end || off >= b.duration) return
   const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
   const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans().filter((x) => x[1] > start), lv = (x) => (spans.some((q) => x >= q[0] && x < q[1]) ? M2_DOWN : M2_UP)
   const s0 = Math.max(from, start); g.gain.setValueAtTime(s0 - start < M2_IN ? 0.0001 : lv(s0), at(s0)); if (s0 - start < M2_IN) g.gain.linearRampToValueAtTime(lv(start + M2_IN), at(start + M2_IN))
@@ -219,8 +231,9 @@ async function music2(from, gen) { const st = m2Start(); if (st == null) return;
     if (a > s0 && a >= start + M2_IN) { g.gain.setValueAtTime(M2_UP, at(a - DUCK)); g.gain.linearRampToValueAtTime(M2_DOWN, at(a)) }
     g.gain.setValueAtTime(M2_DOWN, at(e)); g.gain.linearRampToValueAtTime(M2_UP, at(e + DUCK)) }
   g.gain.setValueAtTime(lv(end - M2_OUT), at(end - M2_OUT)); g.gain.linearRampToValueAtTime(0.0001, at(end))
-  const late = Math.max(0, audio.currentTime - at(s0)); src.start(at(s0) + late, Math.max(0, s0 - start) + late); src.stop(at(end)); voices.push(src) }
-async function music(from, gen) { const b = await buf(MUSIC); if (!b || !playing || gen !== GEN) return
+  const late = Math.max(0, audio.currentTime - at(s0)); src.start(at(s0) + late, M2_FROM + Math.max(0, s0 - start) + late); src.stop(at(end)); voices.push(src) }
+async function music(from, gen) { if (SIZZLE) return   // the sizzle has its own 5th (scenes/sizzle.js)
+  const b = await buf(MUSIC); if (!b || !playing || gen !== GEN) return
   const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = b; src.connect(g).connect(musicBus())
   const at = (x) => Math.max(audio.currentTime, a0 + (x - t0)), spans = talkSpans(), talking = spans.some((s) => from >= s[0] && from < s[1])
   g.gain.setValueAtTime(talking ? MUSIC_DOWN : MUSIC_UP, Math.max(audio.currentTime, at(from)))
@@ -252,7 +265,7 @@ bar.addEventListener('pointermove', (ev) => { if (!scrubbing) return; t = timeAt
 bar.addEventListener('pointerup', (ev) => { if (!scrubbing) return; scrubbing = false; t = timeAt(ev); if (unlocked) start(t); else { draw(); showTime() } })
 setInterval(showTime, 100)
 // the address holds the exact time (?t=), so a reload or a link lands on that frame, not the start of its shot
-let urlT = -1; setInterval(() => { const x = Math.round(t * 100) / 100; if (x !== urlT) { urlT = x; history.replaceState(null, '', `?t=${x}`) } }, 250)
+let urlT = -1; setInterval(() => { const x = Math.round(t * 100) / 100; if (x !== urlT) { urlT = x; history.replaceState(null, '', `?${/[?&]sizzle=1/.test(location.search) ? "sizzle=1&" : ""}t=${x}`) } }, 250)
 addEventListener('keydown', (e) => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
   if (!unlocked) { unlocked = true; $('#snd').remove(); if (!d && e.key !== 'r' && e.key !== ' ') return start(t) }
@@ -272,11 +285,14 @@ if (q.has('export')) { document.body.classList.add('export'); for (const id of [
 window.__duration = () => M.duration
 // every sound on the timeline with who speaks it (for the per-speaker stems: expo3d/tools/stems.py)
 window.__sounds = () => ({ duration: M.duration, mutes: P.mutes || [], fadeIn: FADE_IN, fadeOut: FADE_OUT, sounds: soundsIn(M).map((s) => ({ key: s.key, url: s.url, at: s.at, from: s.from, to: s.to, end: s.end, src0: s.src0, rate: s.rate || 1, gain: s.gain, pan: s.pan || 0, sfx: !!s.sfx, who: (CAPS[s.key] && CAPS[s.key].who) || null, fadeOut: FADE_OUT_FOR[s.key] })) })
+// where the audio clock says the playhead is (the picture can lag it when the page draws slowly)
+const T_AUDIO = () => (playing ? t0 + Math.max(0, now() - a0) : t)
+window.__exportT = () => Math.max(t, T_AUDIO())
 window.__exportAudio = async () => {
   unlocked = true; await audio.resume(); master(); const dst = audio.createMediaStreamDestination(); MOUT.connect(dst)
   const rec = new MediaRecorder(dst.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 320000 }), chunks = []
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data); rec.start(1000); await start(0)
-  await new Promise((ok) => { const iv = setInterval(() => { if (t >= M.duration - 0.06) { clearInterval(iv); ok() } }, 50) })
+  await new Promise((ok) => { const iv = setInterval(() => { const at = Math.max(t, T_AUDIO()); if (at >= M.duration - 0.06) { clearInterval(iv); ok() } }, 50) })   // ends on the audio clock too, so a page that stops drawing (a hidden window) still finishes
   rec.stop(); await new Promise((ok) => (rec.onstop = ok)); stop()
   const buf = new Uint8Array(await new Blob(chunks).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); return btoa(bin) }
 // an overlay on screen at t that is still loading (a Part 2 shot's page, the Log cutaway's page): the frame waits for it

@@ -187,7 +187,8 @@ export class Media {
     v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = l.src.url; v.addEventListener('seeked', () => this.onFrame && this.onFrame()); this.els.set(l.id, v); return v
   }
   frame(l, st, rate = 1) {
-    const v = this.el(l); this.used.add(l.id); st = Math.max(0, st)
+    // a trimmed recording (footage/trim): its own seconds mapped to where they sit in the trimmed file
+    const v = this.el(l); this.used.add(l.id); st = Math.max(0, st); if (l.src.map) st = l.src.map(st)
     if (this.playing) {
       // never jump while playing (a jump reads as a random cut): start from the primed position, then steer the speed
       if (v.paused) { if (Math.abs(v.currentTime - st) > 0.1) v.currentTime = st; v.playbackRate = rate; v.play().catch(() => {}) }
@@ -196,7 +197,7 @@ export class Media {
     return v
   }
   // a clip that comes on soon: load it and park it at the frame it starts on, so the cut lands on a ready picture
-  prime(l, st) { const v = this.el(l); this.used.add(l.id); if (v.paused && !v.seeking && Math.abs(v.currentTime - Math.max(0, st)) > 0.06) v.currentTime = Math.max(0, st) }
+  prime(l, st) { const v = this.el(l); this.used.add(l.id); if (l.src.map) st = l.src.map(Math.max(0, st)); if (v.paused && !v.seeking && Math.abs(v.currentTime - Math.max(0, st)) > 0.06) v.currentTime = Math.max(0, st) }
   // after a frame: pause videos that are no longer on screen
   // after a frame: pause what's off screen, and close any player unused for 1.5 s so its decoder is free (browsers only
   // decode so many videos at once: left open, later shots ran out and their footage went missing or glitched)

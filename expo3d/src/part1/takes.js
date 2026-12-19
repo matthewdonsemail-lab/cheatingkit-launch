@@ -7,6 +7,9 @@ export const D = (f) => `footage/rec/mandeep/MD_WIN_202612${f}_Pro.mp4`
 // what plays for a camera file: its proxy, or with ?upscaled=1 its 1920x1080 upscale (tools/upscale/upscale.py)
 const UPSCALED = typeof location !== 'undefined' && /[?&]upscaled=1/.test(location.search)
 export const PROXY = (file) => UPSCALED ? file.replace(/^footage\/rec\/(matt|mandeep)\//, 'footage/upscaled/') : file.replace(/^footage\/rec\/(matt|mandeep)\//, 'footage/proxies/').replace(/\.mp4$/, '_proxy.mp4')
+// the trimmed copy (footage/trim): its proxy while editing, ?full=1 the full-quality cut, ?upscaled=1 its upscale
+const FULL = typeof location !== 'undefined' && /[?&]full=1/.test(location.search)
+export const PROXY_TRIM = (file) => { const n = file.split('/').pop().replace(/\.mp4$/, ''); return UPSCALED ? `footage/upscaled/${n}_trim.mp4` : FULL ? `footage/trim/${n}_trim.mp4` : `footage/trim/${n}_trim_proxy.mp4` }
 // the cameras' real sizes (proxies are half): layout always uses these, so swapping in the originals changes nothing
 export const SIZE = (file) => (/mandeep/.test(file) ? [1920, 1080] : [1280, 720])
 

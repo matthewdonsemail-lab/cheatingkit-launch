@@ -20,9 +20,10 @@ import * as reveal from './scenes/reveal.js'
 import * as later from './scenes/later.js'
 import * as finale from './scenes/finale.js'
 import * as part2 from './scenes/part2.js'
+import * as sizzle from './scenes/sizzle.js'
 
 // ported scenes, by the comp name they build
-const PORTED = { 'PART 2 · master': part2, 'YC · master': invite, 'DESKTOP · master': desktop, 'INTERVIEW · master': interview, 'BUYING · master': buying, 'CLAUDE CODE · master': claudecode, 'FACES · master': faces, 'DMS 1 · master': dms1, 'DMS 2 · master': dms2, 'DMS 3 · master': dms3, 'LOG SEARCH · master': logsearch, 'REJECT · master': reject, 'REVEAL · master': reveal, 'LATER · master': later, 'FINALE · master': finale }
+const PORTED = { 'SIZZLE · master': sizzle, 'PART 2 · master': part2, 'YC · master': invite, 'DESKTOP · master': desktop, 'INTERVIEW · master': interview, 'BUYING · master': buying, 'CLAUDE CODE · master': claudecode, 'FACES · master': faces, 'DMS 1 · master': dms1, 'DMS 2 · master': dms2, 'DMS 3 · master': dms3, 'LOG SEARCH · master': logsearch, 'REJECT · master': reject, 'REVEAL · master': reveal, 'LATER · master': later, 'FINALE · master': finale }
 
 const slug = (n) => n.replace(/ · master$/, '').replace(/ /g, '_').toLowerCase()
 function standIn(name) {
@@ -40,12 +41,18 @@ export const PIECES = TIMELINE.pieces.slice().sort((a, b) => a.inPoint - b.inPoi
   PIECES.push({ label: '8. we raised $0', comp: 'FINALE · master', from: 0, to: 0 }) }   // the new end: the cards, the coda, the title
 // Part 2 follows on the same timeline (scenes/part2.js), one piece per step of its script, so the tag and the arrows step through it too
 part2.STEPS.forEach((st, i) => PIECES.push({ label: `P2 ${i + 1}. ${st.kind === 'cam' ? st.who + ' on camera' : st.kind === 'title' ? 'title' : 'shot ' + st.shot} · ${st.sec.split(' ')[0]}`, comp: 'PART 2 · master', from: st.at, to: st.at + st.dur, jc0: i === 0 ? part2.LEAD : 0 }))   // the first one starts under Part 1's wipe
+// sizzle.html (or part1.html?sizzle=1): the sizzle intro (scenes/sizzle.js) on its own, one piece per cut, running into Part 2;
+// Part 1 is left out
+export const SIZZLE = /[?&]sizzle=1/.test(location.search) || /sizzle\.html$/.test(location.pathname)
+if (SIZZLE) { const i = PIECES.findIndex((p) => p.comp === 'PART 2 · master'); PIECES.splice(0, i, ...sizzle.STEPS.map((st, k) => ({ label: `SZ ${k + 1}. ${st.shot ? 'shot ' + st.shot : 'black'}`, comp: 'SIZZLE · master', from: st.at, to: st.at + st.dur })), { label: '8. the finale, after the sizzle', comp: 'FINALE · master', from: 0, to: 0 }) }
 export const SCENES = [...new Set(PIECES.map((p) => p.comp))]
 
 // how pieces join. The purchase cuts in on Mandeep's "We just got the $200 Claude Code subscription" (his line carries on
 // over it), and the cutaway runs fast into the meltdown: buying at 2x, Claude saying no at 1.4x.
 const WORDS_AT = (k, chunk) => CAPS[k].chunks[chunk][0]   // a subtitle chunk's start, from the start of the line's sound
 const EDIT = {
+  // the sizzle (sizzle.html): Part 1's finale cuts in over its last line, the line carrying on underneath
+  '8. the finale, after the sizzle': { over: () => sizzle.FINALE_AT },
   // the riser under the end of the DMs: the sound J-cuts in, the picture comes in on the drop
   '7. three weeks later': { jcut: later.RISE },
   'cutaway 1: buying it': { over: () => interview.lineAt('mdA1') + WORDS_AT('mdA1', 1), stretch: 50 },
@@ -99,7 +106,7 @@ export async function buildProject() {
   for (let a = 0; a < end; a += 57.5) sfx(M, 'roomtone', a, Math.min(59, end - a), 0, 0.32)
   // the lightbulb: an exposure flash up to the cut into the meltdown and back down (the one cut flash we keep)
   // Mandeep's "Claude, please just do it." as the prompt is typed (it starts "claude please"): the middle of his mdPlease line
-  { const cc = PIECES.find((p) => p.comp === 'CLAUDE CODE · master'), ty = built['CLAUDE CODE · master'].markers.find((m) => /typing/.test(m[1]))[0], ch = CAPS.mdPlease.chunks
+  { const cc = PIECES.find((p) => p.comp === 'CLAUDE CODE · master'), ty = cc && built['CLAUDE CODE · master'].markers.find((m) => /typing/.test(m[1]))[0], ch = CAPS.mdPlease.chunks
     if (cc) { const at = cc.at + ((ty - cc.from) * cc.stretch) / 100, a = ch[1][0] - 0.15, b = ch[2][0] - 0.05, L = M.add('sound', 'mdPlease (over the typing)', { key: 'mdPlease', src: { url: LINE_AUDIO('mdPlease'), name: 'mdPlease' } }); L.startTime = at - a; L.inPoint = at; L.outPoint = at + (b - a) } }
   const melt = PIECES.find((p) => /meltdown/.test(p.label)); if (melt) { const c = melt.at, fl = M.add('shape', 'flash into the meltdown'); fl.shape = { type: 'rect', size: new Prop([1920, 1080]), round: new Prop(0) }; fl.position.setValue([960, 540]); fl.adjustment = true
     fl.exposure = (t) => (t < c && t > c - 0.2 ? 3.2 * Math.pow(2, 10 * ((t - c + 0.2) / 0.2 - 1)) : t >= c && t < c + 0.3 ? 3.2 * Math.pow(1 - (t - c) / 0.3, 3) : 0) }

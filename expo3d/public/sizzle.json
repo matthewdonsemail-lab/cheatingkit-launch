@@ -1,0 +1,82 @@
+[
+  {
+    "sec": "S0 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "10",
+    "part": [
+      12.2,
+      16.55
+    ],
+    "audio": "/sizzle/rec/vo1.m4a",
+    "text": "Honestly, it's mad. We looked at venture backed companies"
+  },
+  {
+    "sec": "S1 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "dec",
+    "part": [
+      0,
+      3.4
+    ],
+    "audio": "/sizzle/rec/vo2.m4a",
+    "text": "and we decompiled around 54 apps so far."
+  },
+  {
+    "sec": "S2 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "18",
+    "part": [
+      26.5,
+      30.5
+    ],
+    "audio": "/sizzle/rec/vo3.m4a",
+    "text": "And 20 of them had their keys just sat in there. 238 of them"
+  },
+  {
+    "sec": "S3 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "17",
+    "part": [
+      4.5,
+      11
+    ],
+    "audio": "/sizzle/rec/vo4.m4a",
+    "text": "had database keys, AI keys, CI tokens, the whole lot."
+  },
+  {
+    "sec": "S4 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "18",
+    "part": [
+      15.5,
+      18.9
+    ],
+    "audio": "/sizzle/rec/vo5.m4a",
+    "text": "We're not gonna be naming anyone. They're gonna hear from us first."
+  },
+  {
+    "sec": "S5 \u00b7 sizzle",
+    "who": "Matt",
+    "cam": false,
+    "shot": "18",
+    "part": [
+      18.9,
+      22.6
+    ],
+    "audio": "/sizzle/rec/vo6.m4a",
+    "text": "And the model that we were working with said no to basically all of it."
+  },
+  {
+    "sec": "S6 \u00b7 sizzle",
+    "who": "Title",
+    "cam": false,
+    "shot": "title",
+    "audio": "/sizzle/rec/vo7.m4a",
+    "text": "So we built a new system. It's called CheatingKit."
+  }
+]

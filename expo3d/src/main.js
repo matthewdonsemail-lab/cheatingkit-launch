@@ -69,7 +69,9 @@ const BEAT = { '09': '1 Who we are', '07': '2 Did we contact you / 6 Report', '1
 if (REELS[q.get('reel')]) q.set('reel', REELS[q.get('reel')])
 // ?script=N plays the whole Part 2 script in order (public/storyboard.json, from docs/part2-script.md): consecutive lines over
 // the same shot are one step; on-camera lines show the speaker's photo; captions at the bottom (a page overlay)
-const SCRIPT = q.has('script') ? await (await fetch('/storyboard.json')).json() : null
+// ?sb=<name> plays public/<name>.json instead (the sizzle intro: ?script=0&sb=sizzle); a line's audio plays with its step
+const SB_NAME = /^[a-z0-9_]+$/i.test(q.get('sb') || '') ? q.get('sb') : 'storyboard'
+const SCRIPT = q.has('script') ? await (await fetch('/' + SB_NAME + '.json')).json() : null
 if (SCRIPT) window.__noCap = true   // the spoken line is the only caption
 if (SCRIPT) window.__sfx = SFX   // shots fire their sounds through this (only from the shot on screen: window.__sfxLive)
 const STEPS = []; let stepI = 0
@@ -152,7 +154,7 @@ const segsOf = (p) => (p ? (Array.isArray(p[0]) ? p : [p]) : null), lenOf = (p) 
 // through the cut out: past the part's end it keeps running on into what follows in the shot (masked by the wipe), never pinned
 const runPart = (p, se, dur) => { const S = segsOf(p), tot = lenOf(p); return se < tot ? atPart(p, se) : Math.min(S[S.length - 1][1] + (se - tot), dur - 1e-3) }
 const atPart = (p, se) => { const S = segsOf(p); for (const [x, y] of S) { if (se < y - x) return x + se; se -= y - x } const l = S[S.length - 1]; return l[1] - 1e-3 }   // shot 10: the 54-app grid through to the 238 mosaic (flat.js CUTS)   // [from, to] in act 1 for the proof (server room) and the stakes (attacks)
-const partOf = (st) => st.part || (st.shot && PART[st.shot] ? PART[st.shot][st.lines[0].sec.slice(0, 2)] || null : null)
+const partOf = (st) => st.part || st.lines[0].part || (st.shot && PART[st.shot] ? PART[st.shot][st.lines[0].sec.slice(0, 2)] || null : null)
 const sidOf = (st) => st.kind === 'title' ? 'title' : st.shot || (st.kind.startsWith('cam:') ? (st.lines[0].who === 'Matt' ? 'camMatt' : 'camMandeep') : null)
 const trCv = document.createElement('canvas'); trCv.width = 1920; trCv.height = 1080; trCv.style.cssText = 'position:fixed;z-index:7;pointer-events:none;display:none;margin:0;right:auto;bottom:auto;max-width:none;max-height:none'   /* not the page's canvas rule: locked to the picture's 16:9 rect */; document.body.appendChild(trCv)
 const snapA = document.createElement('canvas'); snapA.width = 1920; snapA.height = 1080; const liveB = document.createElement('canvas'); liveB.width = 1920; liveB.height = 1080; let cutT0 = -1, snapReq = false, capTo = 'B', cutPrev = null, cutAcc = 0, cutLast = 0, warmQ = []
@@ -171,7 +173,8 @@ async function goStep(i) { i = (i + STEPS.length) % STEPS.length; const st = STE
   else if (isCam(i) && makeOverlay(i)) { (STEPS[(i - 1 + STEPS.length) % STEPS.length].kind.startsWith('cam:') ? SFX.sideWipe : SFX.reveal)() }
   else if (STEPS[stepI] && isCam(stepI) && !isCam(i)) { SFX.impact(0.7); SFX.whoosh(0.4) }
   riserFired = false
-  stepI = i; history.replaceState(null, '', `?script=${i}`); document.title = `expo script ${i + 1} · ${id}`
+  if (window.__vo) window.__vo.pause(); { const au = st.lines.find((l) => l.audio); if (au) { window.__vo = new Audio(au.audio); window.__vo.play().catch(() => {}) } }
+  stepI = i; history.replaceState(null, '', `?script=${i}${SB_NAME !== "storyboard" ? "&sb=" + SB_NAME : ""}`); document.title = `expo script ${i + 1} · ${id}`
   CH = []; let tc = 0; st.lines.forEach((l) => chunks(l.text).forEach((c) => { const d = Math.max(1.0, words(c) / 2.7); CH.push({ who: l.who, c, t0: tc, t1: tc + d }); tc += d })); curPart = part; if (st.kind === 'title') CH = [], tc = 0; const vis = st.shot || st.kind === 'title' ? (part ? lenOf(part) : shot.dur) : 0
   // when the picture runs longer than the line, the subtitles spread across it (up to 1.8x), so they don't race ahead and hang
   const k = tc > 0 && vis > tc ? vis / tc : 1;   /* the line spread evenly across the whole picture */ CH.forEach((c) => { c.t0 *= k; c.t1 *= k }); tc *= k

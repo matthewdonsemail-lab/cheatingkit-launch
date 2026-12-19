@@ -90,6 +90,14 @@ if __name__ == '__main__':
         raise SystemExit(f'no Real-ESRGAN binary at {RE} (bash tools/upscale/get_realesrgan.sh)')
     os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     todo = json.load(open(os.path.join(HERE, 'used_ranges.json')))
+    # the trimmed copies (footage/trim, tools/trim_footage.py) hold only what the film uses: upscale each whole, and the
+    # film's ?upscaled=1 maps into them the same way it maps into the trimmed proxies
+    trimmed = {}
+    for rel in todo:
+        t = 'footage/trim/' + os.path.basename(rel)[:-4] + '_trim.mp4'
+        if os.path.exists(os.path.join(ROOT, t)): trimmed[t] = [[0, duration(os.path.join(ROOT, t))]]
+        else: trimmed[rel] = todo[rel]
+    todo = trimmed
     want = sys.argv[1:]
     for rel, ranges in sorted(todo.items(), key=lambda kv: sum(b - a for a, b in kv[1])):   # shortest first
         if want and not any(w in rel for w in want):

@@ -54,18 +54,19 @@ async function caster(page) {
 }
 const prof = []
 async function part(w, a, b) {
-  const page = await open(browser), file = path.join(TMP, `part_${String(w).padStart(2, '0')}.mp4`), cast = await caster(page)
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS), file], { stdio: ['pipe', 'inherit', 'inherit'] })
+  // each worker its own Chrome: in one browser only the front tab paints, so the other workers' frames never came
+  const br = await launch(), page = await open(br), file = path.join(TMP, `part_${String(w).padStart(2, '0')}.mp4`), cast = await caster(page)
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', process.env.CRF || '21', '-pix_fmt', 'yuv420p', '-r', String(FPS), file], { stdio: ['pipe', 'inherit', 'inherit'] })
   const t0 = Date.now()
   for (let i = a; i < b; i++) {
     const q0 = Date.now(); await page.evaluate((x) => window.__frame(x), FROM + i / FPS); const q1 = Date.now()
-    let b64 = null; for (let k = 0; k < 3 && !b64; k++) b64 = await cast.grab(await page.evaluate(() => window.__poke()), 400)
-    if (!b64) { console.log(`  frame ${i}: no screencast frame after the poke (last frame ${(Date.now() - cast.lastTs).toFixed(0)} ms ago); taking a screenshot`); b64 = await page.screenshot({ type: 'jpeg', quality: 95, encoding: 'base64' }) }
+    let b64 = null; for (let k = 0; k < +(process.env.GRAB_TRIES || 3) && !b64; k++) b64 = await cast.grab(await page.evaluate(() => window.__poke()), +(process.env.GRAB_MS || 400))
+    if (!b64) { if (!process.env.QUIET) console.log(`  frame ${i}: no screencast frame after the poke (last frame ${(Date.now() - cast.lastTs).toFixed(0)} ms ago); taking a screenshot`); b64 = await page.screenshot({ type: 'jpeg', quality: 95, encoding: 'base64' }) }
     const jpg = Buffer.from(b64, 'base64'); const q2 = Date.now(); if (process.env.PROFILE) prof.push([q1 - q0, q2 - q1])
     if (!ff.stdin.write(jpg)) await new Promise((ok) => ff.stdin.once('drain', ok))
     if ((i - a) % 150 === 0) console.log(`  worker ${w}: frame ${i - a}/${b - a} (${((Date.now() - t0) / 1000 / Math.max(1, i - a)).toFixed(2)} s/frame)`)
   }
-  ff.stdin.end(); await new Promise((ok) => ff.on('close', ok)); await page.close()
+  ff.stdin.end(); await new Promise((ok) => ff.on('close', ok)); await br.close()
   if (process.env.PROFILE && prof.length) { const avg = (k) => (prof.reduce((x, r) => x + r[k], 0) / prof.length).toFixed(0); console.log(`  profile: frame ${avg(0)} ms, capture ${avg(1)} ms (per frame, ${prof.length} frames)`) }
   return file
 }
