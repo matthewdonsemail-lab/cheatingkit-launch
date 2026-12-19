@@ -5,7 +5,7 @@ import { camWhooshes, sfx, typing, G, F, WHITE, BLACK, FONT, FONTB, MONO, P2, co
 import { M as tm, D as td } from '../takes.js'
 import { discord, narrow, DC, DF, DB, DISCORD_ASSETS } from '../discord.js'
 
-export const ASSETS = ['cheatingkit/landing_window.png', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`), ...DISCORD_ASSETS]
+export const ASSETS = ['cheatingkit/landing_window.png', 'assets/team/interviewer.jpg', 'assets/logos/apple_white.svg', 'assets/logos/finder.png', ...['facetime', 'mail', 'discord', 'zoom', 'claude'].map((n) => `assets/logos/${n}.png`), ...DISCORD_ASSETS]
 
 export function build() {
   // FaceTime is timed to the recorded lines: F1 Matt, F2 Mandeep, F3 Matt, F4 Mandeep, F5 Matt; everything after moves by X
@@ -83,7 +83,9 @@ export function build() {
   fw.push(video(MCALL, 'matt in the corner', VX + 184, VY + 270, 160, 196, 14), rect(D, 'corner edge', VX + 184, VY + 270, 160, 196, null, [0.3, 0.3, 0.32], 14, 1)); span(fw, CALL, DISC)
   // --- 2. the invite lands
   span([macWin(D, 'note_mail', 'mail push', 1650, 96, 470)], MAIL, MAC)   // the real macOS banner (tools/macplates.mjs)
-  const mw = win('mail', 1010, 540, 1000, 700, LITE); mw.push(text(D, 'mail subject', 'Your Zoom interview is booked', 560, 290, 38, BLACK, FONTB), dot(D, 'mail avatar', 586, 356, 52, [0.5, 0.6, 0.62]), text(D, 'mail from', 'Interviewer', 626, 350, 22, BLACK, FONTB), text(D, 'mail to', 'to me', 626, 376, 18, GREY), text(D, 'mail body 1', 'Hi Matthew,', 560, 446, 25, BLACK), text(D, 'mail body 2', 'Looking forward to hearing about the agency.', 560, 484, 25, BLACK))
+  // the invite's sender avatar is the interviewer's photo (projectfiles/interview.jpg)
+  const mw = win('mail', 1010, 540, 1000, 700, LITE); mw.push(text(D, 'mail subject', 'Your Zoom interview is booked', 560, 290, 38, BLACK, FONTB), masked(D, avatar('Interviewer', 'assets/team/interviewer.jpg', 0.435, 0.42, 2.3), 'mail avatar', 586, 356, 52, 52, 26), text(D, 'mail from', 'Interviewer', 626, 350, 22, BLACK, FONTB), text(D, 'mail to', 'to me', 626, 376, 18, GREY), text(D, 'mail body 1', 'Hi Matthew,', 560, 446, 25, BLACK), text(D, 'mail body 2', 'Looking forward to hearing about the agency.', 560, 484, 25, BLACK))
+  { const av = D.layers.find((l) => l.name === 'mail avatar'); av.startTime = MAIL - 1; av.inPoint = 0; av.outPoint = DUR + 1 }   // (the avatar's own comp runs 20 s; the mail opens later, so its clock starts with it)
   mw.push(rect(D, 'mail invite', 1010, 640, 900, 200, WHITE, [0.85, 0.85, 0.88], 14, 1), text(D, 'mail when', 'Today, 3:00 PM', 600, 600, 30, BLACK, FONTB), text(D, 'mail where', 'Zoom meeting', 600, 634, 22, GREY), logo(D, 'zoom', 'mail zoom logo', 1400, 612, 62))
   const jb = rect(D, 'join button', 750, 690, 300, 58, ZBLUE, null, 12), jt = text(D, 'join text', 'Join Zoom Meeting', 750, 698, 24, WHITE, FONTB, 'c')
   jt.parent = jb; const jp = jb.position.v, tp = jt.position.v; jt.position.setValue([tp[0] - jp[0], tp[1] - jp[1]])   // parented: the text rides the button's press
